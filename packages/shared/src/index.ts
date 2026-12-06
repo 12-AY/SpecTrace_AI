@@ -7,3 +7,4 @@ export * from './audit-actions';
 export * from './validation';
 export * from './pagination';
 export * from './schemas';
+export * from './dto';

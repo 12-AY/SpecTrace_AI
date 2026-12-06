@@ -633,3 +633,15 @@ Decisions forced by what Prisma and Postgres actually report (verified against a
 2. **A failure at COMMIT arrives without its SQLSTATE** (an unknown-request error with only the message). Every trigger message therefore starts with `ST001:`, and the backstop detector checks the code or that prefix. Migration `0003` was edited in place for this.
 3. **Request-id and access-log middleware live in `CoreModule`,** so any app composed from core gets them.
 4. **Unmapped unique violations are server faults,** not 409s, so a new constraint cannot silently return the wrong status.
+
+## 11. WP3 outcomes (2026-12-06)
+
+Built: auth routes 1-4, argon2id password hashing (`@node-rs/argon2`), a stateless signed session cookie (`v1.<payload>.<signature>`, HMAC-SHA256, 8 h absolute expiry, user id only), global `CsrfGuard` then `SessionGuard`, and the `@Public` and `@Authenticated` markers. 161 API tests pass on PostgreSQL 16.16.
+
+Behaviour worth knowing:
+1. **Guard order is CSRF, then session.** A forged mutating request with no header gets 403, not 401. Public mutating routes (register, login, logout) still require the header.
+2. **Unknown email and wrong password are indistinguishable** in body and in time: an unknown email still runs a dummy argon2 verify.
+3. **Duplicate registration is mapped by the global filter,** not by service code: the unique violation on `users.email` becomes 409 `EMAIL_TAKEN`, and two parallel registrations produce exactly one 201.
+4. **Logout cannot revoke a copied token** (SDD gap G-6). A test documents this limitation so a future change to it is deliberate.
+5. **`SessionGuard` does not query the database;** only `GET /me` and the project guard (WP4) load the user or membership.
+6. **The clock is an injectable provider (`CLOCK`),** so expiry is tested at exactly 8 hours without waiting.

@@ -2,10 +2,14 @@ import { Body, Controller, Get, NotFoundException, Post } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
 import { createReviewSchema } from '@spectrace/shared';
 import request from 'supertest';
+import { Public } from '../../src/authz/decorators/markers';
 import { DomainError } from '../../src/core/errors/domain-error';
 import { ZodValidationPipe } from '../../src/core/validation/zod-validation.pipe';
+import { api } from '../setup/http';
 import { createProbeApp } from '../setup/test-app';
 
+/** Public so these tests exercise the error filter, not the session guard. */
+@Public()
 @Controller('probe')
 class ProbeController {
   @Get('domain') domain() { throw new DomainError('SELF_REVIEW'); }
@@ -33,16 +37,16 @@ describe('global error handling over HTTP', () => {
     expect(JSON.stringify(res.body)).not.toContain('secretpw');
   });
   it('validates bodies with the shared schema and returns field errors', async () => {
-    const res = await request(app.getHttpServer()).post('/api/probe/review').send({ decision: 'rejected' }).expect(400);
+    const res = await api(app).post('/api/probe/review').send({ decision: 'rejected' }).expect(400);
     expect(res.body).toMatchObject({ statusCode: 400, code: 'VALIDATION_FAILED', message: 'Validation failed' });
     expect(res.body.errors).toEqual([{ path: 'feedback', message: 'Required' }]);
   });
   it('passes the parsed (trimmed) value through on success', async () => {
-    const res = await request(app.getHttpServer()).post('/api/probe/review').send({ decision: 'approved', feedback: '  fine  ' }).expect(201);
+    const res = await api(app).post('/api/probe/review').send({ decision: 'approved', feedback: '  fine  ' }).expect(201);
     expect(res.body).toEqual({ decision: 'approved', feedback: 'fine' });
   });
   it('returns the uniform body for malformed JSON', async () => {
-    const res = await request(app.getHttpServer()).post('/api/probe/review').set('Content-Type', 'application/json').send('{"broken"').expect(400);
+    const res = await api(app).post('/api/probe/review').set('Content-Type', 'application/json').send('{"broken"').expect(400);
     expect(res.body).toMatchObject({ statusCode: 400, code: 'VALIDATION_FAILED' });
   });
   it('echoes a safe x-request-id and generates one otherwise', async () => {
