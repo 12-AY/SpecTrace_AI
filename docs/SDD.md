@@ -657,3 +657,12 @@ Behaviour worth knowing:
 4. **Persona matrix (103 tests):** 12 probe routes covering every resource kind, each tried as Owner, Requirements Engineer, QA, Reviewer, Owner+Reviewer, an outsider and an anonymous caller. Expectations are hand-written and independent of the shared `PERMISSIONS`. The real P0 routes will be added to this style of test in WP13.
 5. **Route classification test:** every route must carry exactly one marker, and the set of public routes is a reviewed allowlist (health, register, login, logout).
 6. **Test harness hardening:** the test database connection sets `lock_timeout = 10s`, so a leaked lock fails in seconds with a clear message instead of a silent 30-second hook timeout. A killed local test run can leave a stray embedded Postgres process; stop it before rerunning.
+
+## 13. WP5 outcomes (projects and members)
+
+- Routes 5-8 and 11-14 implemented in `apps/api/src/projects/`. Project creation writes the project, the Owner membership and the `project.created` audit event in one transaction; a failing audit write leaves nothing behind (tested).
+- Last-owner rule: role changes and removals take `SELECT ... FOR UPDATE` on all memberships of the project (ordered by `user_id`), check that an Owner remains (`LAST_OWNER`), then write. The `membership_has_owner` trigger remains the backstop. Two Owners demoting each other or leaving at once yield one 200 and one 409 (8 rounds each, tested).
+- Archived projects reject every write here with `PROJECT_ARCHIVED` (409); the project row is locked `FOR SHARE` so archiving cannot race a write.
+- A target who is not a member of the project is 404; a malformed id in the path is 404 (`UuidParamPipe`).
+- Self-leave uses the `MEMBER_LEAVE` action; removing others needs `MEMBER_REMOVE` (Owner). Removed members keep their authored rows and audit events.
+- Result: 14 suites, 320 tests passing on PostgreSQL 16.16.
