@@ -66,7 +66,7 @@ ALTER TABLE "impact_flag"
 ALTER TABLE "ai_job"
   ADD CONSTRAINT ai_job_requested_count CHECK (
     CASE WHEN type = 'generation'
-         THEN requested_count BETWEEN 1 AND 10
+         THEN (requested_count IS NOT NULL AND requested_count BETWEEN 1 AND 10)
          ELSE requested_count IS NULL END
   ),
   ADD CONSTRAINT ai_job_attempts CHECK (attempts >= 0 AND attempts <= max_attempts),

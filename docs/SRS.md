@@ -514,6 +514,6 @@ Review applies to drafts only. Flagged approved tests go through the flag workfl
 | TBD-12 | ~~API and web in Compose~~ **Decided:** Compose runs Postgres only (Redis from P2); api and web run with npm scripts | done |
 | TBD-13 | ~~Coverage target~~ **Decided:** 80 % lines on API services, enforced in CI | done |
 | TBD-14 | ~~Logging~~ **Decided:** JSON lines plus `x-request-id` | done |
-| TBD-15 | Re-run the integrity trigger tests on `postgres:16`; verified so far only on Postgres 19 beta (ERD §18.4) | P0 |
+| TBD-15 | ~~Re-run trigger tests on `postgres:16`~~ **Done 2026-12-06:** 30 database integrity tests pass on PostgreSQL 16.16 (local embedded build); CI runs them on the `postgres:16` image | done |
 | TBD-16 | ~~Proposed NFR figures~~ **Accepted** as written | done |
 | TBD-17 | Proposal wording (J3 unscoped list route, "flagged needs review", "criterion IDs unique") is superseded by PERM-X3, X4 and S3; note this in the milestone evidence | team |

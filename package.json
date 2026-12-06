@@ -3,17 +3,30 @@
   "private": true,
   "version": "0.1.0",
   "description": "SpecTrace AI: requirements and test-case management platform",
-  "workspaces": ["apps/*", "packages/*"],
-  "engines": { "node": ">=22" },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build:shared": "npm run build -w @spectrace/shared",
     "build": "npm run build:shared && npm run build -w @spectrace/api && npm run build -w @spectrace/web",
-    "test": "npm run test -w @spectrace/shared",
+    "test": "npm run test -w @spectrace/shared && npm run test -w @spectrace/api",
     "db:up": "docker compose up -d postgres",
     "db:down": "docker compose down",
     "db:deploy": "npm run db:deploy -w @spectrace/api",
     "db:generate": "npm run db:generate -w @spectrace/api",
     "dev:api": "npm run dev -w @spectrace/api",
-    "dev:web": "npm run dev -w @spectrace/web"
+    "dev:web": "npm run dev -w @spectrace/web",
+    "lint": "eslint .",
+    "typecheck": "npm run typecheck -w @spectrace/api && npm run build -w @spectrace/web",
+    "test:shared": "npm run test -w @spectrace/shared"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "typescript-eslint": "^8.74.0"
   }
 }
