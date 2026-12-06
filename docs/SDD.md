@@ -696,3 +696,11 @@ Behaviour worth knowing:
 - Reject without feedback is 400 before any service rule, including for a would-be self-reviewer.
 - Two reviewers at once: one 201, one 409 `ALREADY_REVIEWED`, one review row (8 rounds tested). PERM section 6C cases 1-14 and 16 are covered; case 15 belongs to the test-case list tests.
 - Result: 18 suites, 395 tests passing on PostgreSQL 16.16.
+
+## 18. WP10 outcomes (web foundation)
+
+- `apps/web` now has React Router v6, TanStack Query, React Hook Form with the shared Zod schemas, and Vitest with Testing Library (`npm run test -w @spectrace/web`, also run in CI). Vite and Vitest alias `@spectrace/shared` to its TypeScript source, because the package builds to CommonJS.
+- `api/client.ts` sends credentials and `X-Requested-With` on every call, throws `ApiError {status, code, message, errors}`, and a 401 refetches `/auth/me` so `RequireAuth` sends the user to `/login?next=` (only same-origin paths are honoured after login).
+- UI kit: `DataView` (loading, error with Retry, empty), `ResponsiveList` (table from 768 px, cards below, one view in the DOM), `Pagination`, `TextField`/`TextArea` (label, `aria-invalid`, `aria-describedby`), `ErrorSummary` (alert, takes focus), `StatusBadge`, server-error mapper.
+- Pages: login, register, projects (list and create), project shell with role-filtered navigation and dedicated 403/404 pages, members (list, add, edit roles, remove or leave, `NO_REVIEWER` warning). Requirements, test cases and reviews are placeholders for WP11 and WP12.
+- Result: 28 web tests passing; production build succeeds. Not yet verified: rendering at 375 px and 1280 px in a real browser against a running API (the component tests cover the table and card switch).

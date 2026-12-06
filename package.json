@@ -13,7 +13,7 @@
   "scripts": {
     "build:shared": "npm run build -w @spectrace/shared",
     "build": "npm run build:shared && npm run build -w @spectrace/api && npm run build -w @spectrace/web",
-    "test": "npm run test -w @spectrace/shared && npm run test -w @spectrace/api",
+    "test": "npm run test -w @spectrace/shared && npm run test -w @spectrace/api && npm run test -w @spectrace/web",
     "db:up": "docker compose up -d postgres",
     "db:down": "docker compose down",
     "db:deploy": "npm run db:deploy -w @spectrace/api",

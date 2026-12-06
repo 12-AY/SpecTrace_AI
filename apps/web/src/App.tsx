@@ -1,8 +1,65 @@
-export function App() {
+import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, type BrowserRouterProps } from 'react-router-dom';
+import { ApiError, setUnauthenticatedHandler } from './api/client';
+import { keys } from './api/keys';
+import { RequireAuth } from './auth/RequireAuth';
+import { AppShell } from './AppShell';
+import { LoginPage, RegisterPage } from './pages/AuthPages';
+import { MembersPage } from './pages/MembersPage';
+import { Placeholder } from './pages/Placeholder';
+import { NotFound, ProjectShell } from './pages/ProjectShell';
+import { ProjectsPage } from './pages/ProjectsPage';
+
+export const createQueryClient = () =>
+  new QueryClient({
+    defaultOptions: {
+      queries: { retry: (count, err) => !(err instanceof ApiError && err.status < 500) && count < 2, refetchOnWindowFocus: false },
+    },
+  });
+
+function SessionWatcher() {
+  const qc = useQueryClient();
+  useEffect(() => {
+    // A 401 anywhere refetches /auth/me, which fails and sends RequireAuth to the login page.
+    setUnauthenticatedHandler(() => void qc.invalidateQueries({ queryKey: keys.me }));
+    return () => setUnauthenticatedHandler(null);
+  }, [qc]);
+  return null;
+}
+
+export function AppRoutes() {
   return (
-    <main>
-      <h1>SpecTrace AI</h1>
-      <p>Requirements and test-case management. Front end scaffold.</p>
-    </main>
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+      <Route element={<RequireAuth />}>
+        <Route element={<AppShell />}>
+          <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/projects/:projectId" element={<ProjectShell />}>
+            <Route index element={<Navigate to="requirements" replace />} />
+            <Route path="requirements/*" element={<Placeholder title="Requirements" />} />
+            <Route path="test-cases/*" element={<Placeholder title="Test cases" />} />
+            <Route path="reviews" element={<Placeholder title="Reviews" />} />
+            <Route path="members" element={<MembersPage />} />
+            <Route path="*" element={<NotFound />} />
+          </Route>
+          <Route path="/" element={<Navigate to="/projects" replace />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Route>
+    </Routes>
+  );
+}
+
+export function App({ router }: { router?: BrowserRouterProps }) {
+  const [client] = useState(createQueryClient);
+  return (
+    <QueryClientProvider client={client}>
+      <BrowserRouter {...router}>
+        <SessionWatcher />
+        <AppRoutes />
+      </BrowserRouter>
+    </QueryClientProvider>
   );
 }

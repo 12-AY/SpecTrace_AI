@@ -44,5 +44,7 @@ jobs:
         run: npm run typecheck
       - name: Unit tests (shared)
         run: npm run test:shared
+      - name: Web component tests
+        run: npm run test -w @spectrace/web
       - name: Database integrity tests (postgres:16)
         run: npm run test -w @spectrace/api
