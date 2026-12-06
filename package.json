@@ -1,0 +1,19 @@
+{
+  "name": "spectrace-ai",
+  "private": true,
+  "version": "0.1.0",
+  "description": "SpecTrace AI: requirements and test-case management platform",
+  "workspaces": ["apps/*", "packages/*"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build:shared": "npm run build -w @spectrace/shared",
+    "build": "npm run build:shared && npm run build -w @spectrace/api && npm run build -w @spectrace/web",
+    "test": "npm run test -w @spectrace/shared",
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down",
+    "db:deploy": "npm run db:deploy -w @spectrace/api",
+    "db:generate": "npm run db:generate -w @spectrace/api",
+    "dev:api": "npm run dev -w @spectrace/api",
+    "dev:web": "npm run dev -w @spectrace/web"
+  }
+}

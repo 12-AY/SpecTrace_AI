@@ -1,0 +1,434 @@
+// SpecTrace AI schema. Source of truth: docs/PLATFORM_ERD.md (v1.0).
+// CHECK constraints and triggers live in hand-written migrations
+// (0002_checks, 0003_integrity_triggers). Never use `prisma db push`.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider          = "postgresql"
+  url               = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+// ---------- enums ----------
+
+enum ProjectRole {
+  owner
+  requirements_engineer
+  qa_engineer
+  reviewer
+
+  @@map("project_role")
+}
+
+enum ProjectStatus {
+  active
+  archived
+
+  @@map("project_status")
+}
+
+enum RequirementStatus {
+  draft
+  active
+  archived
+
+  @@map("requirement_status")
+}
+
+enum TestCaseLifecycle {
+  active
+  archived
+
+  @@map("test_case_lifecycle")
+}
+
+enum TestCaseVersionStatus {
+  draft
+  approved
+  rejected
+
+  @@map("test_case_version_status")
+}
+
+enum TestCaseSource {
+  manual
+  ai
+
+  @@map("test_case_source")
+}
+
+enum ReviewDecision {
+  approved
+  rejected
+
+  @@map("review_decision")
+}
+
+enum ImpactFlagStatus {
+  open
+  resolved
+
+  @@map("impact_flag_status")
+}
+
+enum ImpactFlagDecision {
+  still_valid
+  needs_update
+  obsolete
+
+  @@map("impact_flag_decision")
+}
+
+enum AiJobType {
+  analysis
+  generation
+
+  @@map("ai_job_type")
+}
+
+enum AiJobStatus {
+  queued
+  processing
+  completed
+  failed
+
+  @@map("ai_job_status")
+}
+
+enum AuditEntityType {
+  project
+  membership
+  requirement
+  requirement_version
+  test_case
+  test_case_version
+  test_link
+  review
+  impact_flag
+  ai_job
+
+  @@map("audit_entity_type")
+}
+
+// ---------- identity ----------
+
+model User {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  displayName  String   @map("display_name")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  memberships            Membership[]       @relation("MembershipUser")
+  membershipsAdded       Membership[]       @relation("MembershipAddedBy")
+  projectsCreated        Project[]
+  requirementsCreated    Requirement[]
+  requirementVersions    RequirementVersion[]
+  testCasesCreated       TestCase[]
+  testCaseVersions       TestCaseVersion[]
+  reviews                Review[]
+  flagsResolved          ImpactFlag[]
+  aiJobs                 AiJob[]
+  auditEvents            AuditEvent[]
+
+  @@map("users")
+}
+
+model Project {
+  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String
+  description String?
+  status      ProjectStatus @default(active)
+  createdById String        @map("created_by_id") @db.Uuid
+  archivedAt  DateTime?     @map("archived_at") @db.Timestamptz(3)
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  createdBy    User          @relation(fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  memberships  Membership[]
+  requirements Requirement[]
+  testCases    TestCase[]
+  reviews      Review[]
+  auditEvents  AuditEvent[]
+
+  @@map("project")
+}
+
+model Membership {
+  projectId   String        @map("project_id") @db.Uuid
+  userId      String        @map("user_id") @db.Uuid
+  roles       ProjectRole[]
+  addedById   String?       @map("added_by_id") @db.Uuid
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  user    User    @relation("MembershipUser", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  addedBy User?   @relation("MembershipAddedBy", fields: [addedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([projectId, userId])
+  @@index([userId])
+  @@map("membership")
+}
+
+// ---------- requirements ----------
+
+model Requirement {
+  id                  String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  projectId           String            @map("project_id") @db.Uuid
+  title               String
+  titleKey            String            @map("title_key")
+  status              RequirementStatus @default(draft)
+  statusBeforeArchive RequirementStatus? @map("status_before_archive")
+  currentVersionNumber Int              @default(1) @map("current_version_number")
+  nextCriterionNumber Int               @default(1) @map("next_criterion_number")
+  createdById         String            @map("created_by_id") @db.Uuid
+  archivedAt          DateTime?         @map("archived_at") @db.Timestamptz(3)
+  createdAt           DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  createdBy User    @relation(fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  versions    RequirementVersion[]
+  testLinks   TestLink[]
+  impactFlags ImpactFlag[]
+  aiJobs      AiJob[]
+
+  @@unique([projectId, id])
+  @@unique([projectId, titleKey])
+  @@index([projectId, status, updatedAt(sort: Desc), id(sort: Desc)])
+  @@index([projectId, updatedAt(sort: Desc), id(sort: Desc)])
+  @@index([titleKey(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@map("requirement")
+}
+
+model RequirementVersion {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  projectId     String   @map("project_id") @db.Uuid
+  requirementId String   @map("requirement_id") @db.Uuid
+  versionNumber Int      @map("version_number")
+  title         String
+  statement     String
+  changeNote    String?  @map("change_note")
+  createdById   String   @map("created_by_id") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  // No updated_at: this table is immutable (trigger).
+
+  requirement Requirement @relation(fields: [projectId, requirementId], references: [projectId, id], onDelete: Restrict, onUpdate: Restrict)
+  createdBy   User        @relation(fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  criteria       AcceptanceCriterion[]
+  linkedAt       TestLink[]
+  flagsFrom      ImpactFlag[]          @relation("FlagFromVersion")
+  flagsTo        ImpactFlag[]          @relation("FlagToVersion")
+  aiJobs         AiJob[]
+
+  @@unique([requirementId, versionNumber])
+  @@unique([requirementId, id])
+  @@map("requirement_version")
+}
+
+model AcceptanceCriterion {
+  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  requirementVersionId String   @map("requirement_version_id") @db.Uuid
+  number               Int
+  code                 String
+  text                 String
+  position             Int
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  requirementVersion RequirementVersion @relation(fields: [requirementVersionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([requirementVersionId, code])
+  @@unique([requirementVersionId, number])
+  @@unique([requirementVersionId, position])
+  @@map("acceptance_criterion")
+}
+
+// ---------- test cases ----------
+
+model TestCase {
+  id                   String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  projectId            String                @map("project_id") @db.Uuid
+  lifecycle            TestCaseLifecycle     @default(active)
+  currentVersionNumber Int                   @default(1) @map("current_version_number")
+  // Mirrors of the current version, maintained by trigger sync_test_case_mirror.
+  title                String
+  currentStatus        TestCaseVersionStatus @default(draft) @map("current_status")
+  createdById          String                @map("created_by_id") @db.Uuid
+  archivedAt           DateTime?             @map("archived_at") @db.Timestamptz(3)
+  createdAt            DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  createdBy User    @relation(fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  versions TestCaseVersion[]
+  flags    ImpactFlag[]
+
+  @@unique([projectId, id])
+  @@index([projectId, lifecycle, currentStatus, updatedAt(sort: Desc), id(sort: Desc)])
+  @@index([title(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@map("test_case")
+}
+
+model TestCaseVersion {
+  id             String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  projectId      String                @map("project_id") @db.Uuid
+  testCaseId     String                @map("test_case_id") @db.Uuid
+  versionNumber  Int                   @map("version_number")
+  title          String
+  preconditions  String?
+  steps          Json
+  expectedResult String                @map("expected_result")
+  status         TestCaseVersionStatus @default(draft)
+  source         TestCaseSource        @default(manual)
+  createdById    String                @map("created_by_id") @db.Uuid
+  aiJobId        String?               @map("ai_job_id") @db.Uuid
+  createdAt      DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  // No updated_at: only `status` may change, via trigger.
+
+  testCase  TestCase @relation(fields: [projectId, testCaseId], references: [projectId, id], onDelete: Restrict, onUpdate: Restrict)
+  createdBy User     @relation(fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  aiJob     AiJob?   @relation(fields: [projectId, aiJobId], references: [projectId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  links   TestLink[]
+  review  Review?
+  flags   ImpactFlag[]  @relation("FlagProject")
+  flagsByCase ImpactFlag[] @relation("FlagCase")
+
+  @@unique([testCaseId, versionNumber])
+  @@unique([projectId, id])
+  @@unique([testCaseId, id])
+  @@index([projectId, status])
+  @@map("test_case_version")
+}
+
+model TestLink {
+  id                         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  projectId                  String   @map("project_id") @db.Uuid
+  testCaseVersionId          String   @map("test_case_version_id") @db.Uuid
+  requirementId              String   @map("requirement_id") @db.Uuid
+  criterionCode              String?  @map("criterion_code")
+  linkedAtRequirementVersion Int      @map("linked_at_requirement_version")
+  createdAt                  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  testCaseVersion    TestCaseVersion    @relation(fields: [projectId, testCaseVersionId], references: [projectId, id], onDelete: Restrict, onUpdate: Restrict)
+  requirement        Requirement        @relation(fields: [projectId, requirementId], references: [projectId, id], onDelete: Restrict, onUpdate: Restrict)
+  requirementVersion RequirementVersion @relation(fields: [requirementId, linkedAtRequirementVersion], references: [requirementId, versionNumber], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([requirementId, criterionCode])
+  @@index([testCaseVersionId])
+  @@map("test_link")
+}
+
+model Review {
+  id                String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  projectId         String         @map("project_id") @db.Uuid
+  testCaseVersionId String         @unique @map("test_case_version_id") @db.Uuid
+  reviewerId        String         @map("reviewer_id") @db.Uuid
+  decision          ReviewDecision
+  feedback          String?
+  createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  project         Project         @relation(fields: [projectId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  testCaseVersion TestCaseVersion @relation(fields: [projectId, testCaseVersionId], references: [projectId, id], onDelete: Restrict, onUpdate: Restrict)
+  reviewer        User            @relation(fields: [reviewerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([projectId, testCaseVersionId])
+  @@map("review")
+}
+
+model ImpactFlag {
+  id                     String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  projectId              String             @map("project_id") @db.Uuid
+  testCaseId             String             @map("test_case_id") @db.Uuid
+  testCaseVersionId      String             @map("test_case_version_id") @db.Uuid
+  requirementId          String             @map("requirement_id") @db.Uuid
+  fromRequirementVersion Int                @map("from_requirement_version")
+  toRequirementVersion   Int                @map("to_requirement_version")
+  changedCriteria        Json               @default("[]") @map("changed_criteria")
+  status                 ImpactFlagStatus   @default(open)
+  openMarker             Boolean?           @default(true) @map("open_marker")
+  decision               ImpactFlagDecision?
+  note                   String?
+  resolvedById           String?            @map("resolved_by_id") @db.Uuid
+  resolvedAt             DateTime?          @map("resolved_at") @db.Timestamptz(3)
+  createdAt              DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  testCase            TestCase           @relation(fields: [testCaseId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  versionByProject    TestCaseVersion    @relation("FlagProject", fields: [projectId, testCaseVersionId], references: [projectId, id], onDelete: Restrict, onUpdate: Restrict)
+  versionByCase       TestCaseVersion    @relation("FlagCase", fields: [testCaseId, testCaseVersionId], references: [testCaseId, id], onDelete: Restrict, onUpdate: Restrict)
+  requirement         Requirement        @relation(fields: [projectId, requirementId], references: [projectId, id], onDelete: Restrict, onUpdate: Restrict)
+  fromVersion         RequirementVersion @relation("FlagFromVersion", fields: [requirementId, fromRequirementVersion], references: [requirementId, versionNumber], onDelete: Restrict, onUpdate: Restrict)
+  toVersion           RequirementVersion @relation("FlagToVersion", fields: [requirementId, toRequirementVersion], references: [requirementId, versionNumber], onDelete: Restrict, onUpdate: Restrict)
+  resolvedBy          User?              @relation(fields: [resolvedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([testCaseVersionId, requirementId, openMarker])
+  @@index([projectId, status, createdAt(sort: Desc), id(sort: Desc)])
+  @@index([requirementId, status])
+  @@index([testCaseId, status])
+  @@map("impact_flag")
+}
+
+// ---------- AI jobs and audit ----------
+
+model AiJob {
+  id                         String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  projectId                  String      @map("project_id") @db.Uuid
+  requirementId              String      @map("requirement_id") @db.Uuid
+  targetRequirementVersionId String      @map("target_requirement_version_id") @db.Uuid
+  requestedById              String      @map("requested_by_id") @db.Uuid
+  type                       AiJobType
+  status                     AiJobStatus @default(queued)
+  requestedCount             Int?        @map("requested_count") @db.SmallInt
+  attempts                   Int         @default(0) @db.SmallInt
+  maxAttempts                Int         @default(3) @map("max_attempts") @db.SmallInt
+  errorCode                  String?     @map("error_code")
+  errorMessage               String?     @map("error_message")
+  result                     Json?
+  provider                   String?
+  model                      String?
+  activeMarker               Boolean?    @default(true) @map("active_marker")
+  queuedAt                   DateTime    @default(now()) @map("queued_at") @db.Timestamptz(3)
+  startedAt                  DateTime?   @map("started_at") @db.Timestamptz(3)
+  finishedAt                 DateTime?   @map("finished_at") @db.Timestamptz(3)
+  createdAt                  DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                  DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  requirement          Requirement        @relation(fields: [projectId, requirementId], references: [projectId, id], onDelete: Restrict, onUpdate: Restrict)
+  targetVersion        RequirementVersion @relation(fields: [requirementId, targetRequirementVersionId], references: [requirementId, id], onDelete: Restrict, onUpdate: Restrict)
+  requestedBy          User               @relation(fields: [requestedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  drafts               TestCaseVersion[]
+
+  @@unique([projectId, id])
+  @@unique([targetRequirementVersionId, type, activeMarker])
+  @@index([projectId, status, type, queuedAt(sort: Desc), id(sort: Desc)])
+  @@index([status, queuedAt])
+  @@map("ai_job")
+}
+
+model AuditEvent {
+  id         String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  projectId  String          @map("project_id") @db.Uuid
+  actorId    String?         @map("actor_id") @db.Uuid
+  entityType AuditEntityType @map("entity_type")
+  // Polymorphic, no FK. For membership events entity_id is the member's user id.
+  entityId   String          @map("entity_id") @db.Uuid
+  action     String
+  data       Json            @default("{}")
+  createdAt  DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  actor   User?   @relation(fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([projectId, createdAt(sort: Desc), id(sort: Desc)])
+  @@index([projectId, entityType, entityId, createdAt(sort: Desc)])
+  @@map("audit_event")
+}

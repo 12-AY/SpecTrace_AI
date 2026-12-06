@@ -760,3 +760,12 @@ Use `CREATE OR REPLACE FUNCTION` and `DROP TRIGGER IF EXISTS` so the SQL is re-r
 3. Confirm whole-requirement links and rejected versions do not count as coverage for "uncovered criteria".
 4. Confirm the database-level G2 enforcement (review row required before status change, plus the deferred check at commit).
 5. Next step after approval: scaffold the repo (the open items O2, O5, O6 in `PLATFORM_SCOPE.md`) and write `schema.prisma` and the three migrations from this ERD.
+
+---
+
+## 18. Deviations made while scaffolding (2026-12-06)
+
+1. **Table `users`, not `user`:** `user` is a reserved word in Postgres. The Prisma model is still `User`.
+2. **`title_key` CHECK is a normalisation backstop, not a mirror of `title`:** `lower()` and `\s` behave differently by locale, so a mirror check could reject valid titles. The migration asserts only that the key is non-empty, already lowercase, and has no tabs, newlines, double spaces or leading/trailing space. The service remains the source of truth (`titleKey()` in `packages/shared`).
+3. **`impact_flag` has two composite FKs to `test_case_version`:** `(project_id, test_case_version_id)` and `(test_case_id, test_case_version_id)`, so both project and test case are provably consistent.
+4. **Verification:** migrations `0001`-`0003` were applied to an embedded Postgres and 33 assertions passed (immutability, review atomicity, open-flag and active-job uniqueness, composite-FK project isolation, last-owner backstop, mirror sync). That test used Postgres 19 beta, not 16; re-run against `postgres:16` (Docker Compose) when Docker is available.
