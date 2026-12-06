@@ -1,0 +1,7 @@
+// Runs in every test worker before the code under test is imported.
+process.env.NODE_ENV = 'test';
+process.env.DATABASE_URL = process.env.TEST_DATABASE_URL ?? process.env.DATABASE_URL ?? '';
+process.env.SESSION_SECRET = 'test-session-secret-at-least-32-chars-long';
+process.env.WEB_ORIGIN = 'http://localhost:5173';
+process.env.COOKIE_SECURE = 'false';
+process.env.LLM_PROVIDER = 'mock';

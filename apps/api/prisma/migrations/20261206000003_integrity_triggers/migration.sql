@@ -1,10 +1,12 @@
 -- Integrity triggers (hand-written; Prisma never diffs triggers).
 -- Source: docs/PLATFORM_ERD.md sections 10 and 11.
 -- SQLSTATE ST001 marks a backstop violation: reaching one means a service bug.
+-- Every message also starts with "ST001:" because Prisma does not always surface the SQLSTATE
+-- (a failure at COMMIT arrives as an unknown-request error carrying only the message text).
 
 CREATE OR REPLACE FUNCTION forbid_change() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
-  RAISE EXCEPTION '% on % is forbidden', TG_OP, TG_TABLE_NAME USING ERRCODE = 'ST001';
+  RAISE EXCEPTION 'ST001: % on % is forbidden', TG_OP, TG_TABLE_NAME USING ERRCODE = 'ST001';
 END $$;
 
 DROP TRIGGER IF EXISTS requirement_version_immutable ON requirement_version;
@@ -28,18 +30,18 @@ CREATE TRIGGER review_append_only BEFORE UPDATE OR DELETE ON review
 CREATE OR REPLACE FUNCTION tcv_guard() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF TG_OP = 'DELETE' THEN
-    RAISE EXCEPTION 'test_case_version delete forbidden' USING ERRCODE = 'ST001';
+    RAISE EXCEPTION 'ST001: test_case_version delete forbidden' USING ERRCODE = 'ST001';
   END IF;
   IF (to_jsonb(NEW) - 'status') IS DISTINCT FROM (to_jsonb(OLD) - 'status') THEN
-    RAISE EXCEPTION 'only status may change' USING ERRCODE = 'ST001';
+    RAISE EXCEPTION 'ST001: only status may change' USING ERRCODE = 'ST001';
   END IF;
   IF NOT (OLD.status = 'draft' AND NEW.status IN ('approved', 'rejected')) THEN
-    RAISE EXCEPTION 'illegal status transition' USING ERRCODE = 'ST001';
+    RAISE EXCEPTION 'ST001: illegal status transition' USING ERRCODE = 'ST001';
   END IF;
   IF NOT EXISTS (SELECT 1 FROM review r
                  WHERE r.test_case_version_id = NEW.id
                    AND r.decision::text = NEW.status::text) THEN
-    RAISE EXCEPTION 'status change needs matching review' USING ERRCODE = 'ST001';
+    RAISE EXCEPTION 'ST001: status change needs matching review' USING ERRCODE = 'ST001';
   END IF;
   RETURN NEW;
 END $$;
@@ -52,12 +54,12 @@ CREATE TRIGGER tcv_guard BEFORE UPDATE OR DELETE ON test_case_version
 CREATE OR REPLACE FUNCTION test_link_guard() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF TG_OP = 'DELETE' THEN
-    RAISE EXCEPTION 'test_link delete forbidden' USING ERRCODE = 'ST001';
+    RAISE EXCEPTION 'ST001: test_link delete forbidden' USING ERRCODE = 'ST001';
   END IF;
   IF (to_jsonb(NEW) - 'linked_at_requirement_version')
        IS DISTINCT FROM (to_jsonb(OLD) - 'linked_at_requirement_version')
      OR NEW.linked_at_requirement_version <= OLD.linked_at_requirement_version THEN
-    RAISE EXCEPTION 'link may only advance linked_at_requirement_version' USING ERRCODE = 'ST001';
+    RAISE EXCEPTION 'ST001: link may only advance linked_at_requirement_version' USING ERRCODE = 'ST001';
   END IF;
   RETURN NEW;
 END $$;
@@ -72,7 +74,7 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM test_case_version v
                  WHERE v.id = NEW.test_case_version_id
                    AND v.status::text = NEW.decision::text) THEN
-    RAISE EXCEPTION 'review without matching status change' USING ERRCODE = 'ST001';
+    RAISE EXCEPTION 'ST001: review without matching status change' USING ERRCODE = 'ST001';
   END IF;
   RETURN NULL;
 END $$;
@@ -87,7 +89,7 @@ BEGIN
   IF EXISTS (SELECT 1 FROM project p WHERE p.id = OLD.project_id)
      AND NOT EXISTS (SELECT 1 FROM membership m
                      WHERE m.project_id = OLD.project_id AND 'owner' = ANY (m.roles)) THEN
-    RAISE EXCEPTION 'project must keep at least one owner' USING ERRCODE = 'ST001';
+    RAISE EXCEPTION 'ST001: project must keep at least one owner' USING ERRCODE = 'ST001';
   END IF;
   RETURN NULL;
 END $$;

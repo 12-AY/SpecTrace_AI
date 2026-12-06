@@ -583,7 +583,7 @@ The two developers can work in parallel: the API track is WP2 through WP9; the w
 | Trigger drift, or `db push` used by mistake | Presence test (ERD §13); npm guard already in the scaffold |
 | PG16 vs PG19-beta behaviour (TBD-15) | WP0 runs the trigger suite on postgres:16 first |
 | argon2 native build on Windows | `@node-rs/argon2` (prebuilt) |
-| nestjs-zod or OpenAPI compatibility with Nest 10 and the Zod version (not yet verified) | Spike in WP2; fallback is a hand-written ZodValidationPipe plus `@nestjs/swagger` schemas generated with zod-to-json-schema |
+| nestjs-zod or OpenAPI compatibility with Nest 10 and the Zod version | **WP2 outcome:** skipped `nestjs-zod`. A hand-written `ZodValidationPipe` (about 15 lines) is in use with Zod 3. OpenAPI generation is revisited in P1-6 with `zod-to-json-schema`. |
 | Flaky concurrency tests | Assert invariants rather than timing; deterministic harness for key races |
 | Groq free-tier limits or model retirement | Mock fallback; provider and model recorded per job |
 | Two-person capacity | Strict tier gate; cut P2, then project archive |
@@ -620,3 +620,16 @@ The two developers can work in parallel: the API track is WP2 through WP9; the w
 3. Acknowledge the stack additions (React Router v6, Vitest) (G-18).
 4. Approve the P0 work-package order (section 8.1), starting with WP0 (CI plus the PG16 trigger suite).
 5. Confirm library choices after the WP2 spike: `@node-rs/argon2`, `nestjs-zod`, `@nestjs/throttler`.
+
+
+---
+
+## 10. WP2 outcomes (2026-12-06)
+
+Built: config validation, JSON logger with redaction, request id and access log (in `CoreModule`), `DomainError`, the global exception filter and its pure `toErrorResponse` mapper, `ZodValidationPipe`, `PrismaService` with the shared transaction settings, `AuditWriter`, test app helpers and data factories. 107 API tests pass on PostgreSQL 16.16.
+
+Decisions forced by what Prisma and Postgres actually report (verified against a real database):
+1. **Raw-query unique violations carry no constraint name.** Prisma reports only `Key (col_a, col_b)=(values) already exists.` The mapper reads the column list from that text and never forwards the values.
+2. **A failure at COMMIT arrives without its SQLSTATE** (an unknown-request error with only the message). Every trigger message therefore starts with `ST001:`, and the backstop detector checks the code or that prefix. Migration `0003` was edited in place for this.
+3. **Request-id and access-log middleware live in `CoreModule`,** so any app composed from core gets them.
+4. **Unmapped unique violations are server faults,** not 409s, so a new constraint cannot silently return the wrong status.
