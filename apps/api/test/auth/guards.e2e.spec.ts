@@ -58,8 +58,10 @@ describe('global guards: CSRF first, then session (FR-X-002, FR-AUTH-011/012)', 
     await raw(app).post('/api/probe/open').expect(403);
     await api(app).post('/api/probe/open').expect(201);
   });
-  it('an unmarked route still requires a session', async () => {
+  it('an unmarked route requires a session, and is then denied by default (FR-X-009)', async () => {
     await raw(app).get('/api/probe/unmarked').expect(401);
+    const res = await raw(app).get('/api/probe/unmarked').set('Cookie', cookie).expect(403);
+    expect(res.body.code).toBe('FORBIDDEN_ROLE');
   });
   it('a bogus cookie value is rejected without leaking why', async () => {
     const res = await api(app, 'st_session=not-a-token').get('/api/probe/private').expect(401);

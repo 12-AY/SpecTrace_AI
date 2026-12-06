@@ -645,3 +645,15 @@ Behaviour worth knowing:
 4. **Logout cannot revoke a copied token** (SDD gap G-6). A test documents this limitation so a future change to it is deliberate.
 5. **`SessionGuard` does not query the database;** only `GET /me` and the project guard (WP4) load the user or membership.
 6. **The clock is an injectable provider (`CLOCK`),** so expiry is tested at exactly 8 hours without waiting.
+
+## 12. WP4 outcomes (2026-12-07)
+
+Built: the `@Authorize(action, {resource, param})` decorator (action may be a selector function), `ResourceResolver` (one indexed select per resource kind), `ProjectAccessGuard` as the third global guard, the `@Ctx()` decorator, and a route-discovery helper for tests. 268 API tests pass on PostgreSQL 16.16.
+
+Behaviour worth knowing:
+1. **Check order in the guard:** public or authenticated marker, else the authorize metadata (a route with none is denied 403 `FORBIDDEN_ROLE` and logged), then UUID format (404 before any query), then project lookup (404), then membership (403 `NOT_MEMBER`), then `can(roles, action)` (403 `FORBIDDEN_ROLE`).
+2. **Roles come from the database on every request.** Tests prove that losing or gaining a role, or being removed from the project, takes effect on the next request with the same cookie.
+3. **Route 14's action selector works:** removing yourself is `MEMBER_LEAVE` (any member), removing someone else is `MEMBER_REMOVE` (Owner only).
+4. **Persona matrix (103 tests):** 12 probe routes covering every resource kind, each tried as Owner, Requirements Engineer, QA, Reviewer, Owner+Reviewer, an outsider and an anonymous caller. Expectations are hand-written and independent of the shared `PERMISSIONS`. The real P0 routes will be added to this style of test in WP13.
+5. **Route classification test:** every route must carry exactly one marker, and the set of public routes is a reviewed allowlist (health, register, login, logout).
+6. **Test harness hardening:** the test database connection sets `lock_timeout = 10s`, so a leaked lock fails in seconds with a clear message instead of a silent 30-second hook timeout. A killed local test run can leave a stray embedded Postgres process; stop it before rerunning.

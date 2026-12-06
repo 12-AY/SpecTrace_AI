@@ -15,6 +15,8 @@ export const IDS = {
 export async function connect(): Promise<Client> {
   const client = new Client({ connectionString: process.env.TEST_DATABASE_URL });
   await client.connect();
+  // A leaked lock must fail loudly in seconds, not look like a mysterious 30-second hook timeout.
+  await client.query(`SET lock_timeout = '10s'`);
   return client;
 }
 

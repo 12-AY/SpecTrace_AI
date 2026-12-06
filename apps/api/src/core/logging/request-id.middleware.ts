@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
+import type { RequestCtx } from '../../authz/request-context';
 import type { AppLogger } from './app-logger';
 
 export const REQUEST_ID_HEADER = 'x-request-id';
@@ -10,7 +11,7 @@ export function chooseRequestId(incoming: unknown): string {
   return typeof incoming === 'string' && SAFE_ID.test(incoming) ? incoming : randomUUID();
 }
 
-export type RequestWithId = Request & { id?: string; ctx?: { userId?: string } };
+export type RequestWithId = Request & { id?: string; ctx?: RequestCtx };
 
 export function requestIdMiddleware(req: RequestWithId, res: Response, next: NextFunction): void {
   req.id = chooseRequestId(req.headers[REQUEST_ID_HEADER]);
