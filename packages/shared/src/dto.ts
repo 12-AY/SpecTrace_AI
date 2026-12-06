@@ -108,3 +108,69 @@ export interface LinkedTestCaseDto {
   stale: boolean;
   updatedAt: string;
 }
+
+import type { TestCaseSource } from './enums';
+
+export interface TestLinkDto {
+  requirementId: string;
+  requirementTitle: string;
+  criterionCode: string | null;
+  linkedAtRequirementVersion: number;
+}
+
+export interface TestStepDto {
+  action: string;
+  expected: string;
+}
+
+export interface TestCaseVersionDto {
+  id: string;
+  testCaseId: string;
+  versionNumber: number;
+  title: string;
+  preconditions: string | null;
+  steps: TestStepDto[];
+  expectedResult: string;
+  status: TestCaseVersionStatus;
+  source: TestCaseSource;
+  aiJobId: string | null;
+  createdById: string;
+  createdAt: string;
+  links: TestLinkDto[];
+}
+
+export interface TestCaseVersionSummaryDto {
+  id: string;
+  versionNumber: number;
+  title: string;
+  status: TestCaseVersionStatus;
+  source: TestCaseSource;
+  createdById: string;
+  createdAt: string;
+}
+
+export interface TestCaseListItemDto {
+  id: string;
+  title: string;
+  currentStatus: TestCaseVersionStatus;
+  lifecycle: TestCaseLifecycle;
+  currentVersionNumber: number;
+  createdById: string;
+  /** True while an open impact flag exists. */
+  stale: boolean;
+  updatedAt: string;
+}
+
+export interface TestCaseDetailDto {
+  id: string;
+  projectId: string;
+  lifecycle: TestCaseLifecycle;
+  currentVersionNumber: number;
+  currentStatus: TestCaseVersionStatus;
+  createdById: string;
+  createdAt: string;
+  updatedAt: string;
+  archivedAt: string | null;
+  stale: boolean;
+  currentVersion: TestCaseVersionDto;
+}

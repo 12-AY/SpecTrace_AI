@@ -6,6 +6,7 @@ import { CoreModule } from './core/core.module';
 import { HealthController } from './health.controller';
 import { ProjectsModule } from './projects/projects.module';
 import { RequirementsModule } from './requirements/requirements.module';
+import { TestCasesModule } from './test-cases/test-cases.module';
 
-@Module({ imports: [CoreModule, AuditModule, AuthModule, AuthzModule, ProjectsModule, RequirementsModule], controllers: [HealthController] })
+@Module({ imports: [CoreModule, AuditModule, AuthModule, AuthzModule, ProjectsModule, RequirementsModule, TestCasesModule], controllers: [HealthController] })
 export class AppModule {}

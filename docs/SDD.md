@@ -681,3 +681,10 @@ Behaviour worth knowing:
 - Found by test: Prisma's `contains` does not escape `%` and `_`, so list search now passes the term through the shared `escapeLike`.
 - Impact flagging is a P1 stub: `flaggedCount` is 0 and `warnings` empty. `hasStaleTests` already reads open flags.
 - Result: 16 suites, 356 tests passing on PostgreSQL 16.16.
+
+## 16. WP8 outcomes (test cases)
+
+- Routes 25-30 in `apps/api/src/test-cases/`. Create and edit lock the linked requirements FOR SHARE, scoped to the project (another project's id is `INVALID_LINK_TARGET`, FR-X-005), check each code against the requirement's current version, and stamp `linkedAtRequirementVersion` with the locked current version.
+- Edit bumps the parent `test_case` row first (conditional on `expectedVersion` and active lifecycle), then inserts the draft version, so the mirror trigger matches. Omitted `links` are copied from the previous version; a copied code that no longer exists returns 400 naming it; an existing pair to an archived requirement is kept, a new one is `REQUIREMENT_ARCHIVED`.
+- Parallel edits from the same version: one 201, one 409, versions stay contiguous (5 rounds tested).
+- Result: 17 suites, 379 tests passing on PostgreSQL 16.16.
