@@ -666,3 +666,10 @@ Behaviour worth knowing:
 - A target who is not a member of the project is 404; a malformed id in the path is 404 (`UuidParamPipe`).
 - Self-leave uses the `MEMBER_LEAVE` action; removing others needs `MEMBER_REMOVE` (Owner). Removed members keep their authored rows and audit events.
 - Result: 14 suites, 320 tests passing on PostgreSQL 16.16.
+
+## 14. WP6 outcomes (seed)
+
+- `apps/api/src/seed/seed.ts` exports `runSeed(prisma, opts)`; `apps/api/prisma/seed.ts` is the thin runner. Scripts: `npm run db:seed`, `npm run db:reset` (migrate reset, then seed).
+- Dataset follows ERD section 15: 6 users (`*@spectrace.test`), projects A, B, C (C archived), 27 requirements (A: 18 active, 5 draft, 2 archived; B: 2), TC1 to TC7 in the states listed there, 3 AI jobs (one failed with `PROVIDER_TIMEOUT`), and 40+ audit events. Ids are `00000000-0000-4000-8000-…`; timestamps are a fixed base plus minutes, so a second run on a clean database gives identical rows (tested).
+- The whole seed runs in one transaction and follows the trigger order: draft version, then review, then status change. It refuses `NODE_ENV=production` before touching the database (DR-005). Password comes from `SEED_DEMO_PASSWORD`, falling back to a dev-only constant; hashes are argon2id.
+- Result: 15 suites, 329 tests passing on PostgreSQL 16.16.

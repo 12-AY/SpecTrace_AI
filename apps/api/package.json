@@ -8,6 +8,8 @@
     "db:generate": "prisma generate",
     "db:validate": "prisma validate",
     "db:deploy": "prisma migrate deploy",
+    "db:seed": "ts-node --transpile-only prisma/seed.ts",
+    "db:reset": "prisma migrate reset --force --skip-seed && npm run db:seed",
     "db:migrate": "prisma migrate dev",
     "db:push": "echo 'prisma db push is forbidden: it skips the trigger migrations. Use db:deploy.' && exit 1",
     "test": "jest --runInBand",

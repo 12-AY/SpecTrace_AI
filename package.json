@@ -17,6 +17,8 @@
     "db:up": "docker compose up -d postgres",
     "db:down": "docker compose down",
     "db:deploy": "npm run db:deploy -w @spectrace/api",
+    "db:seed": "npm run db:seed -w @spectrace/api",
+    "db:reset": "npm run db:reset -w @spectrace/api",
     "db:generate": "npm run db:generate -w @spectrace/api",
     "dev:api": "npm run dev -w @spectrace/api",
     "dev:web": "npm run dev -w @spectrace/web",
