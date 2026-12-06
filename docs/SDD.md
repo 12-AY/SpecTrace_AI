@@ -688,3 +688,11 @@ Behaviour worth knowing:
 - Edit bumps the parent `test_case` row first (conditional on `expectedVersion` and active lifecycle), then inserts the draft version, so the mirror trigger matches. Omitted `links` are copied from the previous version; a copied code that no longer exists returns 400 naming it; an existing pair to an archived requirement is kept, a new one is `REQUIREMENT_ARCHIVED`.
 - Parallel edits from the same version: one 201, one 409, versions stay contiguous (5 rounds tested).
 - Result: 17 suites, 379 tests passing on PostgreSQL 16.16.
+
+## 17. WP9 outcomes (reviews)
+
+- Routes 33-34 in `apps/api/src/reviews/`. The review transaction locks the project FOR SHARE and the test case row FOR UPDATE, checks in the fixed order (`SELF_REVIEW`, `ALREADY_REVIEWED`, `NOT_CURRENT`, `TEST_CASE_ARCHIVED`), inserts the review, then runs the conditional status update, then audits.
+- `SELF_REVIEW` also covers an AI draft whose generation job was requested by the caller, not only versions they authored.
+- Reject without feedback is 400 before any service rule, including for a would-be self-reviewer.
+- Two reviewers at once: one 201, one 409 `ALREADY_REVIEWED`, one review row (8 rounds tested). PERM section 6C cases 1-14 and 16 are covered; case 15 belongs to the test-case list tests.
+- Result: 18 suites, 395 tests passing on PostgreSQL 16.16.

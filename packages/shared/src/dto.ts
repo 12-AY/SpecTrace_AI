@@ -174,3 +174,20 @@ export interface TestCaseDetailDto {
   stale: boolean;
   currentVersion: TestCaseVersionDto;
 }
+
+import type { ReviewDecision } from './enums';
+
+export interface ReviewDto {
+  id: string;
+  testCaseVersionId: string;
+  reviewerId: string;
+  reviewerName: string;
+  decision: ReviewDecision;
+  feedback: string | null;
+  createdAt: string;
+}
+
+export interface ReviewResult {
+  review: ReviewDto;
+  versionStatus: TestCaseVersionStatus;
+}
