@@ -673,3 +673,11 @@ Behaviour worth knowing:
 - Dataset follows ERD section 15: 6 users (`*@spectrace.test`), projects A, B, C (C archived), 27 requirements (A: 18 active, 5 draft, 2 archived; B: 2), TC1 to TC7 in the states listed there, 3 AI jobs (one failed with `PROVIDER_TIMEOUT`), and 40+ audit events. Ids are `00000000-0000-4000-8000-…`; timestamps are a fixed base plus minutes, so a second run on a clean database gives identical rows (tested).
 - The whole seed runs in one transaction and follows the trigger order: draft version, then review, then status change. It refuses `NODE_ENV=production` before touching the database (DR-005). Password comes from `SEED_DEMO_PASSWORD`, falling back to a dev-only constant; hashes are argon2id.
 - Result: 15 suites, 329 tests passing on PostgreSQL 16.16.
+
+## 15. WP7 outcomes (requirements)
+
+- Routes 15-22 in `apps/api/src/requirements/` (three controllers, one service). Create writes requirement, v1, criteria `AC-01..` and audit in one transaction; edit claims the version with a conditional `UPDATE ... RETURNING` (stale expectedVersion gives `STALE_EDIT`, archived gives `REQUIREMENT_ARCHIVED`), allocates new criterion numbers from the returned counter so codes are never reused, and rolls everything back on `INVALID_REFERENCE` or `DUPLICATE_TITLE`.
+- Parallel edits from the same version: one 201, one 409, counters stay consistent (5 rounds tested). Parallel creates of one title: one 201, one 409.
+- Found by test: Prisma's `contains` does not escape `%` and `_`, so list search now passes the term through the shared `escapeLike`.
+- Impact flagging is a P1 stub: `flaggedCount` is 0 and `warnings` empty. `hasStaleTests` already reads open flags.
+- Result: 16 suites, 356 tests passing on PostgreSQL 16.16.

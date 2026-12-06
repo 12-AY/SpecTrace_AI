@@ -35,3 +35,76 @@ export interface MemberChangeResult {
   member: MemberDto | null;
   warnings: WarningCode[];
 }
+
+import type { RequirementStatus, TestCaseLifecycle, TestCaseVersionStatus } from './enums';
+
+export interface CriterionDto {
+  code: string;
+  text: string;
+  position: number;
+}
+
+export interface RequirementVersionDto {
+  id: string;
+  requirementId: string;
+  versionNumber: number;
+  title: string;
+  statement: string;
+  changeNote: string | null;
+  createdById: string;
+  createdAt: string;
+  criteria: CriterionDto[];
+}
+
+/** One row of the version history (no criteria). */
+export interface RequirementVersionSummaryDto {
+  id: string;
+  versionNumber: number;
+  title: string;
+  changeNote: string | null;
+  createdById: string;
+  createdAt: string;
+}
+
+export interface RequirementListItemDto {
+  id: string;
+  title: string;
+  status: RequirementStatus;
+  currentVersionNumber: number;
+  criteriaCount: number;
+  hasStaleTests: boolean;
+  updatedAt: string;
+}
+
+export interface RequirementDetailDto {
+  id: string;
+  projectId: string;
+  title: string;
+  status: RequirementStatus;
+  currentVersionNumber: number;
+  createdById: string;
+  createdAt: string;
+  updatedAt: string;
+  archivedAt: string | null;
+  currentVersion: RequirementVersionDto;
+  /** Latest 20 versions, newest first. The full history is route 18. */
+  history: RequirementVersionSummaryDto[];
+  linkedTestCount: number;
+}
+
+export interface RequirementVersionResult {
+  version: RequirementVersionDto;
+  flaggedCount: number;
+  warnings: WarningCode[];
+}
+
+export interface LinkedTestCaseDto {
+  id: string;
+  title: string;
+  currentStatus: TestCaseVersionStatus;
+  lifecycle: TestCaseLifecycle;
+  currentVersionNumber: number;
+  links: { criterionCode: string | null; linkedAtRequirementVersion: number }[];
+  stale: boolean;
+  updatedAt: string;
+}
