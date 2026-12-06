@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "description": "SpecTrace AI: requirements and test-case management platform",
   "workspaces": ["apps/*", "packages/*"],
-  "engines": { "node": ">=20" },
+  "engines": { "node": ">=22" },
   "scripts": {
     "build:shared": "npm run build -w @spectrace/shared",
     "build": "npm run build:shared && npm run build -w @spectrace/api && npm run build -w @spectrace/web",
