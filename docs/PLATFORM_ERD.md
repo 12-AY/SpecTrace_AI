@@ -1,6 +1,6 @@
 # SpecTrace AI: Platform ERD (v1.0)
 
-Status: **part 1 approved on 2026-12-06** (including skipping NFKC in `title_key`). **Part 2 (sections 10-16) approved on 2026-12-06,** including the section 16 amendments and the section 17 decisions (stale = any open flag on any version; whole-requirement links and rejected versions do not count as coverage; database-level review atomicity). Where part 2 section 16 amends a part 1 table or constraint, section 16 wins. Part 1 covers entities, the data dictionary, relationships, the current-version pointer and title uniqueness. **Part 2 (not yet written)** covers database-versus-service integrity rules, the index plan, derived values, Prisma migration strategy and seed data.
+Status: **part 1 approved on 2026-12-06** (including skipping NFKC in `title_key`). **Part 2 (sections 10-16) approved on 2026-12-06,** including the section 16 amendments and the section 17 decisions (stale = any open flag on any version; whole-requirement links and rejected versions do not count as coverage; database-level review atomicity). Where part 2 section 16 amends a part 1 table or constraint, section 16 wins. Part 1 covers entities, the data dictionary, relationships, the current-version pointer and title uniqueness. **Part 2 (sections 10-17, approved)** covers database-versus-service integrity rules, the index plan, derived values, Prisma migration strategy and seed data.
 
 Sources: `PLATFORM_DEFINITIONS.md` v0.2, `PLATFORM_PERMISSIONS.md` v0.2, `PLATFORM_SCOPE.md` v0.2. Target: PostgreSQL 16 with Prisma.
 

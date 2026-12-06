@@ -1,6 +1,6 @@
 # SpecTrace AI: Software Requirements Specification (SRS)
 
-**Version:** 0.4 (draft, 2026-12-06). **Status:** awaiting team review; TBDs 2-14 and 16 decided 2026-12-06 (TBD-2 provisional: model to be selected). Remaining: TBD-1, 15, 17. Drafted by an Opus agent from the approved design documents; structure follows ISO/IEC/IEEE 29148:2018 and IEEE 830. Where the course proposal disagrees with an approved decision, the approved decision wins and the Source column cites the fix (for example PERM-X3).
+**Version:** 0.5 (draft, 2026-12-06; SDD gap fixes G-1..G-18 applied). **Status:** awaiting team review; TBDs 2-14 and 16 decided 2026-12-06 (TBD-2 provisional: model to be selected). Remaining: TBD-1, 15, 17. Drafted by an Opus agent from the approved design documents; structure follows ISO/IEC/IEEE 29148:2018 and IEEE 830. Where the course proposal disagrees with an approved decision, the approved decision wins and the Source column cites the fix (for example PERM-X3).
 
 ---
 
@@ -38,7 +38,7 @@ The research layer is out of scope: benchmark, detection signals, trust score an
 **Source prefixes:** PROP = course proposal (journeys J1-J3); SCOPE = `PLATFORM_SCOPE.md` (F1-F10, O1-O6); PERM = `PLATFORM_PERMISSIONS.md` (R-n roles, rows 1-43, Dn decisions, Xn fixes, Sn scoping); DEF = `PLATFORM_DEFINITIONS.md` (D1-D5, Q1-Q11); ERD = `PLATFORM_ERD.md`; AUD = `PLATFORM_AUDIT.md`. DEF-Dn and PERM-Dn are different numbering schemes: always read the prefix.
 
 ### 1.4 References
-1. `docs/SpecTrace_AI_Project_Proposal.docx` (course proposal; currently still in the repository root until the file is moved)
+1. `SpecTrace_AI_Project_Proposal.docx` (course proposal; currently in the repository root, to be moved to `docs/`)
 2. `docs/PLATFORM_SCOPE.md` v0.2
 3. `docs/PLATFORM_PERMISSIONS.md` v0.2
 4. `docs/PLATFORM_DEFINITIONS.md` v0.2
@@ -92,11 +92,14 @@ Desktop and mobile evergreen browsers (versions TBD-5); Node.js LTS (TBD-6); Pos
 3. IDs are UUIDs. Version tables are immutable, except `test_link.linked_at_requirement_version`, which only the flag service updates (PERM-X5).
 4. Prisma compatibility: native Prisma constraints plus hand-written CHECK constraints and triggers.
 5. The server is the only place where access is enforced; the UI may hide controls but is never relied on for security (PERM §4).
+5a. The web app additionally uses React Router v6 and Vitest with Testing Library (acknowledged additions to the approved stack). [G-18]
 6. Team of two developers.
 
 ### 2.6 Assumptions and dependencies
 - Data volume is seed scale: a few thousand rows per table (ERD §12).
 - No email service, so no invitations, verification or password reset.
+- The session is a stateless signed cookie with an 8-hour absolute expiry; logout clears the cookie but cannot revoke a stolen token, because there is no session table. [G-6]
+- The P0 journey demos use the P0 subsets of J1 and J3 acceptance; keyboard operation, `hasStaleTests` and the dashboard update belong to the final evidence run in P1. [G-11]
 - The real LLM provider is not chosen (TBD-2); every P0 and P1 feature works without it.
 - Milestone dates and supervisor are unknown (TBD-1).
 
@@ -119,10 +122,10 @@ Tables use **P** for priority and **V** for verification. All error responses us
 | FR-X-006 | The system shall return 400 `INVALID_REFERENCE` for any other foreign or unknown id in a request body. | P0 | PERM §3.4 | T |
 | FR-X-007 | The system shall read the caller's roles from the database on every request, never from the cookie. | P0 | PERM-R-2 | T: role removed, retry returns 403 |
 | FR-X-008 | The system shall scope every list query by the `projectId` taken from the path through the guard context. | P0 | PERM §3.1 | T + I |
-| FR-X-009 | The system shall deny any non-public route that lacks authorization metadata. | P0 | PERM §4 | T: DiscoveryService test |
+| FR-X-009 | The system shall deny any route that carries none of the markers `@Public`, `@Authenticated` (session only; routes 4-6) or `@Authorize`. [G-4] | P0 | PERM §4 | T: DiscoveryService test |
 | FR-X-010 | The system shall leave affected table row counts unchanged after any denied request. | P0 | SCOPE §6 | T: matrix test |
-| FR-X-011 | The system shall return 409 `PROJECT_ARCHIVED` for every mutation in an archived project except project restore. | P1 | PERM §5.4 | T |
-| FR-X-012 | The system shall paginate list responses as `{ items, page, pageSize, total }`, default `pageSize` 20, maximum 100, stable sort ending in `id`. | P0 | SCOPE-O2, PERM-S7 | T |
+| FR-X-011 | The system shall return 409 `PROJECT_ARCHIVED` for every mutation in an archived project except project restore. | P0 | PERM §5.4 | T |
+| FR-X-012 | The system shall paginate every list response, including routes 6, 11, 18, 20 and 34, as `{ items, page, pageSize, total }`, default `pageSize` 20, maximum 100 (above 100 returns 400 `INVALID_PAGE_SIZE`), stable sort ending in `id`. [G-17] | P0 | SCOPE-O2, PERM-S7 | T |
 
 \*FR-X-001 applies at the tier of each individual route.
 
@@ -133,7 +136,7 @@ Tables use **P** for priority and **V** for verification. All error responses us
 | FR-AUTH-002 | The system shall trim and lowercase the email before storing or comparing it. | P0 | ERD §3 | T |
 | FR-AUTH-003 | The system shall return 409 `EMAIL_TAKEN` when the email is already registered. | P0 | PERM row 1 | T |
 | FR-AUTH-004 | The system shall store passwords only as argon2id hashes. | P0 | DEF-D1 | I + T |
-| FR-AUTH-005 | The system shall reject a password shorter than 8 or longer than 128 characters, or lacking an uppercase letter, a lowercase letter, a digit and a symbol, with 400 `WEAK_PASSWORD`. | P1 | AUD §7 | T |
+| FR-AUTH-005 | The system shall reject a password shorter than 8 or longer than 128 characters, or lacking an uppercase letter, a lowercase letter, a digit and a symbol, with 400 `WEAK_PASSWORD`. | P0 | AUD §7 | T |
 | FR-AUTH-006 | The system shall set an httpOnly, SameSite=Lax session cookie on successful login. | P0 | DEF-Q1 | T |
 | FR-AUTH-007 | The system shall return 401 `BAD_CREDENTIALS` for an unknown email or wrong password. | P0 | PERM row 2 | T |
 | FR-AUTH-008 | The system shall expire a session 8 hours after login, with no refresh token. | P0 | DEF-D1 | T: clock-mocked |
@@ -174,10 +177,10 @@ A rate-limited request returns 429 `RATE_LIMITED` with a `Retry-After` header (d
 | FR-REQ-002 | The system shall reject a missing or blank title with 400. | P0 | PROP J2 | T |
 | FR-REQ-003 | The system shall reject a missing or blank statement with 400. | P0 | PROP J2 | T |
 | FR-REQ-004 | The system shall reject a request with zero criteria with 400. | P0 | PROP J2 | T |
-| FR-REQ-005 | The system shall reject duplicate criterion entries within one request with 400. | P0 | PROP J2, PERM row 16 | T |
+| FR-REQ-005 | The system shall reject duplicate criterion entries within one request with 400, where duplicate means equal text after trim, whitespace collapse and lowercasing, or a repeated code on edit. [G-7] | P0 | PROP J2, PERM row 16 | T |
 | FR-REQ-006 | The system shall reject title and statement lengths above the limits in TBD-9 with 400. | P0 | PROP J2 | T |
 | FR-REQ-007 | The system shall return 409 `DUPLICATE_TITLE` when the normalized title already exists in the project (trim, collapse whitespace, lowercase), including concurrent creates. | P0 | ERD §6 | T |
-| FR-REQ-008 | The system shall assign criterion codes `AC-NN` on the server from a per-requirement counter; clients never supply codes. | P0 | PERM-S3 | T |
+| FR-REQ-008 | The system shall assign criterion codes `AC-NN` on the server from a per-requirement counter; clients never create codes. On edit a client may reference an existing code to keep or reword that criterion, and an unknown code returns 400 `INVALID_REFERENCE`. [G-7] | P0 | PERM-S3 | T |
 | FR-REQ-009 | The system shall never reissue a criterion code that was removed from a requirement. | P0 | DEF-Q8 | T |
 | FR-REQ-010 | The system shall keep the code of each unchanged criterion across versions. | P0 | DEF-D4 | T |
 | FR-REQ-011 | The system shall create new requirements with status `draft`. | P0 | ERD §3 | T |
@@ -186,15 +189,15 @@ A rate-limited request returns 429 `RATE_LIMITED` with a `Retry-After` header (d
 | FR-REQ-014 | The system shall filter the requirement list by `hasStaleTests`. | P1 | PROP J1, ERD §12 | T |
 | FR-REQ-015 | The system shall return requirement detail with the current text, criteria with codes, version history and linked test cases. | P0 | PROP J1 | T + Playwright |
 | FR-REQ-016 | The system shall save each edit as a new immutable version N+1. | P0 | PROP §2 | T |
-| FR-REQ-017 | The system shall return 409 `STALE_EDIT` when `expectedVersion` differs from the current version number. | P1 | PERM-D6, ERD §5 | T |
+| FR-REQ-017 | The system shall return 409 `STALE_EDIT` when `expectedVersion` differs from the current version number. | P0 | PERM-D6, ERD §5 | T |
 | FR-REQ-018 | The database shall reject every UPDATE and DELETE on `requirement_version`. | P0 | ERD §3 | T: trigger test |
 | FR-REQ-019 | The database shall reject every UPDATE and DELETE on `acceptance_criterion`. | P0 | ERD §3 | T: trigger test |
-| FR-REQ-020 | The system shall activate only a `draft` requirement; any other status returns 409 `INVALID_TRANSITION`. | P0 | PERM row 22, PERM-X9 | T |
+| FR-REQ-020 | The system shall activate only a `draft` requirement; an archived requirement returns 409 `REQUIREMENT_ARCHIVED` and an active one returns 409 `INVALID_TRANSITION`. [G-2] | P0 | PERM row 22, PERM-X9 | T |
 | FR-REQ-021 | The system shall return 409 `ALREADY_ARCHIVED` when archiving an archived requirement. | P1 | PERM row 23 | T |
 | FR-REQ-022 | The system shall restore an archived requirement to its `statusBeforeArchive`. | P1 | PERM-S4 | T |
 | FR-REQ-023 | The system shall return 409 `NOT_ARCHIVED` when restoring a requirement that is not archived. | P1 | PERM row 24 | T |
 | FR-REQ-024 | The system shall return 409 `REQUIREMENT_ARCHIVED` for edit, analysis or generation on an archived requirement. | P1 | PERM §5.5 | T |
-| FR-REQ-025 | The system shall reject a new link to an archived requirement with 409 `REQUIREMENT_ARCHIVED` (decided TBD-10). | P1 | PERM §5.5 | T |
+| FR-REQ-025 | The system shall reject a new link to an archived requirement with 409 `REQUIREMENT_ARCHIVED` (decided TBD-10); a link is new when its (requirement, criterion) pair is absent from the previous test-case version. [G-8] | P1 | PERM §5.5 | T |
 
 #### 3.1.4 F4 Test cases (FR-TC)
 | ID | Requirement | P | Source | V |
@@ -209,13 +212,13 @@ A rate-limited request returns 429 `RATE_LIMITED` with a `Retry-After` header (d
 | FR-TC-008 | The system shall filter the test-case list by `stale`. | P1 | PERM-S5 | T |
 | FR-TC-009 | The system shall filter the test-case list by `requirementId` and by a search term. | P0 | PERM row 25 | T |
 | FR-TC-010 | The system shall save each edit as a new version N+1 with status `draft`, whatever the previous status was. | P0 | DEF-D2 | T |
-| FR-TC-011 | The system shall copy the previous version's links into a new version unless the request supplies links. | P0 | DEF-D4 | T |
+| FR-TC-011 | The system shall copy the previous version's links into a new version unless the request supplies links; copied links take `linkedAtRequirementVersion` from the locked current requirement version, and a copied criterion code that no longer exists returns 400 `INVALID_LINK_TARGET` naming the code. [G-8] | P0 | DEF-D4 | T |
 | FR-TC-012 | The system shall change links only by creating a new version. | P0 | PERM §2 | I |
 | FR-TC-013 | The database shall allow only one UPDATE on `test_case_version`: `status` from `draft` to `approved` or `rejected`. | P0 | ERD §3 | T: trigger test |
-| FR-TC-014 | The system shall return 409 `STALE_EDIT` on a test-case edit with a mismatched `expectedVersion`. | P1 | PERM-D6 | T |
+| FR-TC-014 | The system shall return 409 `STALE_EDIT` on a test-case edit with a mismatched `expectedVersion`. | P0 | PERM-D6 | T |
 | FR-TC-015 | The system shall return 409 `TEST_CASE_ARCHIVED` on an edit of an archived test case. | P1 | PERM §5.6 | T |
 | FR-TC-016 | The system shall return 409 `ALREADY_ARCHIVED` or `NOT_ARCHIVED` on an invalid test-case archive or restore. | P1 | PERM rows 31-32 | T |
-| FR-TC-017 | The system shall list the test cases linked to a requirement. | P0 | PERM row 20 | T |
+| FR-TC-017 | The system shall list the test cases whose current version links the requirement, in any lifecycle, with criterion codes, linked-at version, status, lifecycle and stale flag. [G-13] | P0 | PERM row 20 | T |
 | FR-TC-018 | The system shall show a "requirement archived" badge on tests linked to an archived requirement. | P1 | DEF-D4 | D |
 
 #### 3.1.5 F5 Review (FR-REV)
@@ -296,7 +299,7 @@ Every value is computed live with the queries in ERD §12.
 | ID | Requirement | P | Source | V |
 |---|---|---|---|---|
 | FR-DSH-001 | The system shall return requirement counts by status. | P1 | PROP §2 | T |
-| FR-DSH-002 | The system shall return the pending-review count as defined in ERD §12. | P1 | ERD §12 | T |
+| FR-DSH-002 | The system shall return the pending-review count as defined in ERD §12; it excludes drafts whose links all point at archived requirements, so it can be lower than the list at route 25 with `status=draft`. [G-14] | P1 | ERD §12 | T |
 | FR-DSH-003 | The system shall return the stale-test count. | P1 | ERD §12 | T |
 | FR-DSH-004 | The system shall return the count of jobs that failed in the last 7 days, plus the latest 5 with their `errorCode`. | P1 | ERD §12 | T |
 | FR-DSH-005 | The system shall return the uncovered-criteria count; whole-requirement links and rejected versions do not count as coverage. | P1 | ERD §12 | T |
@@ -320,8 +323,8 @@ Every value is computed live with the queries in ERD §12.
 **REST API**
 | ID | Requirement | P | V |
 |---|---|---|---|
-| IR-API-001 | The API shall implement exactly the 43 routes in PERM §2 as amended by PERM §9 (S1-S8). | P0 | T: route discovery |
-| IR-API-002 | Every error shall return the body `{ statusCode, code, message }`. | P0 | T |
+| IR-API-001 | The API shall implement exactly the 43 routes in PERM §2 as amended by PERM §9 (S1-S8), plus the unauthenticated `GET /api/health`, which is excluded from the 43-route contract and from the permission matrix test. [G-5] | P0 | T: route discovery |
+| IR-API-002 | Every error shall return the body `{ statusCode, code, message }`, plus an optional `errors: [{ path, message }]` for field-level validation failures, which use the generic code `VALIDATION_FAILED` (400). [G-1] | P0 | T |
 | IR-API-003 | Every list route shall return the envelope in FR-X-012. | P0 | T |
 | IR-API-004 | Every route shall appear in the OpenAPI document with request schema, response schemas and error codes. | P1 | I + T: spec lint |
 | IR-API-005 | The API shall accept and return JSON only; timestamps shall be ISO 8601 UTC. | P0 | T |
@@ -372,7 +375,7 @@ Status: **D** = decided. Rows previously marked **Pr** (proposed) were accepted 
 | NFR-POR-002 | Portability | Runs on Windows, macOS and Linux hosts with Docker. | D | P0 | D |
 | NFR-INT-001 | Data integrity | Immutability, uniqueness, composite-FK project isolation, open-flag and active-job uniqueness, review atomicity and last-owner backstop are enforced in the database, not only in services. | D | P0 | T: trigger tests on `postgres:16` |
 | NFR-INT-002 | Data integrity | Every FK uses ON DELETE RESTRICT; nothing cascades. | D | P0 | I + T |
-| NFR-AUD-001 | Auditability | Every state-changing route produces at least one audit event in the same transaction. | D | P0 | T: per-route assertion |
+| NFR-AUD-001 | Auditability | Every state-changing project route produces at least one audit event in the same transaction; auth routes 1-3 are exempt because `audit_event` requires a project. [G-10] | D | P0 | T: per-route assertion |
 | NFR-OBS-001 | Observability | Log every unhandled server error with method, route, status and a request id as JSON lines with an `x-request-id` header echoed on every response; passwords, cookies and the LLM key are never logged (decided TBD-14). | D | P1 | I |
 | NFR-OBS-002 | Observability | Failed AI jobs are visible to all members through the dashboard and route 41. | D | P2 | T |
 

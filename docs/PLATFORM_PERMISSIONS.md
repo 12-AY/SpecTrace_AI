@@ -40,7 +40,7 @@ Mutations in an archived project return 409 `PROJECT_ARCHIVED` (except project r
 | 11 | GET /api/projects/:projectId/members | path | A | A | A | A | N | 401 | |
 | 12 | POST /api/projects/:projectId/members | path | A | 403 | 403 | 403 | N | 401 | 404 `USER_NOT_FOUND`; 409 `ALREADY_MEMBER`; empty roles 400 |
 | 13 | PATCH /api/projects/:projectId/members/:userId | path | A | 403 | 403 | 403 | N | 401 | 409 `LAST_OWNER`; 400 if roles empty; `warning: NO_REVIEWER` if no Reviewer left |
-| 14 | DELETE /api/projects/:projectId/members/:userId | path | A | own only | own only | own only | N | 401 | 409 `LAST_OWNER`; same warning |
+| 14 | DELETE /api/projects/:projectId/members/:userId | path | A | own only | own only | own only | N | 401 | Returns **200** with `{warnings}` (not 204) so `NO_REVIEWER` can be carried [SDD G-3]; 409 `LAST_OWNER` |
 | 15 | GET /api/projects/:projectId/requirements?search&status&hasStaleTests&page&pageSize | path | A | A | A | A | N | 401 | J1 |
 | 16 | POST /api/projects/:projectId/requirements | path | A | A | 403 | 403 | N | 401 | J2. 400 bad input or duplicate criterion IDs; 409 `DUPLICATE_TITLE` |
 | 17 | GET /api/requirements/:id | res | A | A | A | A | N | 401 | J1. 404 if missing |
@@ -210,7 +210,7 @@ Result: **scoping is consistent.** Every list route is under `/api/projects/:pro
 | S4 | Row 24 restores "the prior status", but the requirement has only one `status` field. | Add `statusBeforeArchive`. For naming consistency use `status` on requirements (`draft`/`active`/`archived`) and `lifecycle` on test cases (`active`/`archived`); document both in the OpenAPI spec. |
 | S5 | Row 25 has both `status` and `lifecycle` filters; `status` is ambiguous. | `status` filters the **current version's** status (`draft`/`approved`/`rejected`); `lifecycle` filters active/archived; `stale` is derived from open flags. |
 | S6 | Row 12 adds members by email, so an Owner can probe which emails are registered (404 vs success). | Acceptable for a course app, but return the same 404 body for unknown and unavailable users and document it. |
-| S7 | Pagination envelope is still undefined (audit M12). | Decide with the scope: `{ items, page, pageSize, total }`, default `pageSize` 20, max 100, stable sort (`createdAt desc, id`). |
+| S7 | Pagination envelope is still undefined (audit M12). | Decide with the scope: `{ items, page, pageSize, total }`, default `pageSize` 20, max 100, stable sort. **[Decided, SDD G-9]** Requirements sort by `updatedAt desc, id desc` (matches the ERD indexes); other lists by `createdAt` or `updatedAt` desc then `id desc`; versions by `versionNumber desc`. |
 | S8 | No rate limit on login/register. | Add a simple per-IP limit on rows 1-2 (e.g. 10 per minute) in scope as a "should". |
 
 None of these change the matrix or the approved decisions.
