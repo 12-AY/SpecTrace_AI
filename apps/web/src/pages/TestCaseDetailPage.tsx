@@ -1,7 +1,8 @@
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { Action, can } from '@spectrace/shared';
 import { ApiError } from '../api/client';
-import { useTestCase, useTestCaseVersion, useTestCaseVersions } from '../api/hooks';
+import { LifecycleButton } from '../ui/Lifecycle';
+import { useTestCaseLifecycle, useTestCase, useTestCaseVersion, useTestCaseVersions } from '../api/hooks';
 import { StatusBadge } from '../ui/badges';
 import { ErrorState } from '../ui/DataView';
 import { NotFound, useProjectContext } from './ProjectShell';
@@ -10,6 +11,7 @@ import { ReviewHistory, TestCaseVersionView } from './TestCaseParts';
 export function TestCaseDetailPage() {
   const project = useProjectContext();
   const { testCaseId = '' } = useParams();
+  const lifecycle = useTestCaseLifecycle(project.id, testCaseId);
   const [params, setParams] = useSearchParams();
   const notice = (useLocation().state as { notice?: string } | null)?.notice;
   const query = useTestCase(testCaseId);
@@ -40,6 +42,9 @@ export function TestCaseDetailPage() {
       </header>
       <div className="actions">
         {canEdit && <Link className="button" to="edit">Edit</Link>}
+        {project.status === 'active' && can(project.myRoles, t.lifecycle === 'archived' ? Action.TEST_CASE_RESTORE : Action.TEST_CASE_ARCHIVE) && (
+          <LifecycleButton archived={t.lifecycle === 'archived'} noun="test case" run={lifecycle.mutateAsync} pending={lifecycle.isPending} />
+        )}
         {canReview && <Link className="button" to={`versions/${shown.id}/review`}>Review this version</Link>}
       </div>
 

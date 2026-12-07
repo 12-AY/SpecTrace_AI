@@ -6,6 +6,8 @@ import { keys } from './api/keys';
 import { RequireAuth } from './auth/RequireAuth';
 import { AppShell } from './AppShell';
 import { LoginPage, RegisterPage } from './pages/AuthPages';
+import { FlagDetailPage, FlagsPage } from './pages/FlagPages';
+import { AuditPage, DashboardPage } from './pages/InsightPages';
 import { MembersPage } from './pages/MembersPage';
 import { ReviewPage, ReviewQueuePage, ReviewRedirect } from './pages/ReviewPages';
 import { RequirementDetailPage } from './pages/RequirementDetailPage';
@@ -55,6 +57,10 @@ export function AppRoutes() {
             <Route path="test-cases/:testCaseId/review" element={<ReviewRedirect />} />
             <Route path="test-cases/:testCaseId/versions/:versionId/review" element={<ReviewPage />} />
             <Route path="reviews" element={<ReviewQueuePage />} />
+            <Route path="dashboard" element={<DashboardPage />} />
+            <Route path="flags" element={<FlagsPage />} />
+            <Route path="flags/:flagId" element={<FlagDetailPage />} />
+            <Route path="audit" element={<AuditPage />} />
             <Route path="members" element={<MembersPage />} />
             <Route path="*" element={<NotFound />} />
           </Route>

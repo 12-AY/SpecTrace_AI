@@ -3,7 +3,13 @@ import type {
   AddMemberInput,
   CreateProjectInput,
   CreateRequirementInput,
+  AuditEventDto,
   CreateReviewInput,
+  DashboardDto,
+  ImpactFlagDetailDto,
+  ImpactFlagDto,
+  ResolveImpactFlagInput,
+  ResolveImpactFlagResult,
   CreateTestCaseInput,
   EditTestCaseInput,
   EditRequirementInput,
@@ -189,6 +195,8 @@ export function useEditRequirement(pid: string, rid: string) {
         qc.invalidateQueries({ queryKey: keys.requirement(rid) }),
         qc.invalidateQueries({ queryKey: keys.requirementsAll(pid) }),
         qc.invalidateQueries({ queryKey: ['test-cases', pid] }),
+        qc.invalidateQueries({ queryKey: keys.flagsAll(pid) }),
+        qc.invalidateQueries({ queryKey: keys.dashboard(pid) }),
       ]),
   });
 }
@@ -282,6 +290,82 @@ export function useCreateReview(pid: string, tcid: string, vid: string) {
         qc.invalidateQueries({ queryKey: keys.testCaseVersion(vid) }),
         qc.invalidateQueries({ queryKey: ['test-cases', pid] }),
         qc.invalidateQueries({ queryKey: ['requirement'] }),
+        qc.invalidateQueries({ queryKey: keys.dashboard(pid) }),
       ]),
+  });
+}
+
+/** A change to anything a project shows (lifecycle, flags, status) refreshes every list, detail and the dashboard. */
+function useInvalidateProject(pid: string) {
+  const qc = useQueryClient();
+  return () =>
+    Promise.all(
+      [keys.project(pid), keys.projectsAll, keys.requirementsAll(pid), ['requirement'], ['test-cases', pid], ['test-case'], keys.flagsAll(pid), ['flag'], keys.dashboard(pid), ['audit', pid]].map((queryKey) =>
+        qc.invalidateQueries({ queryKey }),
+      ),
+    );
+}
+
+type Lifecycle = 'archive' | 'restore';
+
+export function useProjectLifecycle(pid: string) {
+  const invalidate = useInvalidateProject(pid);
+  return useMutation({ mutationFn: (action: Lifecycle) => post<ProjectDto>(`/projects/${pid}/${action}`), onSuccess: invalidate });
+}
+
+export function useRequirementLifecycle(pid: string, rid: string) {
+  const invalidate = useInvalidateProject(pid);
+  return useMutation({ mutationFn: (action: Lifecycle) => post<RequirementDetailDto>(`/requirements/${rid}/${action}`), onSuccess: invalidate });
+}
+
+export function useTestCaseLifecycle(pid: string, tcid: string) {
+  const invalidate = useInvalidateProject(pid);
+  return useMutation({ mutationFn: (action: Lifecycle) => post<TestCaseDetailDto>(`/test-cases/${tcid}/${action}`), onSuccess: invalidate });
+}
+
+export interface FlagFilters {
+  page: number;
+  status?: string;
+  decision?: string;
+  requirementId?: string;
+  testCaseId?: string;
+}
+
+export function useFlags(pid: string, filters: FlagFilters) {
+  return useQuery({
+    queryKey: keys.flags(pid, filters),
+    queryFn: () => get<Page<ImpactFlagDto>>(`/projects/${pid}/impact-flags${qs({ ...filters, pageSize: 20 })}`),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useFlag(id: string) {
+  return useQuery({
+    queryKey: keys.flag(id),
+    queryFn: () => get<ImpactFlagDetailDto>(`/impact-flags/${id}`),
+    retry: (count, err) => !(err instanceof ApiError && [403, 404].includes(err.status)) && count < 2,
+  });
+}
+
+export function useResolveFlag(pid: string, id: string) {
+  const invalidate = useInvalidateProject(pid);
+  return useMutation({ mutationFn: (input: ResolveImpactFlagInput) => post<ResolveImpactFlagResult>(`/impact-flags/${id}/resolve`, input), onSuccess: invalidate });
+}
+
+export function useDashboard(pid: string) {
+  return useQuery({ queryKey: keys.dashboard(pid), queryFn: () => get<DashboardDto>(`/projects/${pid}/dashboard`) });
+}
+
+export interface AuditFilters {
+  page: number;
+  entityType?: string;
+  entityId?: string;
+}
+
+export function useAuditEvents(pid: string, filters: AuditFilters) {
+  return useQuery({
+    queryKey: keys.audit(pid, filters),
+    queryFn: () => get<Page<AuditEventDto>>(`/projects/${pid}/audit-events${qs({ ...filters, pageSize: 20 })}`),
+    placeholderData: keepPreviousData,
   });
 }

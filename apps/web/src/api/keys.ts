@@ -15,5 +15,10 @@ export const keys = {
   testCaseVersions: (tcid: string, page: number) => ['test-case', tcid, 'versions', page] as const,
   testCaseVersion: (vid: string) => ['test-case-version', vid] as const,
   reviews: (vid: string, page: number) => ['test-case-version', vid, 'reviews', page] as const,
+  flags: (pid: string, filters: object) => ['flags', pid, filters] as const,
+  flagsAll: (pid: string) => ['flags', pid] as const,
+  flag: (id: string) => ['flag', id] as const,
+  dashboard: (pid: string) => ['dashboard', pid] as const,
+  audit: (pid: string, filters: object) => ['audit', pid, filters] as const,
   requirementTests: (rid: string, page: number) => ['requirement', rid, 'tests', page] as const,
 };

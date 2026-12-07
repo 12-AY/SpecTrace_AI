@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { Action, type LinkedTestCaseDto, type RequirementDetailDto, type RequirementVersionSummaryDto, can } from '@spectrace/shared';
 import { ApiError } from '../api/client';
-import { useActivateRequirement, useRequirement, useRequirementTests, useRequirementVersions } from '../api/hooks';
+import { LifecycleButton } from '../ui/Lifecycle';
+import { useActivateRequirement, useRequirementLifecycle, useRequirement, useRequirementTests, useRequirementVersions } from '../api/hooks';
 import { StatusBadge } from '../ui/badges';
 import { DataView, ErrorState } from '../ui/DataView';
 import { ErrorSummary } from '../ui/forms';
@@ -92,6 +93,7 @@ export function RequirementDetailPage() {
   const notice = (location.state as { notice?: string } | null)?.notice;
   const query = useRequirement(requirementId);
   const activate = useActivateRequirement(project.id, requirementId);
+  const lifecycle = useRequirementLifecycle(project.id, requirementId);
   const [tab, setTab] = useState<Tab>('criteria');
   const [message, setMessage] = useState<string[]>([]);
 
@@ -115,6 +117,10 @@ export function RequirementDetailPage() {
       </header>
       <div className="actions">
         {canEdit && <Link className="button" to="edit">Edit</Link>}
+        {project.status === 'active' && can(project.myRoles, r.status === 'archived' ? Action.REQUIREMENT_RESTORE : Action.REQUIREMENT_ARCHIVE) && (
+          <LifecycleButton archived={r.status === 'archived'} noun="requirement" run={lifecycle.mutateAsync} pending={lifecycle.isPending} />
+        )}
+        <Link to={`/projects/${project.id}/flags`}>View flags</Link>
         {canActivate && (
           <button
             type="button"
