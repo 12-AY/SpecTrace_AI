@@ -2,30 +2,121 @@
 
 Requirements and test-case management for software teams: versioned requirements with acceptance criteria, linked test cases, human review of drafts (manual or AI-generated), and impact flags when a requirement changes.
 
-Design documents live in [`docs/`](docs): audit, definitions, permissions, scope and ERD (`docs/PLATFORM_*.md`).
+Design documents live in [`docs/`](docs): audit, definitions, permissions, scope, ERD, SRS and SDD.
 
 ## Layout
 
 | Path | Purpose |
 |---|---|
-| `apps/api` | NestJS REST API, Prisma schema and migrations |
+| `apps/api` | NestJS REST API, Prisma schema and migrations, demo seed |
 | `apps/web` | React + Vite front end |
-| `packages/shared` | Permission matrix, title-key helper (used by API and web) |
-| `docker-compose.yml` | Local PostgreSQL |
+| `packages/shared` | Permission matrix, Zod schemas, DTO types, title-key helper (used by API and web) |
+| `docker-compose.yml` | Local PostgreSQL 16 with a named volume |
 
-## Getting started
+## Requirements
+
+- Node.js 22 or newer
+- Docker (Docker Desktop on Windows and macOS, Docker Engine on Linux) for PostgreSQL
+- Ports 3000 (API), 5173 (web) and 5432 (PostgreSQL) free
+
+## Run it from a clean checkout
+
+Windows (PowerShell):
 
 ```powershell
+git clone https://github.com/12-AY/SpecTrace_AI.git
+cd SpecTrace_AI
 npm install
-Copy-Item .env.example .env      # development-only values
-npm run db:up                    # starts PostgreSQL in Docker
+Copy-Item .env.example .env
+npm run db:up
 npm run build:shared
 npm run db:generate
-npm run db:deploy                # applies the migrations, including CHECKs and triggers
-npm run dev:api
+npm run db:deploy
+npm run db:seed
 ```
+
+macOS and Linux:
+
+```sh
+git clone https://github.com/12-AY/SpecTrace_AI.git
+cd SpecTrace_AI
+npm install
+cp .env.example .env
+npm run db:up
+npm run build:shared
+npm run db:generate
+npm run db:deploy
+npm run db:seed
+```
+
+Then start the API and the web app, each in its own terminal:
+
+```sh
+npm run dev:api
+npm run dev:web
+```
+
+Open http://localhost:5173. The web app proxies `/api` to the API on port 3000, so there is nothing else to configure. Check the API alone at http://localhost:3000/api/health.
+
+`.env.example` holds development-only values. Change `SESSION_SECRET` for anything that is not your own machine (32 characters or more outside development).
+
+## Demo accounts
+
+`npm run db:seed` creates a fixed demo dataset (the same ids every time). All accounts share one password: `SEED_DEMO_PASSWORD` from your `.env`, or `Demo!pass-dev-only-1` if it is unset. The seed refuses to run when `NODE_ENV=production`.
+
+| Email | Roles in the demo project | Use it to |
+|---|---|---|
+| `owner@spectrace.test` | Owner | manage members, create requirements and test cases |
+| `re@spectrace.test` | Requirements Engineer | create and edit requirements (J1, J2) |
+| `qa@spectrace.test` | QA Engineer | write test cases linked to requirements |
+| `reviewer@spectrace.test` | Reviewer | approve or reject drafts (J3) |
+| `qarev@spectrace.test` | QA Engineer and Reviewer | see that you cannot review your own drafts |
+| `outsider@spectrace.test` | none in the demo project | see the "No access" page |
+
+`npm run db:reset` drops the database, re-applies every migration and re-seeds it.
+
+## Demo script
+
+1. **J1:** sign in as `re@`, open the demo project, search and filter the requirements, open one and look at its Criteria, History and Linked tests tabs.
+2. **J2:** choose New requirement, add a title, statement and two criteria, save. It opens as a draft with codes `AC-01` and `AC-02`. Edit it: the codes stay, a new version appears in History, and linked test cases (if any) are flagged.
+3. **J3:** sign in as `qa@`, create a test case linked to that requirement. Sign out, sign in as `reviewer@`, open Reviews, review the draft: reject without feedback is refused; approve it and the status changes everywhere.
+4. Sign in as `qarev@` and open their own draft: the review form is replaced by a message, and the server refuses it too.
+
+## Restart persistence demo (NFR-REL-003)
+
+Committed data lives in the named volume `pgdata`, so it survives restarting the database and the API.
+
+1. Create a requirement in the web app (step 2 above) and note its title.
+2. Stop the API (Ctrl+C in its terminal) and restart the database container:
+
+   ```sh
+   docker compose restart postgres
+   ```
+
+3. Start the API again with `npm run dev:api` and reload the web page. The requirement, its version, criteria and review history are all still there.
+
+`npm run db:down` stops the container and keeps the volume. Deleting the volume (`docker compose down -v`) is the only thing that removes the data.
+
+## Tests
+
+| Command | What it runs |
+|---|---|
+| `npm run test:shared` | shared package unit tests |
+| `npm run test -w @spectrace/api` | API suites against PostgreSQL (needs `TEST_DATABASE_URL`, a database that tests may truncate) |
+| `npm run test -w @spectrace/web` | web component tests (no database or API needed) |
+| `npm test` | all three |
+| `npm run lint` and `npm run typecheck` | style and types for every package |
+
+The API tests need a separate, empty database that they may truncate. With the Docker database running, create it once:
+
+```sh
+docker compose exec postgres createdb -U spectrace spectrace_test
+```
+
+then set `TEST_DATABASE_URL` as in `.env.example` (the test run applies the migrations to it itself). The suites include the permission matrix over every real route, the object-level access suite, and the concurrency suite with a lock-holder harness.
 
 ## Rules
 
 - **Never run `prisma db push`.** It skips the hand-written migrations that create the CHECK constraints and integrity triggers. Use `npm run db:deploy`.
 - Never commit `.env` or any LLM API key.
+- After changing anything in `packages/shared`, run `npm run build:shared` so the API sees it.
