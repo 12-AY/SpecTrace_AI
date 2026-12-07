@@ -133,6 +133,12 @@ describe('members (routes 11-14)', () => {
       const [event] = await events('membership.roles_changed');
       expect(JSON.stringify(event.data)).toContain('qa_engineer');
     });
+    it('adding a member never returns NO_REVIEWER, even when the project has no Reviewer', async () => {
+      const f = await fixture();
+      await factory.user({ email: 'newbie@example.test' });
+      const res = await api(app, f.as('owner')).post(url(f.project.id)).send({ email: 'newbie@example.test', roles: ['qa_engineer'] }).expect(201);
+      expect(res.body.warnings ?? []).toEqual([]);
+    });
     it('warns NO_REVIEWER when the change removes the last Reviewer', async () => {
       const f = await fixture({ rev: ['reviewer'] });
       const res = await api(app, f.as('owner')).patch(url(f.project.id, f.users.rev.id)).send({ roles: ['qa_engineer'] }).expect(200);
@@ -202,6 +208,16 @@ describe('members (routes 11-14)', () => {
       const res = await api(app, f.as('qa')).delete(url(f.project.id, f.users.rev.id)).expect(403);
       expect(res.body.code).toBe('FORBIDDEN_ROLE');
       expect(await prisma.membership.count()).toBe(3);
+    });
+    it('removing a non-reviewer while another Reviewer remains returns no warnings (FR-PRJ-013)', async () => {
+      const f = await fixture({ qa: ['qa_engineer'], rev: ['reviewer'] });
+      const res = await api(app, f.as('owner')).delete(url(f.project.id, f.users.qa.id)).expect(200);
+      expect(res.body.warnings).toEqual([]);
+    });
+    it('removing one of two Reviewers returns no warnings', async () => {
+      const f = await fixture({ rev: ['reviewer'], rev2: ['reviewer'] });
+      const res = await api(app, f.as('owner')).delete(url(f.project.id, f.users.rev.id)).expect(200);
+      expect(res.body.warnings).toEqual([]);
     });
     it('warns NO_REVIEWER when the last Reviewer leaves', async () => {
       const f = await fixture({ rev: ['reviewer'] });
