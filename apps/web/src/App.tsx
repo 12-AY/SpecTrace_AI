@@ -8,6 +8,9 @@ import { AppShell } from './AppShell';
 import { LoginPage, RegisterPage } from './pages/AuthPages';
 import { MembersPage } from './pages/MembersPage';
 import { Placeholder } from './pages/Placeholder';
+import { RequirementDetailPage } from './pages/RequirementDetailPage';
+import { RequirementCreatePage, RequirementEditPage } from './pages/RequirementFormPage';
+import { RequirementsPage } from './pages/RequirementsPage';
 import { NotFound, ProjectShell } from './pages/ProjectShell';
 import { ProjectsPage } from './pages/ProjectsPage';
 
@@ -38,7 +41,10 @@ export function AppRoutes() {
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/projects/:projectId" element={<ProjectShell />}>
             <Route index element={<Navigate to="requirements" replace />} />
-            <Route path="requirements/*" element={<Placeholder title="Requirements" />} />
+            <Route path="requirements" element={<RequirementsPage />} />
+            <Route path="requirements/new" element={<RequirementCreatePage />} />
+            <Route path="requirements/:requirementId" element={<RequirementDetailPage />} />
+            <Route path="requirements/:requirementId/edit" element={<RequirementEditPage />} />
             <Route path="test-cases/*" element={<Placeholder title="Test cases" />} />
             <Route path="reviews" element={<Placeholder title="Reviews" />} />
             <Route path="members" element={<MembersPage />} />

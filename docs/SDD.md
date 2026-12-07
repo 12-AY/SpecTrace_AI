@@ -704,3 +704,12 @@ Behaviour worth knowing:
 - UI kit: `DataView` (loading, error with Retry, empty), `ResponsiveList` (table from 768 px, cards below, one view in the DOM), `Pagination`, `TextField`/`TextArea` (label, `aria-invalid`, `aria-describedby`), `ErrorSummary` (alert, takes focus), `StatusBadge`, server-error mapper.
 - Pages: login, register, projects (list and create), project shell with role-filtered navigation and dedicated 403/404 pages, members (list, add, edit roles, remove or leave, `NO_REVIEWER` warning). Requirements, test cases and reviews are placeholders for WP11 and WP12.
 - Result: 28 web tests passing; production build succeeds. Not yet verified: rendering at 375 px and 1280 px in a real browser against a running API (the component tests cover the table and card switch).
+
+## 19. WP11 outcomes (web requirements: J1 and J2)
+
+- Routes: `requirements` (list), `requirements/new`, `requirements/:requirementId` (detail) and `requirements/:requirementId/edit`, in `apps/web/src/pages/Requirement*.tsx`.
+- **List:** search (sent 300 ms after the last keystroke), status and "Has stale tests" live in the URL, so a filtered view survives reload and the back button; changing a filter resets the page. A filtered empty result offers "Clear filters". "New requirement" shows only to roles that can create, in an active project.
+- **Detail:** header with status and version, Edit and Activate (hidden for roles that cannot, for archived requirements and archived projects), tabs Criteria, History and Linked tests (arrow keys move between tabs), each tab paged from its own route. Stale and archived test cases carry text badges.
+- **Form:** one component for create and edit, validated by the shared Zod schemas (create sends criteria without codes; edit sends `code` for kept criteria and none for new ones, plus `expectedVersion` from the loaded detail). Existing codes show as read-only chips. Duplicate criteria are caught before sending. `DUPLICATE_TITLE` lands on the title field, other field errors map by path, and `STALE_EDIT` shows a message with "Load the latest version", which refetches and resets the form.
+- After an edit the detail page shows "Saved as version N" and how many linked test cases were flagged; `useEditRequirement` also drops the test-case caches.
+- Result: 48 web tests passing (20 new), lint, typecheck and production build clean. Not verified: a real browser against a running API at 375 and 1280 px, and the Playwright J1/J2 runs (those are P1-7).

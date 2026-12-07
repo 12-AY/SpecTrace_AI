@@ -6,4 +6,9 @@ export const keys = {
   project: (pid: string) => ['project', pid] as const,
   members: (pid: string, page = 1) => ['members', pid, page] as const,
   membersAll: (pid: string) => ['members', pid] as const,
+  requirements: (pid: string, filters: object) => ['requirements', pid, filters] as const,
+  requirementsAll: (pid: string) => ['requirements', pid] as const,
+  requirement: (rid: string) => ['requirement', rid] as const,
+  requirementVersions: (rid: string, page: number) => ['requirement', rid, 'versions', page] as const,
+  requirementTests: (rid: string, page: number) => ['requirement', rid, 'tests', page] as const,
 };
