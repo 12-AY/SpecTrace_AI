@@ -271,6 +271,50 @@ describe('impact flags', () => {
   });
 });
 
+describe('impact_flag guard (P1-2a, DR-001)', () => {
+  it('rejects DELETE of an open and of a resolved flag', async () => {
+    await addRequirementVersion2();
+    await openFlag();
+    expect(await sqlstateOf(c, () => c.query('DELETE FROM impact_flag'))).toBe(ST001);
+    await c.query(`UPDATE impact_flag SET status='resolved',open_marker=NULL,decision='still_valid',resolved_by_id=$1,resolved_at=now()`, [u1]);
+    expect(await sqlstateOf(c, () => c.query('DELETE FROM impact_flag'))).toBe(ST001);
+  });
+  it('a resolved flag rejects any UPDATE', async () => {
+    await addRequirementVersion2();
+    await openFlag();
+    await c.query(`UPDATE impact_flag SET status='resolved',open_marker=NULL,decision='still_valid',resolved_by_id=$1,resolved_at=now()`, [u1]);
+    expect(await sqlstateOf(c, () => c.query(`UPDATE impact_flag SET note='changed my mind'`))).toBe(ST001);
+    expect(await sqlstateOf(c, () => c.query(`UPDATE impact_flag SET decision='obsolete', note='x'`))).toBe(ST001);
+  });
+  it('rejects changing the test case version, the requirement or from_requirement_version', async () => {
+    await addRequirementVersion2();
+    await openFlag();
+    expect(await sqlstateOf(c, () => c.query('UPDATE impact_flag SET requirement_id = gen_random_uuid()'))).not.toBeNull();
+    expect(await sqlstateOf(c, () => c.query('UPDATE impact_flag SET test_case_version_id = gen_random_uuid()'))).not.toBeNull();
+    expect(await sqlstateOf(c, () => c.query('UPDATE impact_flag SET from_requirement_version = 0'))).not.toBeNull();
+    expect(await sqlstateOf(c, () => c.query(`UPDATE impact_flag SET created_at = created_at - interval '1 day'`))).toBe(ST001);
+  });
+  it('rejects lowering to_requirement_version', async () => {
+    await addRequirementVersion2();
+    await openFlag();
+    // The new version 3 exists so the foreign key allows the first move; the second (back to 2) is the one that must fail.
+    await c.query(`INSERT INTO requirement_version(id,project_id,requirement_id,version_number,title,statement,created_by_id)
+                  VALUES (gen_random_uuid(),$1,$2,3,'Login','s3',$3)`, [p, r, u1]);
+    await c.query('UPDATE impact_flag SET to_requirement_version = 3');
+    expect(await sqlstateOf(c, () => c.query('UPDATE impact_flag SET to_requirement_version = 2'))).toBe(ST001);
+  });
+  it('an open flag accepts a merge (to up, new changed_criteria) and then a resolve', async () => {
+    await addRequirementVersion2();
+    await openFlag();
+    await c.query(`INSERT INTO requirement_version(id,project_id,requirement_id,version_number,title,statement,created_by_id)
+                  VALUES (gen_random_uuid(),$1,$2,3,'Login','s3',$3)`, [p, r, u1]);
+    expect(await sqlstateOf(c, () => c.query(`UPDATE impact_flag SET to_requirement_version = 3, changed_criteria = '[{"code":"AC-01","change":"removed"}]'::jsonb`))).toBeNull();
+    expect(await sqlstateOf(c, () => c.query(`UPDATE impact_flag SET status='resolved',open_marker=NULL,decision='obsolete',note='gone',resolved_by_id=$1,resolved_at=now()`, [u1]))).toBeNull();
+    const { rows } = await c.query('SELECT to_requirement_version, status FROM impact_flag');
+    expect(rows[0]).toEqual({ to_requirement_version: 3, status: 'resolved' });
+  });
+});
+
 describe('membership and ai_job invariants', () => {
   it('blocks demoting the last owner at commit', async () => {
     const state = await sqlstateOf(c, () => c.query(`UPDATE membership SET roles='{reviewer}' WHERE user_id=$1`, [u1]));

@@ -18,6 +18,8 @@ import {
 import { AuditWriter } from '../audit/audit.writer';
 import { DomainError } from '../core/errors/domain-error';
 import { PrismaService, type Tx } from '../core/prisma/prisma.service';
+import { groupChanges } from '../impact/criteria-diff';
+import { ImpactDiffService } from '../impact/impact-diff.service';
 import { ProjectRepository } from '../projects/project.repository';
 import { criterionCode, toVersionDto, toVersionSummary } from './requirement.mapper';
 
@@ -29,6 +31,7 @@ export class RequirementsService {
     private readonly prisma: PrismaService,
     private readonly projects: ProjectRepository,
     private readonly audit: AuditWriter,
+    private readonly impact: ImpactDiffService,
   ) {}
 
   // ---- reads ----
@@ -226,23 +229,26 @@ export class RequirementsService {
         data: built.map((b) => ({ requirementVersionId: version.id, number: b.number, code: b.code, text: b.text, position: b.position })),
       });
 
-      const keptCodes = new Set(built.filter((b) => b.kept).map((b) => b.code));
-      const criteriaChanges = {
-        added: built.filter((b) => !b.kept).map((b) => b.code),
-        reworded: built.filter((b) => b.kept && b.kept.text !== b.text).map((b) => b.code),
-        removed: previous.criteria.filter((c) => !keptCodes.has(c.code)).map((c) => c.code),
-      };
+      // The flag's foreign key needs the new version row, so the diff runs after it and its criteria are inserted.
+      const outcome = await this.impact.apply(tx, {
+        projectId,
+        actorId,
+        requirementId,
+        from: input.expectedVersion,
+        to: version.versionNumber,
+        previous: previous.criteria.map((c) => ({ code: c.code, text: c.text })),
+        next: built.map((b) => ({ code: b.code, text: b.text })),
+      });
       await this.audit.record(tx, {
         projectId,
         actorId,
         entityType: 'requirement',
         entityId: requirementId,
         action: 'requirement.version_created',
-        data: { from: input.expectedVersion, to: version.versionNumber, criteriaChanges },
+        data: { from: input.expectedVersion, to: version.versionNumber, criteriaChanges: groupChanges(outcome.diff), flaggedCount: outcome.flaggedCount },
       });
-      // P1 (ImpactDiffService) will flag affected test cases here; P0 raises none.
       const created = await tx.requirementVersion.findUniqueOrThrow({ where: { id: version.id }, include: { criteria: true } });
-      return { version: toVersionDto(created), flaggedCount: 0, warnings: [] };
+      return { version: toVersionDto(created), flaggedCount: outcome.flaggedCount, warnings: outcome.warnings };
     });
   }
 
