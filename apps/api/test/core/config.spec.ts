@@ -31,6 +31,19 @@ describe('loadConfig', () => {
       expect(msg).not.toContain('tooshort');
     }
   });
+  it('has the rate-limit defaults and rejects a limit below 1 (P1-5a)', () => {
+    expect(loadConfig({ ...base })).toMatchObject({ AUTH_RATE_LIMIT: 10, AUTH_RATE_LIMIT_TTL_MS: 60000, TRUST_PROXY: false });
+    expect(loadConfig({ ...base, AUTH_RATE_LIMIT: '25', TRUST_PROXY: 'true' })).toMatchObject({ AUTH_RATE_LIMIT: 25, TRUST_PROXY: true });
+    expect(() => loadConfig({ ...base, AUTH_RATE_LIMIT: '0' })).toThrow(/AUTH_RATE_LIMIT/);
+    expect(() => loadConfig({ ...base, AUTH_RATE_LIMIT_TTL_MS: '0' })).toThrow(/AUTH_RATE_LIMIT_TTL_MS/);
+  });
+  it('requires COOKIE_SECURE=true in production and nowhere else (NFR-SEC-006)', () => {
+    const prod = { ...base, NODE_ENV: 'production' };
+    expect(() => loadConfig(prod)).toThrow(/COOKIE_SECURE/);
+    expect(() => loadConfig({ ...prod, COOKIE_SECURE: 'false' })).toThrow(/COOKIE_SECURE/);
+    expect(loadConfig({ ...prod, COOKIE_SECURE: 'true' }).COOKIE_SECURE).toBe(true);
+    expect(loadConfig({ ...base, NODE_ENV: 'development' }).COOKIE_SECURE).toBe(false);
+  });
   it('rejects an unknown provider', () => {
     expect(() => loadConfig({ ...base, LLM_PROVIDER: 'skynet' })).toThrow(/LLM_PROVIDER/);
   });

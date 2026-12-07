@@ -11,6 +11,11 @@ export const envSchema = z
     SESSION_SECRET: z.string().min(16),
     WEB_ORIGIN: z.string().url().default('http://localhost:5173'),
     COOKIE_SECURE: bool.default('false'),
+    /** Register and login: requests allowed per client address in each window (FR-AUTH-013/014). */
+    AUTH_RATE_LIMIT: z.coerce.number().int().min(1).default(10),
+    AUTH_RATE_LIMIT_TTL_MS: z.coerce.number().int().min(1).default(60_000),
+    /** Behind one reverse proxy, so the client address comes from X-Forwarded-For. */
+    TRUST_PROXY: bool.default('false'),
     LLM_PROVIDER: z.enum(['mock', 'openai-compatible']).default('mock'),
     LLM_BASE_URL: z.string().url().optional(),
     LLM_MODEL: z.string().optional(),
@@ -20,6 +25,10 @@ export const envSchema = z
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'development' && env.SESSION_SECRET.length < 32) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['SESSION_SECRET'], message: 'must be at least 32 characters outside development' });
+    }
+    // Secure cookies are how "Secure when served over HTTPS" is enforced (NFR-SEC-006).
+    if (env.NODE_ENV === 'production' && !env.COOKIE_SECURE) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['COOKIE_SECURE'], message: 'must be true in production' });
     }
   });
 
