@@ -38,3 +38,6 @@ a.button.secondary, button.secondary { background:#fff; color:var(--accent); }
 .tabs { display:flex; gap:4px; border-bottom:1px solid var(--line); margin-top:16px; } .tab { background:#fff; color:var(--fg); border:1px solid transparent; border-bottom:0; } .tab.active { border-color:var(--line); font-weight:600; border-bottom:3px solid var(--accent); }
 .badge-stale { border-color:var(--danger); color:var(--danger); } .badge + .badge { margin-left:4px; }
 @media (max-width: 767px) { .criterion-row { grid-template-columns:1fr; } }
+.steps { padding-left:20px; } .steps p { margin:2px 0; } .step-row, .link-row { display:grid; grid-template-columns:1fr 1fr auto; gap:8px; align-items:start; } .links { list-style:none; padding:0; margin:0; }
+.reviews { list-style:none; padding:0; } .reviews li { border-bottom:1px solid var(--line); padding:8px 0; }
+@media (max-width: 767px) { .step-row, .link-row { grid-template-columns:1fr; } }

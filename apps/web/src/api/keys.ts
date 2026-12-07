@@ -10,5 +10,10 @@ export const keys = {
   requirementsAll: (pid: string) => ['requirements', pid] as const,
   requirement: (rid: string) => ['requirement', rid] as const,
   requirementVersions: (rid: string, page: number) => ['requirement', rid, 'versions', page] as const,
+  testCases: (pid: string, filters: object) => ['test-cases', pid, filters] as const,
+  testCase: (tcid: string) => ['test-case', tcid] as const,
+  testCaseVersions: (tcid: string, page: number) => ['test-case', tcid, 'versions', page] as const,
+  testCaseVersion: (vid: string) => ['test-case-version', vid] as const,
+  reviews: (vid: string, page: number) => ['test-case-version', vid, 'reviews', page] as const,
   requirementTests: (rid: string, page: number) => ['requirement', rid, 'tests', page] as const,
 };

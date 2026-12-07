@@ -3,6 +3,9 @@ import type {
   AddMemberInput,
   CreateProjectInput,
   CreateRequirementInput,
+  CreateReviewInput,
+  CreateTestCaseInput,
+  EditTestCaseInput,
   EditRequirementInput,
   LinkedTestCaseDto,
   LoginInput,
@@ -12,6 +15,12 @@ import type {
   ProjectDto,
   RegisterInput,
   RequirementDetailDto,
+  ReviewDto,
+  ReviewResult,
+  TestCaseDetailDto,
+  TestCaseListItemDto,
+  TestCaseVersionDto,
+  TestCaseVersionSummaryDto,
   RequirementListItemDto,
   RequirementVersionResult,
   RequirementVersionSummaryDto,
@@ -123,6 +132,7 @@ export interface RequirementFilters {
   search?: string;
   status?: string;
   hasStaleTests?: boolean;
+  pageSize?: number;
 }
 
 export function useRequirements(pid: string, filters: RequirementFilters) {
@@ -130,7 +140,7 @@ export function useRequirements(pid: string, filters: RequirementFilters) {
     queryKey: keys.requirements(pid, filters),
     queryFn: () =>
       get<Page<RequirementListItemDto>>(
-        `/projects/${pid}/requirements${qs({ ...filters, hasStaleTests: filters.hasStaleTests ? true : undefined, pageSize: 20 })}`,
+        `/projects/${pid}/requirements${qs({ ...filters, hasStaleTests: filters.hasStaleTests ? true : undefined, pageSize: filters.pageSize ?? 20 })}`,
       ),
     placeholderData: keepPreviousData,
   });
@@ -140,6 +150,7 @@ export function useRequirement(rid: string) {
   return useQuery({
     queryKey: keys.requirement(rid),
     queryFn: () => get<RequirementDetailDto>(`/requirements/${rid}`),
+    enabled: Boolean(rid),
     retry: (count, err) => !(err instanceof ApiError && [403, 404].includes(err.status)) && count < 2,
   });
 }
@@ -187,5 +198,90 @@ export function useActivateRequirement(pid: string, rid: string) {
   return useMutation({
     mutationFn: () => post<RequirementDetailDto>(`/requirements/${rid}/activate`),
     onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: keys.requirement(rid) }), qc.invalidateQueries({ queryKey: keys.requirementsAll(pid) })]),
+  });
+}
+
+export interface TestCaseFilters {
+  page: number;
+  search?: string;
+  status?: string;
+  lifecycle?: string;
+  stale?: boolean;
+}
+
+export function useTestCases(pid: string, filters: TestCaseFilters) {
+  return useQuery({
+    queryKey: keys.testCases(pid, filters),
+    queryFn: () => get<Page<TestCaseListItemDto>>(`/projects/${pid}/test-cases${qs({ ...filters, stale: filters.stale ? true : undefined, pageSize: 20 })}`),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useTestCase(tcid: string) {
+  return useQuery({
+    queryKey: keys.testCase(tcid),
+    queryFn: () => get<TestCaseDetailDto>(`/test-cases/${tcid}`),
+    retry: (count, err) => !(err instanceof ApiError && [403, 404].includes(err.status)) && count < 2,
+  });
+}
+
+/** The version picker needs every version, so it asks for the largest page. */
+export function useTestCaseVersions(tcid: string, page = 1) {
+  return useQuery({
+    queryKey: keys.testCaseVersions(tcid, page),
+    queryFn: () => get<Page<TestCaseVersionSummaryDto>>(`/test-cases/${tcid}/versions${qs({ page, pageSize: 100 })}`),
+  });
+}
+
+export function useTestCaseVersion(vid: string | undefined) {
+  return useQuery({
+    queryKey: keys.testCaseVersion(vid ?? ''),
+    queryFn: () => get<TestCaseVersionDto>(`/test-case-versions/${vid}`),
+    enabled: Boolean(vid),
+    retry: (count, err) => !(err instanceof ApiError && [403, 404].includes(err.status)) && count < 2,
+  });
+}
+
+export function useCreateTestCase(pid: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: CreateTestCaseInput) => post<TestCaseDetailDto>(`/projects/${pid}/test-cases`, input),
+    onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: ['test-cases', pid] }), qc.invalidateQueries({ queryKey: ['requirement'] })]),
+  });
+}
+
+export function useEditTestCase(pid: string, tcid: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: EditTestCaseInput) => post<TestCaseVersionDto>(`/test-cases/${tcid}/versions`, input),
+    onSuccess: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: keys.testCase(tcid) }),
+        qc.invalidateQueries({ queryKey: ['test-cases', pid] }),
+        qc.invalidateQueries({ queryKey: ['requirement'] }),
+      ]),
+  });
+}
+
+export function useReviews(vid: string, page = 1) {
+  return useQuery({
+    queryKey: keys.reviews(vid, page),
+    queryFn: () => get<Page<ReviewDto>>(`/test-case-versions/${vid}/reviews${qs({ page, pageSize: 20 })}`),
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** A review changes the test case's status everywhere it is shown: lists, queue, detail and requirement tabs. */
+export function useCreateReview(pid: string, tcid: string, vid: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: CreateReviewInput) => post<ReviewResult>(`/test-case-versions/${vid}/reviews`, input),
+    onSuccess: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: keys.testCase(tcid) }),
+        qc.invalidateQueries({ queryKey: keys.testCaseVersion(vid) }),
+        qc.invalidateQueries({ queryKey: ['test-cases', pid] }),
+        qc.invalidateQueries({ queryKey: ['requirement'] }),
+      ]),
   });
 }

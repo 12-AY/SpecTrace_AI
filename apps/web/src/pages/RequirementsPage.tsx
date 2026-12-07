@@ -1,34 +1,17 @@
-import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Action, type RequirementListItemDto, REQUIREMENT_STATUSES, can } from '@spectrace/shared';
 import { useRequirements } from '../api/hooks';
 import { StatusBadge } from '../ui/badges';
 import { DataView } from '../ui/DataView';
 import { Pagination } from '../ui/Pagination';
 import { ResponsiveList, type Column } from '../ui/ResponsiveList';
+import { SearchBox, useUrlFilters } from '../ui/urlFilters';
 import { useProjectContext } from './ProjectShell';
 
-const SEARCH_DELAY_MS = 300;
-
-/** Search box that writes to the URL only after the user pauses typing. */
 function RequirementFilters({ params, update }: { params: URLSearchParams; update: (changes: Record<string, string | undefined>) => void }) {
-  const urlSearch = params.get('search') ?? '';
-  const [text, setText] = useState(urlSearch);
-
-  // Follow the URL when it changes from outside (back button, link).
-  useEffect(() => setText(urlSearch), [urlSearch]);
-  useEffect(() => {
-    if (text === urlSearch) return;
-    const timer = setTimeout(() => update({ search: text.trim() || undefined, page: undefined }), SEARCH_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [text, urlSearch, update]);
-
   return (
     <form className="filters" role="search" aria-label="Filter requirements" onSubmit={(e) => e.preventDefault()}>
-      <div className="field">
-        <label htmlFor="req-search">Search by title</label>
-        <input id="req-search" type="search" value={text} onChange={(e) => setText(e.target.value)} />
-      </div>
+      <SearchBox id="req-search" label="Search by title" value={params.get('search') ?? ''} onCommit={(v) => update({ search: v || undefined, page: undefined })} />
       <div className="field">
         <label htmlFor="req-status">Status</label>
         <select id="req-status" value={params.get('status') ?? ''} onChange={(e) => update({ status: e.target.value || undefined, page: undefined })}>
@@ -55,22 +38,7 @@ function RequirementFilters({ params, update }: { params: URLSearchParams; updat
 
 export function RequirementsPage() {
   const project = useProjectContext();
-  const [params, setParams] = useSearchParams();
-
-  const update = (changes: Record<string, string | undefined>) =>
-    setParams(
-      (prev) => {
-        const next = new URLSearchParams(prev);
-        for (const [k, v] of Object.entries(changes)) {
-          if (v === undefined) next.delete(k);
-          else next.set(k, v);
-        }
-        return next;
-      },
-      { replace: true },
-    );
-
-  const page = Math.max(1, Number(params.get('page')) || 1);
+  const { params, update, clear, page } = useUrlFilters();
   const filters = {
     page,
     search: params.get('search') ?? undefined,
@@ -105,7 +73,7 @@ export function RequirementsPage() {
         data={list.data}
         isEmpty={(d) => d.items.length === 0}
         emptyMessage={filtered ? 'No requirements match these filters.' : 'This project has no requirements yet.'}
-        emptyAction={filtered ? <button type="button" onClick={() => setParams({}, { replace: true })}>Clear filters</button> : createLink}
+        emptyAction={filtered ? <button type="button" onClick={clear}>Clear filters</button> : createLink}
         onRetry={() => void list.refetch()}
       >
         {(d) => (

@@ -7,11 +7,14 @@ import { RequireAuth } from './auth/RequireAuth';
 import { AppShell } from './AppShell';
 import { LoginPage, RegisterPage } from './pages/AuthPages';
 import { MembersPage } from './pages/MembersPage';
-import { Placeholder } from './pages/Placeholder';
+import { ReviewPage, ReviewQueuePage, ReviewRedirect } from './pages/ReviewPages';
 import { RequirementDetailPage } from './pages/RequirementDetailPage';
 import { RequirementCreatePage, RequirementEditPage } from './pages/RequirementFormPage';
 import { RequirementsPage } from './pages/RequirementsPage';
 import { NotFound, ProjectShell } from './pages/ProjectShell';
+import { TestCaseDetailPage } from './pages/TestCaseDetailPage';
+import { TestCaseCreatePage, TestCaseEditPage } from './pages/TestCaseFormPage';
+import { TestCasesPage } from './pages/TestCasesPage';
 import { ProjectsPage } from './pages/ProjectsPage';
 
 export const createQueryClient = () =>
@@ -45,8 +48,13 @@ export function AppRoutes() {
             <Route path="requirements/new" element={<RequirementCreatePage />} />
             <Route path="requirements/:requirementId" element={<RequirementDetailPage />} />
             <Route path="requirements/:requirementId/edit" element={<RequirementEditPage />} />
-            <Route path="test-cases/*" element={<Placeholder title="Test cases" />} />
-            <Route path="reviews" element={<Placeholder title="Reviews" />} />
+            <Route path="test-cases" element={<TestCasesPage />} />
+            <Route path="test-cases/new" element={<TestCaseCreatePage />} />
+            <Route path="test-cases/:testCaseId" element={<TestCaseDetailPage />} />
+            <Route path="test-cases/:testCaseId/edit" element={<TestCaseEditPage />} />
+            <Route path="test-cases/:testCaseId/review" element={<ReviewRedirect />} />
+            <Route path="test-cases/:testCaseId/versions/:versionId/review" element={<ReviewPage />} />
+            <Route path="reviews" element={<ReviewQueuePage />} />
             <Route path="members" element={<MembersPage />} />
             <Route path="*" element={<NotFound />} />
           </Route>
