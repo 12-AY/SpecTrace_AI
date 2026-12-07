@@ -50,12 +50,14 @@ interface Route {
   action: Action;
   allowed: Persona[];
   success: number;
+  /** Runs before each case of this row, for routes that need a particular state (for example an archived test case). */
+  setup?: (i: Ids, f: Factory) => Promise<unknown>;
 }
 
 const requirementBody = { title: 'Brand new requirement', statement: 'Statement', criteria: [{ text: 'It works' }] };
 const testCaseBody = { title: 'Brand new test case', steps: [{ action: 'Do', expected: 'Done' }], expectedResult: 'OK' };
 
-// Row numbers follow PERM section 2. Rows 9-10, 23-24, 31-32 and 35-43 are P1/P2 and have no route yet.
+// Row numbers follow PERM section 2. Rows 9-10, 23-24 and 35-43 are P1/P2 and are added with their routes.
 const ROUTES: Route[] = [
   { row: 7, name: 'project read', pattern: 'GET /api/projects/:projectId', method: 'get', url: (i) => `/api/projects/${i.project}`, action: Action.PROJECT_READ, allowed: EVERYONE, success: 200 },
   { row: 8, name: 'project update', pattern: 'PATCH /api/projects/:projectId', method: 'patch', url: (i) => `/api/projects/${i.project}`, body: () => ({ name: 'Renamed' }), action: Action.PROJECT_UPDATE, allowed: OWNERS, success: 200 },
@@ -77,6 +79,8 @@ const ROUTES: Route[] = [
   { row: 28, name: 'test case versions', pattern: 'GET /api/test-cases/:id/versions', method: 'get', url: (i) => `/api/test-cases/${i.testCase}/versions`, action: Action.TEST_CASE_READ, allowed: EVERYONE, success: 200 },
   { row: 29, name: 'test case version read', pattern: 'GET /api/test-case-versions/:id', method: 'get', url: (i) => `/api/test-case-versions/${i.testCaseVersion}`, action: Action.TEST_CASE_READ, allowed: EVERYONE, success: 200 },
   { row: 30, name: 'test case edit', pattern: 'POST /api/test-cases/:id/versions', method: 'post', url: (i) => `/api/test-cases/${i.testCase}/versions`, body: () => ({ expectedVersion: 1, ...testCaseBody, title: 'Edited case' }), action: Action.TEST_CASE_EDIT, allowed: QA_SIDE, success: 201 },
+  { row: 31, name: 'test case archive', pattern: 'POST /api/test-cases/:id/archive', method: 'post', url: (i) => `/api/test-cases/${i.testCase}/archive`, action: Action.TEST_CASE_ARCHIVE, allowed: QA_SIDE, success: 200 },
+  { row: 32, name: 'test case restore', pattern: 'POST /api/test-cases/:id/restore', method: 'post', url: (i) => `/api/test-cases/${i.testCase}/restore`, action: Action.TEST_CASE_RESTORE, allowed: QA_SIDE, success: 200, setup: (i, f) => f.archiveTestCase(i.testCase) },
   { row: 33, name: 'review create (Owner alone cannot)', pattern: 'POST /api/test-case-versions/:id/reviews', method: 'post', url: (i) => `/api/test-case-versions/${i.testCaseVersion}/reviews`, body: () => ({ decision: 'approved' }), action: Action.REVIEW_CREATE, allowed: REVIEWERS, success: 201 },
   { row: 34, name: 'reviews list', pattern: 'GET /api/test-case-versions/:id/reviews', method: 'get', url: (i) => `/api/test-case-versions/${i.testCaseVersion}/reviews`, action: Action.REVIEW_READ, allowed: EVERYONE, success: 200 },
 ];
@@ -131,6 +135,10 @@ describe('permission matrix on the real routes (PERM 6A, FR-X-001, FR-X-010)', (
   }
 
   describe.each(ROUTES)('row $row: $name', (route) => {
+    beforeEach(async () => {
+      if (route.setup) await route.setup(ids, factory);
+    });
+
     it.each(PERSONAS)('persona %s', async (persona) => {
       const before = await snapshot();
       const res = await send(route, cookieFor(app, user[persona]));

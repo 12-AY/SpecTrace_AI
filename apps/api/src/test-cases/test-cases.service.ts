@@ -128,6 +128,42 @@ export class TestCasesService {
     });
   }
 
+  /**
+   * The conditional archive shared by route 31 and the "obsolete" flag resolution (P1-2e).
+   * Returns false, writing nothing, when the test case was not active.
+   */
+  async archiveInTx(tx: Tx, projectId: string, id: string): Promise<boolean> {
+    const result = await tx.testCase.updateMany({ where: { id, projectId, lifecycle: 'active' }, data: { lifecycle: 'archived', archivedAt: new Date() } });
+    return result.count === 1;
+  }
+
+  /** Route 31 (FR-TC-016). Versions, links, reviews and open flags are left exactly as they were. */
+  archive(projectId: string, actorId: string, id: string): Promise<TestCaseDetailDto> {
+    return this.prisma.transaction(async (tx) => {
+      await this.projects.requireActive(tx, projectId);
+      if (!(await this.archiveInTx(tx, projectId, id))) {
+        await this.requireTestCase(tx, projectId, id); // NOT_FOUND if it is not in this project
+        throw new DomainError('ALREADY_ARCHIVED');
+      }
+      await this.audit.record(tx, { projectId, actorId, entityType: 'test_case', entityId: id, action: 'test_case.archived', data: { via: 'route' } });
+      return this.detail(tx, projectId, id);
+    });
+  }
+
+  /** Route 32. Flags missed while the test case was archived are not recomputed (P1 plan Q-7). */
+  restore(projectId: string, actorId: string, id: string): Promise<TestCaseDetailDto> {
+    return this.prisma.transaction(async (tx) => {
+      await this.projects.requireActive(tx, projectId);
+      const result = await tx.testCase.updateMany({ where: { id, projectId, lifecycle: 'archived' }, data: { lifecycle: 'active', archivedAt: null } });
+      if (result.count !== 1) {
+        await this.requireTestCase(tx, projectId, id);
+        throw new DomainError('NOT_ARCHIVED');
+      }
+      await this.audit.record(tx, { projectId, actorId, entityType: 'test_case', entityId: id, action: 'test_case.restored', data: {} });
+      return this.detail(tx, projectId, id);
+    });
+  }
+
   /** Route 30: saves a new draft version (FR-TC-010/011/014). */
   edit(projectId: string, actorId: string, testCaseId: string, input: EditTestCaseInput): Promise<TestCaseVersionDto> {
     return this.prisma.transaction(async (tx) => {

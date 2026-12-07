@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import {
   Action,
   type CreateTestCaseInput,
@@ -71,6 +71,26 @@ export class TestCasesController {
     @Body(new ZodValidationPipe(editTestCaseSchema)) body: EditTestCaseInput,
   ): Promise<TestCaseVersionDto> {
     return this.testCases.edit(ctx.projectId, ctx.userId, id, body);
+  }
+}
+
+/** Routes 31 and 32: archive and restore. They return 200 with the detail, like activate (P1 plan C-12). */
+@Controller('test-cases/:id')
+export class TestCaseLifecycleController {
+  constructor(private readonly testCases: TestCasesService) {}
+
+  @Authorize(Action.TEST_CASE_ARCHIVE, testCase)
+  @HttpCode(200)
+  @Post('archive')
+  archive(@Ctx() ctx: ProjectContext, @Param('id') id: string): Promise<TestCaseDetailDto> {
+    return this.testCases.archive(ctx.projectId, ctx.userId, id);
+  }
+
+  @Authorize(Action.TEST_CASE_RESTORE, testCase)
+  @HttpCode(200)
+  @Post('restore')
+  restore(@Ctx() ctx: ProjectContext, @Param('id') id: string): Promise<TestCaseDetailDto> {
+    return this.testCases.restore(ctx.projectId, ctx.userId, id);
   }
 }
 
