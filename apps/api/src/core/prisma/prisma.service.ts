@@ -21,6 +21,20 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
     await this.$disconnect();
   }
 
+  /**
+   * One consistent, read-only snapshot for a set of queries (the dashboard, P1 plan C-13). At the default READ COMMITTED
+   * each statement sees its own snapshot, so figures from different statements could disagree; REPEATABLE READ gives them one.
+   */
+  readSnapshot<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
+    return this.$transaction(
+      async (tx) => {
+        await tx.$executeRaw`SET TRANSACTION READ ONLY`;
+        return fn(tx);
+      },
+      { ...TX_OPTIONS, isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
+  }
+
   /** The only way services open a transaction, so settings stay uniform. */
   transaction<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
     return this.$transaction(fn, TX_OPTIONS);
