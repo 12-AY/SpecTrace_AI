@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Patch, Post, Query } from '@nestjs/common';
 import {
   Action,
   type CreateProjectInput,
@@ -43,5 +43,19 @@ export class ProjectsController {
   @Patch(':projectId')
   update(@Ctx() ctx: ProjectContext, @Body(new ZodValidationPipe(updateProjectSchema)) body: UpdateProjectInput): Promise<ProjectDto> {
     return this.projects.update(ctx.projectId, ctx.userId, ctx.roles, body);
+  }
+
+  @Authorize(Action.PROJECT_ARCHIVE, { resource: 'project', param: 'projectId' })
+  @HttpCode(200)
+  @Post(':projectId/archive')
+  archive(@Ctx() ctx: ProjectContext): Promise<ProjectDto> {
+    return this.projects.archive(ctx.projectId, ctx.userId, ctx.roles);
+  }
+
+  @Authorize(Action.PROJECT_RESTORE, { resource: 'project', param: 'projectId' })
+  @HttpCode(200)
+  @Post(':projectId/restore')
+  restore(@Ctx() ctx: ProjectContext): Promise<ProjectDto> {
+    return this.projects.restore(ctx.projectId, ctx.userId, ctx.roles);
   }
 }

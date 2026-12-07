@@ -88,4 +88,28 @@ export class ProjectsService {
       return toProjectDto(project, roles);
     });
   }
+
+  /**
+   * Route 9 (FR-PRJ-015). It does not call requireActive: archiving an archived project is ALREADY_ARCHIVED, not
+   * PROJECT_ARCHIVED (P1 plan C-1). The conditional update takes the row exclusively, so it waits for every
+   * in-flight mutation that holds the project FOR SHARE, and later mutations see 'archived'.
+   */
+  archive(projectId: string, userId: string, roles: Role[]): Promise<ProjectDto> {
+    return this.prisma.transaction(async (tx) => {
+      const { count } = await tx.project.updateMany({ where: { id: projectId, status: 'active' }, data: { status: 'archived', archivedAt: new Date() } });
+      if (count === 0) throw new DomainError('ALREADY_ARCHIVED');
+      await this.audit.record(tx, { projectId, actorId: userId, entityType: 'project', entityId: projectId, action: 'project.archived', data: {} });
+      return toProjectDto(await tx.project.findUniqueOrThrow({ where: { id: projectId } }), roles);
+    });
+  }
+
+  /** Route 10 (FR-PRJ-016): the only mutation an archived project accepts. */
+  restore(projectId: string, userId: string, roles: Role[]): Promise<ProjectDto> {
+    return this.prisma.transaction(async (tx) => {
+      const { count } = await tx.project.updateMany({ where: { id: projectId, status: 'archived' }, data: { status: 'active', archivedAt: null } });
+      if (count === 0) throw new DomainError('NOT_ARCHIVED');
+      await this.audit.record(tx, { projectId, actorId: userId, entityType: 'project', entityId: projectId, action: 'project.restored', data: {} });
+      return toProjectDto(await tx.project.findUniqueOrThrow({ where: { id: projectId } }), roles);
+    });
+  }
 }

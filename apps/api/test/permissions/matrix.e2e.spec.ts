@@ -57,10 +57,12 @@ interface Route {
 const requirementBody = { title: 'Brand new requirement', statement: 'Statement', criteria: [{ text: 'It works' }] };
 const testCaseBody = { title: 'Brand new test case', steps: [{ action: 'Do', expected: 'Done' }], expectedResult: 'OK' };
 
-// Row numbers follow PERM section 2. Rows 9-10 and 35-43 are P1/P2 and are added with their routes.
+// Row numbers follow PERM section 2. Rows 35-43 are P1/P2 and are added with their routes.
 const ROUTES: Route[] = [
   { row: 7, name: 'project read', pattern: 'GET /api/projects/:projectId', method: 'get', url: (i) => `/api/projects/${i.project}`, action: Action.PROJECT_READ, allowed: EVERYONE, success: 200 },
   { row: 8, name: 'project update', pattern: 'PATCH /api/projects/:projectId', method: 'patch', url: (i) => `/api/projects/${i.project}`, body: () => ({ name: 'Renamed' }), action: Action.PROJECT_UPDATE, allowed: OWNERS, success: 200 },
+  { row: 9, name: 'project archive', pattern: 'POST /api/projects/:projectId/archive', method: 'post', url: (i) => `/api/projects/${i.project}/archive`, action: Action.PROJECT_ARCHIVE, allowed: OWNERS, success: 200 },
+  { row: 10, name: 'project restore', pattern: 'POST /api/projects/:projectId/restore', method: 'post', url: (i) => `/api/projects/${i.project}/restore`, action: Action.PROJECT_RESTORE, allowed: OWNERS, success: 200, setup: (i, f) => f.archiveProject(i.project) },
   { row: 11, name: 'members list', pattern: 'GET /api/projects/:projectId/members', method: 'get', url: (i) => `/api/projects/${i.project}/members`, action: Action.MEMBER_READ, allowed: EVERYONE, success: 200 },
   { row: 12, name: 'member add', pattern: 'POST /api/projects/:projectId/members', method: 'post', url: (i) => `/api/projects/${i.project}/members`, body: () => ({ email: 'newcomer@example.test', roles: ['qa_engineer'] }), action: Action.MEMBER_ADD, allowed: OWNERS, success: 201 },
   { row: 13, name: 'member roles', pattern: 'PATCH /api/projects/:projectId/members/:userId', method: 'patch', url: (i) => `/api/projects/${i.project}/members/${i.victim}`, body: () => ({ roles: ['reviewer'] }), action: Action.MEMBER_UPDATE, allowed: OWNERS, success: 200 },
