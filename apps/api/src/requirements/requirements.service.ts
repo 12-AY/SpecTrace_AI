@@ -261,6 +261,52 @@ export class RequirementsService {
     });
   }
 
+  /**
+   * Route 23 (FR-REQ-021). Raw SQL because one column is set from another: the right-hand side reads the old row,
+   * so status_before_archive receives the status the requirement had.
+   */
+  archive(projectId: string, actorId: string, requirementId: string): Promise<RequirementDetailDto> {
+    return this.prisma.transaction(async (tx) => {
+      await this.projects.requireActive(tx, projectId);
+      const rows = await tx.$queryRaw<{ statusBefore: string }[]>`
+        UPDATE requirement
+           SET status_before_archive = status, status = 'archived', archived_at = now(), updated_at = now()
+         WHERE id = ${requirementId}::uuid AND project_id = ${projectId}::uuid AND status <> 'archived'
+        RETURNING status_before_archive::text AS "statusBefore"`;
+      if (rows.length === 0) {
+        await this.requireRequirement(tx, projectId, requirementId); // NOT_FOUND outside this project
+        throw new DomainError('ALREADY_ARCHIVED');
+      }
+      await this.audit.record(tx, {
+        projectId,
+        actorId,
+        entityType: 'requirement',
+        entityId: requirementId,
+        action: 'requirement.archived',
+        data: { statusBefore: rows[0].statusBefore },
+      });
+      return this.detail(tx, projectId, requirementId);
+    });
+  }
+
+  /** Route 24 (FR-REQ-022/023): back to the status it had before archiving. The title key was kept, so it cannot clash. */
+  restore(projectId: string, actorId: string, requirementId: string): Promise<RequirementDetailDto> {
+    return this.prisma.transaction(async (tx) => {
+      await this.projects.requireActive(tx, projectId);
+      const rows = await tx.$queryRaw<{ status: string }[]>`
+        UPDATE requirement
+           SET status = status_before_archive, status_before_archive = NULL, archived_at = NULL, updated_at = now()
+         WHERE id = ${requirementId}::uuid AND project_id = ${projectId}::uuid AND status = 'archived'
+        RETURNING status::text AS status`;
+      if (rows.length === 0) {
+        await this.requireRequirement(tx, projectId, requirementId);
+        throw new DomainError('NOT_ARCHIVED');
+      }
+      await this.audit.record(tx, { projectId, actorId, entityType: 'requirement', entityId: requirementId, action: 'requirement.restored', data: { status: rows[0].status } });
+      return this.detail(tx, projectId, requirementId);
+    });
+  }
+
   // ---- helpers ----
 
   private async requireRequirement(db: Db, projectId: string, id: string) {

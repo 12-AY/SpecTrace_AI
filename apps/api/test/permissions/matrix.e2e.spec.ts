@@ -57,7 +57,7 @@ interface Route {
 const requirementBody = { title: 'Brand new requirement', statement: 'Statement', criteria: [{ text: 'It works' }] };
 const testCaseBody = { title: 'Brand new test case', steps: [{ action: 'Do', expected: 'Done' }], expectedResult: 'OK' };
 
-// Row numbers follow PERM section 2. Rows 9-10, 23-24 and 35-43 are P1/P2 and are added with their routes.
+// Row numbers follow PERM section 2. Rows 9-10 and 35-43 are P1/P2 and are added with their routes.
 const ROUTES: Route[] = [
   { row: 7, name: 'project read', pattern: 'GET /api/projects/:projectId', method: 'get', url: (i) => `/api/projects/${i.project}`, action: Action.PROJECT_READ, allowed: EVERYONE, success: 200 },
   { row: 8, name: 'project update', pattern: 'PATCH /api/projects/:projectId', method: 'patch', url: (i) => `/api/projects/${i.project}`, body: () => ({ name: 'Renamed' }), action: Action.PROJECT_UPDATE, allowed: OWNERS, success: 200 },
@@ -73,6 +73,8 @@ const ROUTES: Route[] = [
   { row: 20, name: 'requirement linked tests', pattern: 'GET /api/requirements/:id/test-cases', method: 'get', url: (i) => `/api/requirements/${i.requirement}/test-cases`, action: Action.REQUIREMENT_READ, allowed: EVERYONE, success: 200 },
   { row: 21, name: 'requirement edit', pattern: 'POST /api/requirements/:id/versions', method: 'post', url: (i) => `/api/requirements/${i.requirement}/versions`, body: () => ({ expectedVersion: 1, title: 'Edited', statement: 'Edited', criteria: [{ code: 'AC-01', text: 'First criterion' }] }), action: Action.REQUIREMENT_EDIT, allowed: RE_SIDE, success: 201 },
   { row: 22, name: 'requirement activate', pattern: 'POST /api/requirements/:id/activate', method: 'post', url: (i) => `/api/requirements/${i.requirement}/activate`, action: Action.REQUIREMENT_ACTIVATE, allowed: RE_SIDE, success: 200 },
+  { row: 23, name: 'requirement archive', pattern: 'POST /api/requirements/:id/archive', method: 'post', url: (i) => `/api/requirements/${i.requirement}/archive`, action: Action.REQUIREMENT_ARCHIVE, allowed: RE_SIDE, success: 200 },
+  { row: 24, name: 'requirement restore', pattern: 'POST /api/requirements/:id/restore', method: 'post', url: (i) => `/api/requirements/${i.requirement}/restore`, action: Action.REQUIREMENT_RESTORE, allowed: RE_SIDE, success: 200, setup: (i, f) => f.archiveRequirement(i.requirement) },
   { row: 25, name: 'test cases list', pattern: 'GET /api/projects/:projectId/test-cases', method: 'get', url: (i) => `/api/projects/${i.project}/test-cases`, action: Action.TEST_CASE_READ, allowed: EVERYONE, success: 200 },
   { row: 26, name: 'test case create', pattern: 'POST /api/projects/:projectId/test-cases', method: 'post', url: (i) => `/api/projects/${i.project}/test-cases`, body: () => testCaseBody, action: Action.TEST_CASE_CREATE, allowed: QA_SIDE, success: 201 },
   { row: 27, name: 'test case read', pattern: 'GET /api/test-cases/:id', method: 'get', url: (i) => `/api/test-cases/${i.testCase}`, action: Action.TEST_CASE_READ, allowed: EVERYONE, success: 200 },

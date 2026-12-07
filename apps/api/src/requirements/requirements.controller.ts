@@ -94,6 +94,20 @@ export class RequirementsController {
   activate(@Ctx() ctx: ProjectContext, @Param('id') id: string): Promise<RequirementDetailDto> {
     return this.requirements.activate(ctx.projectId, ctx.userId, id);
   }
+
+  @Authorize(Action.REQUIREMENT_ARCHIVE, requirement)
+  @HttpCode(200)
+  @Post('archive')
+  archive(@Ctx() ctx: ProjectContext, @Param('id') id: string): Promise<RequirementDetailDto> {
+    return this.requirements.archive(ctx.projectId, ctx.userId, id);
+  }
+
+  @Authorize(Action.REQUIREMENT_RESTORE, requirement)
+  @HttpCode(200)
+  @Post('restore')
+  restore(@Ctx() ctx: ProjectContext, @Param('id') id: string): Promise<RequirementDetailDto> {
+    return this.requirements.restore(ctx.projectId, ctx.userId, id);
+  }
 }
 
 /** Route 19. */
