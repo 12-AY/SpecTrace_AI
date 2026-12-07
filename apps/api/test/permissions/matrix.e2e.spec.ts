@@ -58,7 +58,7 @@ interface Route {
 const requirementBody = { title: 'Brand new requirement', statement: 'Statement', criteria: [{ text: 'It works' }] };
 const testCaseBody = { title: 'Brand new test case', steps: [{ action: 'Do', expected: 'Done' }], expectedResult: 'OK' };
 
-// Row numbers follow PERM section 2. Rows 38-41 (AI jobs, P2) and 43 (audit, P1-4) are added with their routes.
+// Row numbers follow PERM section 2. Rows 38-41 (AI jobs) are P2 and are added with their routes.
 const ROUTES: Route[] = [
   { row: 7, name: 'project read', pattern: 'GET /api/projects/:projectId', method: 'get', url: (i) => `/api/projects/${i.project}`, action: Action.PROJECT_READ, allowed: EVERYONE, success: 200 },
   { row: 8, name: 'project update', pattern: 'PATCH /api/projects/:projectId', method: 'patch', url: (i) => `/api/projects/${i.project}`, body: () => ({ name: 'Renamed' }), action: Action.PROJECT_UPDATE, allowed: OWNERS, success: 200 },
@@ -89,6 +89,7 @@ const ROUTES: Route[] = [
   { row: 35, name: 'impact flags list', pattern: 'GET /api/projects/:projectId/impact-flags', method: 'get', url: (i) => `/api/projects/${i.project}/impact-flags`, action: Action.FLAG_READ, allowed: EVERYONE, success: 200 },
   { row: 36, name: 'impact flag read', pattern: 'GET /api/impact-flags/:id', method: 'get', url: (i) => `/api/impact-flags/${i.flag}`, action: Action.FLAG_READ, allowed: EVERYONE, success: 200 },
   { row: 37, name: 'impact flag resolve (Reviewer only)', pattern: 'POST /api/impact-flags/:id/resolve', method: 'post', url: (i) => `/api/impact-flags/${i.flag}/resolve`, body: () => ({ decision: 'still_valid', expectedToVersion: 2 }), action: Action.FLAG_RESOLVE, allowed: REVIEWERS, success: 200 },
+  { row: 43, name: 'audit events', pattern: 'GET /api/projects/:projectId/audit-events', method: 'get', url: (i) => `/api/projects/${i.project}/audit-events`, action: Action.AUDIT_READ, allowed: EVERYONE, success: 200 },
   { row: 42, name: 'dashboard', pattern: 'GET /api/projects/:projectId/dashboard', method: 'get', url: (i) => `/api/projects/${i.project}/dashboard`, action: Action.DASHBOARD_READ, allowed: EVERYONE, success: 200 },
   { row: 33, name: 'review create (Owner alone cannot)', pattern: 'POST /api/test-case-versions/:id/reviews', method: 'post', url: (i) => `/api/test-case-versions/${i.testCaseVersion}/reviews`, body: () => ({ decision: 'approved' }), action: Action.REVIEW_CREATE, allowed: REVIEWERS, success: 201 },
   { row: 34, name: 'reviews list', pattern: 'GET /api/test-case-versions/:id/reviews', method: 'get', url: (i) => `/api/test-case-versions/${i.testCaseVersion}/reviews`, action: Action.REVIEW_READ, allowed: EVERYONE, success: 200 },
