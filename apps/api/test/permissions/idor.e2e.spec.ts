@@ -12,7 +12,7 @@ describe('object-level access / IDOR (PERM 6B, FR-X-003, FR-X-004, FR-X-005)', (
   let prisma: PrismaClient;
   let factory: Factory;
   let pg: Awaited<ReturnType<typeof connect>>;
-  let a: { project: string; requirement: string; requirementVersion: string; testCase: string; testCaseVersion: string };
+  let a: { project: string; requirement: string; requirementVersion: string; testCase: string; testCaseVersion: string; flag: string };
   let b: typeof a;
   const u: Record<string, string> = {};
   const as = (name: string) => cookieFor(app, u[name]);
@@ -29,7 +29,11 @@ describe('object-level access / IDOR (PERM 6B, FR-X-003, FR-X-004, FR-X-005)', (
     const { project } = await factory.project({ ownerId });
     const { requirement, version } = await factory.requirement({ projectId: project.id, createdById: ownerId, title: 'Shared title', criteria: ['One', 'Two'] });
     const { testCase, version: tv } = await factory.testCase({ projectId: project.id, createdById: authorId, title: 'Shared case' });
-    return { project: project.id, requirement: requirement.id, requirementVersion: version.id, testCase: testCase.id, testCaseVersion: tv.id };
+    // An open flag, so the flag routes have something to protect.
+    await factory.requirementVersion({ requirementId: requirement.id, createdById: ownerId, criteria: [{ code: 'AC-01', text: 'One!' }, { code: 'AC-02', text: 'Two' }] });
+    await factory.link({ projectId: project.id, testCaseVersionId: tv.id, requirementId: requirement.id, code: 'AC-01' });
+    const flag = await factory.flag({ projectId: project.id, testCaseId: testCase.id, testCaseVersionId: tv.id, requirementId: requirement.id });
+    return { project: project.id, requirement: requirement.id, requirementVersion: version.id, testCase: testCase.id, testCaseVersion: tv.id, flag: flag.id };
   }
 
   beforeEach(async () => {
@@ -55,6 +59,8 @@ describe('object-level access / IDOR (PERM 6B, FR-X-003, FR-X-004, FR-X-005)', (
     ['GET', `/api/test-cases/${p.testCase}/versions`],
     ['GET', `/api/test-case-versions/${p.testCaseVersion}`],
     ['GET', `/api/test-case-versions/${p.testCaseVersion}/reviews`],
+    ['GET', `/api/projects/${p.project}/impact-flags`],
+    ['GET', `/api/impact-flags/${p.flag}`],
   ] as const;
 
   it('a stranger holding real ids from project A gets 403 NOT_MEMBER on every by-id and project route, and sees none of A', async () => {
@@ -80,8 +86,17 @@ describe('object-level access / IDOR (PERM 6B, FR-X-003, FR-X-004, FR-X-005)', (
     expect((await bob.post(`/api/test-case-versions/${a.testCaseVersion}/reviews`).send({ decision: 'approved' })).status).toBe(403);
     expect((await bob.post(`/api/projects/${a.project}/members`).send({ email: 'stranger@example.test', roles: ['owner'] })).status).toBe(403);
     expect((await bob.patch(`/api/projects/${a.project}`).send({ name: 'Hijacked' })).status).toBe(403);
+    expect((await bob.post(`/api/impact-flags/${a.flag}/resolve`).send({ decision: 'obsolete', note: 'x', expectedToVersion: 2 })).status).toBe(403);
+    expect((await bob.post(`/api/projects/${a.project}/archive`)).status).toBe(403);
+    expect((await bob.post(`/api/requirements/${a.requirement}/archive`)).status).toBe(403);
+    expect((await bob.post(`/api/test-cases/${a.testCase}/archive`)).status).toBe(403);
     expect(await prisma.$transaction([prisma.requirementVersion.count(), prisma.testCaseVersion.count(), prisma.review.count(), prisma.membership.count()])).toEqual(before);
     expect((await prisma.project.findUniqueOrThrow({ where: { id: a.project } })).name).not.toBe('Hijacked');
+    const untouched = await prisma.project.findUniqueOrThrow({ where: { id: a.project } });
+    expect(untouched.status).toBe('active');
+    expect((await prisma.impactFlag.findUniqueOrThrow({ where: { id: a.flag } })).status).toBe('open');
+    expect((await prisma.testCase.findUniqueOrThrow({ where: { id: a.testCase } })).lifecycle).toBe('active');
+    expect((await prisma.requirement.findUniqueOrThrow({ where: { id: a.requirement } })).status).toBe('draft');
   });
 
   it('a role held in one project gives nothing in another (roles are per project)', async () => {
@@ -91,6 +106,21 @@ describe('object-level access / IDOR (PERM 6B, FR-X-003, FR-X-004, FR-X-005)', (
     const inB = await api(app, as('both')).post(`/api/test-case-versions/${b.testCaseVersion}/reviews`).send({ decision: 'approved' });
     expect([inB.status, inB.body.code]).toEqual([403, 'FORBIDDEN_ROLE']);
     expect((await prisma.testCaseVersion.findUniqueOrThrow({ where: { id: b.testCaseVersion } })).status).toBe('draft');
+  });
+
+  it('a Reviewer in project A cannot resolve a flag of project B, and a role in A is not a role in B', async () => {
+    const inA = await api(app, as('both')).post(`/api/impact-flags/${a.flag}/resolve`).send({ decision: 'still_valid', expectedToVersion: 2 });
+    expect(inA.status).toBe(200);
+    const inB = await api(app, as('both')).post(`/api/impact-flags/${b.flag}/resolve`).send({ decision: 'still_valid', expectedToVersion: 2 });
+    expect([inB.status, inB.body.code]).toEqual([403, 'FORBIDDEN_ROLE']);
+    expect((await prisma.impactFlag.findUniqueOrThrow({ where: { id: b.flag } })).status).toBe('open');
+  });
+
+  it('flag lists are scoped by the project in the path: a flag of project B never appears in the list of project A, even when filtered by its ids', async () => {
+    const own = await api(app, as('both')).get(`/api/projects/${a.project}/impact-flags`).expect(200);
+    expect(own.body.items.map((f: { id: string }) => f.id)).toEqual([a.flag]);
+    const crossed = await api(app, as('both')).get(`/api/projects/${a.project}/impact-flags?requirementId=${b.requirement}&testCaseId=${b.testCase}`).expect(200);
+    expect(crossed.body.items).toEqual([]);
   });
 
   it('lists are scoped by the project in the path, not by what the caller can see elsewhere', async () => {
