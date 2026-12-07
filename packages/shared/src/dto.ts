@@ -105,7 +105,10 @@ export interface LinkedTestCaseDto {
   lifecycle: TestCaseLifecycle;
   currentVersionNumber: number;
   links: { criterionCode: string | null; linkedAtRequirementVersion: number }[];
+  /** Any open flag on any version of the test case (FR-IMP-017). */
   stale: boolean;
+  /** Open flags that concern this requirement. */
+  openFlagsForThisRequirement: number;
   updatedAt: string;
 }
 

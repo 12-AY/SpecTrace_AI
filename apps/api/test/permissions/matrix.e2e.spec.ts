@@ -37,6 +37,7 @@ interface Ids {
   testCase: string;
   testCaseVersion: string;
   victim: string;
+  flag: string;
 }
 
 interface Route {
@@ -57,7 +58,7 @@ interface Route {
 const requirementBody = { title: 'Brand new requirement', statement: 'Statement', criteria: [{ text: 'It works' }] };
 const testCaseBody = { title: 'Brand new test case', steps: [{ action: 'Do', expected: 'Done' }], expectedResult: 'OK' };
 
-// Row numbers follow PERM section 2. Rows 35-43 are P1/P2 and are added with their routes.
+// Row numbers follow PERM section 2. Rows 38-43 are P1/P2 and are added with their routes.
 const ROUTES: Route[] = [
   { row: 7, name: 'project read', pattern: 'GET /api/projects/:projectId', method: 'get', url: (i) => `/api/projects/${i.project}`, action: Action.PROJECT_READ, allowed: EVERYONE, success: 200 },
   { row: 8, name: 'project update', pattern: 'PATCH /api/projects/:projectId', method: 'patch', url: (i) => `/api/projects/${i.project}`, body: () => ({ name: 'Renamed' }), action: Action.PROJECT_UPDATE, allowed: OWNERS, success: 200 },
@@ -85,6 +86,9 @@ const ROUTES: Route[] = [
   { row: 30, name: 'test case edit', pattern: 'POST /api/test-cases/:id/versions', method: 'post', url: (i) => `/api/test-cases/${i.testCase}/versions`, body: () => ({ expectedVersion: 1, ...testCaseBody, title: 'Edited case' }), action: Action.TEST_CASE_EDIT, allowed: QA_SIDE, success: 201 },
   { row: 31, name: 'test case archive', pattern: 'POST /api/test-cases/:id/archive', method: 'post', url: (i) => `/api/test-cases/${i.testCase}/archive`, action: Action.TEST_CASE_ARCHIVE, allowed: QA_SIDE, success: 200 },
   { row: 32, name: 'test case restore', pattern: 'POST /api/test-cases/:id/restore', method: 'post', url: (i) => `/api/test-cases/${i.testCase}/restore`, action: Action.TEST_CASE_RESTORE, allowed: QA_SIDE, success: 200, setup: (i, f) => f.archiveTestCase(i.testCase) },
+  { row: 35, name: 'impact flags list', pattern: 'GET /api/projects/:projectId/impact-flags', method: 'get', url: (i) => `/api/projects/${i.project}/impact-flags`, action: Action.FLAG_READ, allowed: EVERYONE, success: 200 },
+  { row: 36, name: 'impact flag read', pattern: 'GET /api/impact-flags/:id', method: 'get', url: (i) => `/api/impact-flags/${i.flag}`, action: Action.FLAG_READ, allowed: EVERYONE, success: 200 },
+  { row: 37, name: 'impact flag resolve (Reviewer only)', pattern: 'POST /api/impact-flags/:id/resolve', method: 'post', url: (i) => `/api/impact-flags/${i.flag}/resolve`, body: () => ({ decision: 'still_valid', expectedToVersion: 2 }), action: Action.FLAG_RESOLVE, allowed: REVIEWERS, success: 200 },
   { row: 33, name: 'review create (Owner alone cannot)', pattern: 'POST /api/test-case-versions/:id/reviews', method: 'post', url: (i) => `/api/test-case-versions/${i.testCaseVersion}/reviews`, body: () => ({ decision: 'approved' }), action: Action.REVIEW_CREATE, allowed: REVIEWERS, success: 201 },
   { row: 34, name: 'reviews list', pattern: 'GET /api/test-case-versions/:id/reviews', method: 'get', url: (i) => `/api/test-case-versions/${i.testCaseVersion}/reviews`, action: Action.REVIEW_READ, allowed: EVERYONE, success: 200 },
 ];
@@ -122,7 +126,12 @@ describe('permission matrix on the real routes (PERM 6A, FR-X-001, FR-X-010)', (
     // The outsider is a Reviewer in a different project, as in PERM 6A.
     const other = await factory.project({ ownerId: (await factory.user()).id });
     await factory.membership(other.project.id, user.outsider, ['reviewer']);
-    ids = { project: project.id, requirement: requirement.id, requirementVersion: rv.id, testCase: testCase.id, testCaseVersion: tv.id, victim };
+    // An open flag on a second requirement (version 2 exists), so the edit rows above keep working from version 1 (PERM 6A fixture).
+    const { requirement: flagged } = await factory.requirement({ projectId: project.id, createdById: user.re, criteria: ['Flagged criterion'] });
+    await factory.requirementVersion({ requirementId: flagged.id, createdById: user.re, criteria: [{ code: 'AC-01', text: 'Flagged criterion, reworded' }] });
+    await factory.link({ projectId: project.id, testCaseVersionId: tv.id, requirementId: flagged.id, code: 'AC-01' });
+    const flag = await factory.flag({ projectId: project.id, testCaseId: testCase.id, testCaseVersionId: tv.id, requirementId: flagged.id });
+    ids = { project: project.id, requirement: requirement.id, requirementVersion: rv.id, testCase: testCase.id, testCaseVersion: tv.id, victim, flag: flag.id };
   });
 
   const send = (route: Route, cookie?: string) => {

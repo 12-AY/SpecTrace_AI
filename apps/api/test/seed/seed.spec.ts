@@ -76,6 +76,20 @@ describe('demo seed (DR-004, DR-005)', () => {
       expect(await tc(5)).toMatchObject({ lifecycle: 'archived' });
       expect((await prisma.impactFlag.findFirstOrThrow({ where: { testCaseId: SEED_IDS.tc(5) } })).decision).toBe('obsolete');
     });
+    it('the seeded flags follow the diff rules: TC1 lists only its removed criterion, TC4 is a whole-requirement link (P1-2i)', async () => {
+      const flag1 = await prisma.impactFlag.findFirstOrThrow({ where: { testCaseId: SEED_IDS.tc(1) } });
+      expect(flag1.changedCriteria).toEqual([{ code: 'AC-02', change: 'removed' }]);
+      const link4 = await prisma.testLink.findFirstOrThrow({ where: { testCaseVersion: { testCaseId: SEED_IDS.tc(4) } } });
+      expect(link4.criterionCode).toBeNull();
+      const flag4 = await prisma.impactFlag.findFirstOrThrow({ where: { testCaseId: SEED_IDS.tc(4) } });
+      expect(flag4.changedCriteria).toEqual([{ code: 'AC-02', change: 'removed' }, { code: 'AC-04', change: 'added' }]);
+      expect(await prisma.auditEvent.count({ where: { action: 'test_link.advanced', entityId: link4.id } })).toBe(1);
+    });
+    it('every seeded flag was opened by the requirements engineer and carries a matching audit event', async () => {
+      const opened = await prisma.auditEvent.findMany({ where: { action: 'impact_flag.opened' } });
+      expect(opened.length).toBe(await prisma.impactFlag.count());
+      expect(new Set(opened.map((e) => e.actorId))).toEqual(new Set([SEED_IDS.users.re]));
+    });
     it('TC2 has a rejected v1 with feedback and a draft v2; TC3 is a draft by the Owner', async () => {
       const tc2 = await prisma.testCase.findUniqueOrThrow({ where: { id: SEED_IDS.tc(2) }, include: { versions: { orderBy: { versionNumber: 'asc' }, include: { review: true } } } });
       expect(tc2.versions.map((v) => v.status)).toEqual(['rejected', 'draft']);

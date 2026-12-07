@@ -25,6 +25,9 @@ import { criterionCode, toVersionDto, toVersionSummary } from './requirement.map
 
 type Db = PrismaService | Tx;
 
+/** "Stale" for a requirement: an open flag on a test case that is still active (ERD section 12; archived test cases do not count, P1 plan C-5). */
+const STALE_FLAG = { status: 'open', testCase: { lifecycle: 'active' } } as const;
+
 @Injectable()
 export class RequirementsService {
   constructor(
@@ -46,8 +49,8 @@ export class RequirementsService {
       ...(query.hasStaleTests === undefined
         ? {}
         : query.hasStaleTests
-          ? { impactFlags: { some: { status: 'open' } } }
-          : { impactFlags: { none: { status: 'open' } } }),
+          ? { impactFlags: { some: STALE_FLAG } }
+          : { impactFlags: { none: STALE_FLAG } }),
     };
     const [total, rows] = await this.prisma.$transaction([
       this.prisma.requirement.count({ where }),
@@ -56,7 +59,7 @@ export class RequirementsService {
         orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
         skip: offsetOf(query),
         take: query.pageSize,
-        include: { impactFlags: { where: { status: 'open' }, select: { id: true }, take: 1 } },
+        include: { impactFlags: { where: STALE_FLAG, select: { id: true }, take: 1 } },
       }),
     ]);
     const counts = await this.criteriaCounts(this.prisma, rows.map((r) => ({ id: r.id, version: r.currentVersionNumber })));
@@ -117,12 +120,14 @@ export class RequirementsService {
         currentVersionNumber: number;
         updatedAt: Date;
         stale: boolean;
+        openFlagsForThisRequirement: number;
         links: LinkedTestCaseDto['links'];
       }[]
     >`
       SELECT tc.id::text AS id, tc.title, tc.current_status::text AS "currentStatus", tc.lifecycle::text AS lifecycle,
              tc.current_version_number AS "currentVersionNumber", tc.updated_at AS "updatedAt",
-             EXISTS (SELECT 1 FROM impact_flag f WHERE f.test_case_id = tc.id AND f.requirement_id = ${requirementId}::uuid AND f.status = 'open') AS stale,
+             EXISTS (SELECT 1 FROM impact_flag f WHERE f.test_case_id = tc.id AND f.status = 'open') AS stale,
+             (SELECT count(*)::int FROM impact_flag f WHERE f.test_case_id = tc.id AND f.requirement_id = ${requirementId}::uuid AND f.status = 'open') AS "openFlagsForThisRequirement",
              json_agg(json_build_object('criterionCode', l.criterion_code, 'linkedAtRequirementVersion', l.linked_at_requirement_version)
                       ORDER BY l.criterion_code NULLS FIRST) AS links
         FROM test_case tc

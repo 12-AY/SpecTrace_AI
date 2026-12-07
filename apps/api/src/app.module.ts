@@ -5,9 +5,10 @@ import { AuthzModule } from './authz/authz.module';
 import { CoreModule } from './core/core.module';
 import { HealthController } from './health.controller';
 import { ProjectsModule } from './projects/projects.module';
+import { ImpactModule } from './impact/impact.module';
 import { RequirementsModule } from './requirements/requirements.module';
 import { ReviewsModule } from './reviews/reviews.module';
 import { TestCasesModule } from './test-cases/test-cases.module';
 
-@Module({ imports: [CoreModule, AuditModule, AuthModule, AuthzModule, ProjectsModule, RequirementsModule, TestCasesModule, ReviewsModule], controllers: [HealthController] })
+@Module({ imports: [CoreModule, AuditModule, AuthModule, AuthzModule, ProjectsModule, ImpactModule, RequirementsModule, TestCasesModule, ReviewsModule], controllers: [HealthController] })
 export class AppModule {}

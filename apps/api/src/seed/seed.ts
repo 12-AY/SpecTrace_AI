@@ -233,7 +233,8 @@ export async function runSeed(prisma: PrismaClient, opts: { nodeEnv?: string; pa
       await tx.impactFlag.create({
         data: { id: id(8000 + fid), projectId: S.projects.a, testCaseId: SEED_IDS.tc(tcNumber), testCaseVersionId: vid, requirementId, fromRequirementVersion: from, toRequirementVersion: to, changedCriteria: changed, createdAt: at(minute), updatedAt: at(minute) },
       });
-      await audit(S.projects.a, null, 'impact_flag.opened', id(8000 + fid), minute);
+      // Opened by the requirements engineer who edited the requirement, as the API records it.
+      await audit(S.projects.a, U.re, 'impact_flag.opened', id(8000 + fid), minute);
     };
     const resolveFlag = async (fid: number, by: string, decision: 'still_valid' | 'needs_update' | 'obsolete', note: string | null, minute: number) => {
       await tx.impactFlag.update({ where: { id: id(8000 + fid) }, data: { status: 'resolved', openMarker: null, decision, note, resolvedById: by, resolvedAt: at(minute), updatedAt: at(minute) } });
@@ -245,7 +246,8 @@ export async function runSeed(prisma: PrismaClient, opts: { nodeEnv?: string; pa
     const tc1 = await tcVersion(1, 1, 'Locked account shows unlock time', U.qa, 240);
     await link(tc1, R1, 'AC-02', 2, 240);
     await review(tc1, 1, U.reviewer, 'approved', 245);
-    await flag(1, 1, tc1, R1, 2, 3, [{ code: 'AC-02', change: 'removed' }, { code: 'AC-04', change: 'added' }], 250);
+    // A criterion link sees only removed or reworded changes to its own code, so AC-04 added is not listed (FR-IMP-004).
+    await flag(1, 1, tc1, R1, 2, 3, [{ code: 'AC-02', change: 'removed' }], 250);
 
     // TC2: v1 rejected with feedback, v2 draft awaiting review.
     await testCase(2, 'Reset link expires after one hour', U.qa, 260, 2);
@@ -263,11 +265,14 @@ export async function runSeed(prisma: PrismaClient, opts: { nodeEnv?: string; pa
     // TC4: approved, flag resolved still_valid, link advanced to v3.
     await testCase(4, 'Five failed attempts lock the account', U.qa, 280, 1);
     const tc4 = await tcVersion(4, 1, 'Five failed attempts lock the account', U.qa, 280);
-    await link(tc4, R1, 'AC-01', 1, 280);
+    // A whole-requirement link: it sees every change from v1 to v3 (AC-02 reworded then removed = removed, AC-04 added).
+    await link(tc4, R1, null, 1, 280);
     await review(tc4, 4, U.reviewer, 'approved', 285);
-    await flag(2, 4, tc4, R1, 1, 3, [{ code: 'AC-02', change: 'removed' }], 290);
+    await flag(2, 4, tc4, R1, 1, 3, [{ code: 'AC-02', change: 'removed' }, { code: 'AC-04', change: 'added' }], 290);
     await resolveFlag(2, U.reviewer, 'still_valid', null, 295);
-    await tx.testLink.updateMany({ where: { testCaseVersionId: tc4, requirementId: R1 }, data: { linkedAtRequirementVersion: 3 } });
+    const tc4Link = await tx.testLink.findFirstOrThrow({ where: { testCaseVersionId: tc4, requirementId: R1 } });
+    await tx.testLink.update({ where: { id: tc4Link.id }, data: { linkedAtRequirementVersion: 3 } });
+    await audit(S.projects.a, U.reviewer, 'test_link.advanced', tc4Link.id, 295, { flagId: id(8002), from: 1, to: 3 });
 
     // TC5: archived through an obsolete resolution.
     await testCase(5, 'Lockout message wording', U.qa, 300, 1, 'archived');
