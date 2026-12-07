@@ -114,6 +114,8 @@ import type { TestCaseSource } from './enums';
 export interface TestLinkDto {
   requirementId: string;
   requirementTitle: string;
+  /** Lets the web app mark a link to an archived requirement (FR-TC-018). */
+  requirementStatus: RequirementStatus;
   criterionCode: string | null;
   linkedAtRequirementVersion: number;
 }
@@ -191,3 +193,85 @@ export interface ReviewResult {
   review: ReviewDto;
   versionStatus: TestCaseVersionStatus;
 }
+
+import type { AiJobStatus, AiJobType, AuditEntityType, CriterionChangeKind, ImpactFlagDecision, ImpactFlagStatus } from './enums';
+
+export interface ChangedCriterionDto {
+  code: string;
+  change: CriterionChangeKind;
+}
+
+/** One impact flag with the names a list needs (routes 35 and 36). */
+export interface ImpactFlagDto {
+  id: string;
+  status: ImpactFlagStatus;
+  decision: ImpactFlagDecision | null;
+  note: string | null;
+  testCaseId: string;
+  testCaseTitle: string;
+  testCaseLifecycle: TestCaseLifecycle;
+  testCaseVersionId: string;
+  testCaseVersionNumber: number;
+  /** If this is higher than testCaseVersionNumber, QA has already made a newer version (P1 plan C-11). */
+  testCaseCurrentVersionNumber: number;
+  requirementId: string;
+  requirementTitle: string;
+  requirementStatus: RequirementStatus;
+  fromRequirementVersion: number;
+  toRequirementVersion: number;
+  requirementCurrentVersionNumber: number;
+  changedCriteria: ChangedCriterionDto[];
+  resolvedById: string | null;
+  resolvedByName: string | null;
+  resolvedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ImpactFlagDetailDto extends ImpactFlagDto {
+  /** Text of each changed code at the two requirement versions; null when the code is absent from that version. */
+  criteria: { code: string; change: CriterionChangeKind; before: string | null; after: string | null }[];
+  /** Links of the flagged test-case version to this requirement. */
+  links: { criterionCode: string | null; linkedAtRequirementVersion: number }[];
+}
+
+export interface ResolveImpactFlagResult {
+  flag: ImpactFlagDto;
+  linksAdvanced: number;
+  /** Criterion codes whose link could not advance because the code no longer exists (still_valid only). */
+  linksNotAdvanced: string[];
+  testCaseArchived: boolean;
+}
+
+export interface FailedJobSummaryDto {
+  id: string;
+  type: AiJobType;
+  errorCode: string | null;
+  finishedAt: string | null;
+  requirementId: string;
+  requirementTitle: string;
+}
+
+export interface DashboardDto {
+  requirementsByStatus: { draft: number; active: number; archived: number };
+  pendingReviews: number;
+  staleTests: number;
+  failedJobs: { count7d: number; latest: FailedJobSummaryDto[] };
+  uncoveredCriteria: number;
+  noEligibleReviewer: boolean;
+  draftsWithoutEligibleReviewer: number;
+  generatedAt: string;
+}
+
+export interface AuditEventDto {
+  id: string;
+  entityType: AuditEntityType;
+  entityId: string;
+  action: string;
+  actorId: string | null;
+  actorName: string | null;
+  data: unknown;
+  createdAt: string;
+}
+
+export type { AiJobStatus };

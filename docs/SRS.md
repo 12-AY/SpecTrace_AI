@@ -124,7 +124,7 @@ Tables use **P** for priority and **V** for verification. All error responses us
 | FR-X-008 | The system shall scope every list query by the `projectId` taken from the path through the guard context. | P0 | PERM §3.1 | T + I |
 | FR-X-009 | The system shall deny any route that carries none of the markers `@Public`, `@Authenticated` (session only; routes 4-6) or `@Authorize`. [G-4] | P0 | PERM §4 | T: DiscoveryService test |
 | FR-X-010 | The system shall leave affected table row counts unchanged after any denied request. | P0 | SCOPE §6 | T: matrix test |
-| FR-X-011 | The system shall return 409 `PROJECT_ARCHIVED` for every mutation in an archived project except project restore. | P0 | PERM §5.4 | T |
+| FR-X-011 | The system shall return 409 `PROJECT_ARCHIVED` for every mutation in an archived project except project restore and project archive (archiving an archived project returns 409 `ALREADY_ARCHIVED`, FR-PRJ-015; amended 2026-12-07, P1 plan C-1). | P0 | PERM §5.4 | T |
 | FR-X-012 | The system shall paginate every list response, including routes 6, 11, 18, 20 and 34, as `{ items, page, pageSize, total }`, default `pageSize` 20, maximum 100 (above 100 returns 400 `INVALID_PAGE_SIZE`), stable sort ending in `id`. [G-17] | P0 | SCOPE-O2, PERM-S7 | T |
 
 \*FR-X-001 applies at the tier of each individual route.
@@ -243,7 +243,7 @@ A rate-limited request returns 429 `RATE_LIMITED` with a `Retry-After` header (d
 | ID | Requirement | P | Source | V |
 |---|---|---|---|---|
 | FR-IMP-001 | The system shall diff the criteria of the new and previous requirement versions by code and text, inside the edit transaction. | P1 | DEF-D3 | T |
-| FR-IMP-002 | The system shall open a flag on the current version of each active test case linked to a removed or reworded criterion code. | P1 | DEF-D3, ERD §12 | T |
+| FR-IMP-002 | The system shall open a flag on the current version of each active test case linked to a removed or reworded criterion code. The current version is flagged whatever its status (draft, approved or rejected; amended 2026-12-07, P1 plan C-15). | P1 | DEF-D3, ERD §12 | T |
 | FR-IMP-003 | The system shall open a flag on each test linked to the whole requirement when any criterion is added, removed or reworded. | P1 | DEF-D3 | T |
 | FR-IMP-004 | The system shall not flag criterion-level links when the only change is an added criterion. | P1 | DEF-Q7 | T |
 | FR-IMP-005 | The system shall create no flags for an edit whose criteria are unchanged. | P1 | DEF-Q5 | T |
@@ -300,7 +300,7 @@ Every value is computed live with the queries in ERD §12.
 |---|---|---|---|---|
 | FR-DSH-001 | The system shall return requirement counts by status. | P1 | PROP §2 | T |
 | FR-DSH-002 | The system shall return the pending-review count as defined in ERD §12; it excludes drafts whose links all point at archived requirements, so it can be lower than the list at route 25 with `status=draft`. [G-14] | P1 | ERD §12 | T |
-| FR-DSH-003 | The system shall return the stale-test count. | P1 | ERD §12 | T |
+| FR-DSH-003 | The system shall return the stale-test count: active test cases with at least one open flag; archived test cases are not counted (amended 2026-12-07, P1 plan Q-5). | P1 | ERD §12 | T |
 | FR-DSH-004 | The system shall return the count of jobs that failed in the last 7 days, plus the latest 5 with their `errorCode`. | P1 | ERD §12 | T |
 | FR-DSH-005 | The system shall return the uncovered-criteria count; whole-requirement links and rejected versions do not count as coverage. | P1 | ERD §12 | T |
 | FR-DSH-006 | The system shall return `noEligibleReviewer`, true when no member holds the Reviewer role. | P1 | PERM §5.2 | T |

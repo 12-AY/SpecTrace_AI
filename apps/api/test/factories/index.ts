@@ -1,4 +1,4 @@
-import { PrismaClient, type ProjectRole } from '@prisma/client';
+import { PrismaClient, type ImpactFlagDecision, type ProjectRole } from '@prisma/client';
 import { titleKey } from '@spectrace/shared';
 
 let counter = 0;
@@ -78,5 +78,118 @@ export class Factory {
       },
     });
     return { testCase, version };
+  }
+
+  /**
+   * Adds the next version of a requirement with the given criteria (code, text) and keeps the parent's counters in step.
+   * The parent is bumped first, as the real service does.
+   */
+  async requirementVersion(opts: { requirementId: string; createdById: string; criteria: { code: string; text: string }[]; title?: string; statement?: string }) {
+    const parent = await this.prisma.requirement.findUniqueOrThrow({ where: { id: opts.requirementId } });
+    const versionNumber = parent.currentVersionNumber + 1;
+    const highest = Math.max(parent.nextCriterionNumber - 1, ...opts.criteria.map((c) => Number(c.code.slice(3))));
+    await this.prisma.requirement.update({ where: { id: parent.id }, data: { currentVersionNumber: versionNumber, nextCriterionNumber: highest + 1 } });
+    const version = await this.prisma.requirementVersion.create({
+      data: { projectId: parent.projectId, requirementId: parent.id, versionNumber, title: opts.title ?? parent.title, statement: opts.statement ?? 'Statement', createdById: opts.createdById },
+    });
+    await this.prisma.acceptanceCriterion.createMany({
+      data: opts.criteria.map((c, i) => ({ requirementVersionId: version.id, number: Number(c.code.slice(3)), code: c.code, text: c.text, position: i + 1 })),
+    });
+    return version;
+  }
+
+  /** A link from a test-case version to a requirement (and optionally one criterion code). */
+  async link(opts: { projectId: string; testCaseVersionId: string; requirementId: string; code?: string | null; linkedAt?: number }) {
+    return this.prisma.testLink.create({
+      data: {
+        projectId: opts.projectId,
+        testCaseVersionId: opts.testCaseVersionId,
+        requirementId: opts.requirementId,
+        criterionCode: opts.code ?? null,
+        linkedAtRequirementVersion: opts.linkedAt ?? 1,
+      },
+    });
+  }
+
+  /** Approves a draft in the order the database requires: the review first, then the status change, in one transaction. */
+  async approve(testCaseVersionId: string, reviewerId: string, decision: 'approved' | 'rejected' = 'approved') {
+    const version = await this.prisma.testCaseVersion.findUniqueOrThrow({ where: { id: testCaseVersionId } });
+    await this.prisma.$transaction([
+      this.prisma.review.create({
+        data: { projectId: version.projectId, testCaseVersionId, reviewerId, decision, feedback: decision === 'rejected' ? 'Needs work' : null },
+      }),
+      this.prisma.testCaseVersion.update({ where: { id: testCaseVersionId }, data: { status: decision } }),
+    ]);
+  }
+
+  /** An open flag on a test-case version for a requirement change from..to. */
+  flag(opts: { projectId: string; testCaseId: string; testCaseVersionId: string; requirementId: string; from?: number; to?: number; changed?: { code: string; change: 'added' | 'removed' | 'reworded' }[] }) {
+    return this.prisma.impactFlag.create({
+      data: {
+        projectId: opts.projectId,
+        testCaseId: opts.testCaseId,
+        testCaseVersionId: opts.testCaseVersionId,
+        requirementId: opts.requirementId,
+        fromRequirementVersion: opts.from ?? 1,
+        toRequirementVersion: opts.to ?? 2,
+        changedCriteria: opts.changed ?? [{ code: 'AC-01', change: 'reworded' }],
+      },
+    });
+  }
+
+  /** The same, already resolved with the given decision (the note is required unless still_valid). */
+  resolvedFlag(opts: Parameters<Factory['flag']>[0] & { resolvedById: string; decision?: ImpactFlagDecision; note?: string }) {
+    const decision = opts.decision ?? 'needs_update';
+    return this.prisma.impactFlag.create({
+      data: {
+        projectId: opts.projectId,
+        testCaseId: opts.testCaseId,
+        testCaseVersionId: opts.testCaseVersionId,
+        requirementId: opts.requirementId,
+        fromRequirementVersion: opts.from ?? 1,
+        toRequirementVersion: opts.to ?? 2,
+        changedCriteria: opts.changed ?? [{ code: 'AC-01', change: 'reworded' }],
+        status: 'resolved',
+        openMarker: null,
+        decision,
+        note: decision === 'still_valid' ? (opts.note ?? null) : (opts.note ?? 'Needs a rewrite'),
+        resolvedById: opts.resolvedById,
+        resolvedAt: new Date(),
+      },
+    });
+  }
+
+  archiveTestCase(id: string) {
+    return this.prisma.testCase.update({ where: { id }, data: { lifecycle: 'archived', archivedAt: new Date() } });
+  }
+
+  async archiveRequirement(id: string) {
+    const r = await this.prisma.requirement.findUniqueOrThrow({ where: { id } });
+    return this.prisma.requirement.update({ where: { id }, data: { statusBeforeArchive: r.status, status: 'archived', archivedAt: new Date() } });
+  }
+
+  archiveProject(id: string) {
+    return this.prisma.project.update({ where: { id }, data: { status: 'archived', archivedAt: new Date() } });
+  }
+
+  /** A finished AI job; a failed one by default (it is no longer active, so the active marker is cleared). */
+  aiJob(opts: { projectId: string; requirementId: string; targetRequirementVersionId: string; requestedById: string; status?: 'completed' | 'failed'; errorCode?: string; finishedAt?: Date; type?: 'analysis' | 'generation' }) {
+    const type = opts.type ?? 'analysis';
+    const status = opts.status ?? 'failed';
+    return this.prisma.aiJob.create({
+      data: {
+        projectId: opts.projectId,
+        requirementId: opts.requirementId,
+        targetRequirementVersionId: opts.targetRequirementVersionId,
+        requestedById: opts.requestedById,
+        type,
+        requestedCount: type === 'generation' ? 3 : null,
+        status,
+        activeMarker: null,
+        errorCode: status === 'failed' ? (opts.errorCode ?? 'PROVIDER_ERROR') : null,
+        startedAt: new Date(),
+        finishedAt: opts.finishedAt ?? new Date(),
+      },
+    });
   }
 }

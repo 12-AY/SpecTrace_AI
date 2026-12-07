@@ -54,7 +54,7 @@ describe('test cases (routes 25-30)', () => {
       const res = await create(w).expect(201);
       expect(res.body).toMatchObject({ lifecycle: 'active', currentStatus: 'draft', currentVersionNumber: 1, stale: false });
       expect(res.body.currentVersion).toMatchObject({ versionNumber: 1, status: 'draft', source: 'manual', createdById: w.people.qa, preconditions: 'An account exists' });
-      expect(res.body.currentVersion.links).toEqual([{ requirementId: w.req.requirement.id, requirementTitle: 'Login lockout', criterionCode: 'AC-01', linkedAtRequirementVersion: 1 }]);
+      expect(res.body.currentVersion.links).toEqual([{ requirementId: w.req.requirement.id, requirementTitle: 'Login lockout', requirementStatus: 'draft', criterionCode: 'AC-01', linkedAtRequirementVersion: 1 }]);
       const mirror = await prisma.testCase.findUniqueOrThrow({ where: { id: res.body.id } });
       expect(mirror).toMatchObject({ title: 'Locked account message', currentStatus: 'draft' });
       expect(await prisma.auditEvent.count({ where: { action: 'test_case.created' } })).toBe(1);
@@ -150,7 +150,7 @@ describe('test cases (routes 25-30)', () => {
       const t = (await create(w).expect(201)).body;
       const res = await edit(w, t.id).expect(201);
       expect(res.body).toMatchObject({ versionNumber: 2, status: 'draft', title: 'Edited', source: 'manual' });
-      expect(res.body.links).toEqual([{ requirementId: w.req.requirement.id, requirementTitle: 'Login lockout', criterionCode: 'AC-01', linkedAtRequirementVersion: 1 }]);
+      expect(res.body.links).toEqual([{ requirementId: w.req.requirement.id, requirementTitle: 'Login lockout', requirementStatus: 'draft', criterionCode: 'AC-01', linkedAtRequirementVersion: 1 }]);
       expect(await prisma.testCase.findUniqueOrThrow({ where: { id: t.id } })).toMatchObject({ currentVersionNumber: 2, title: 'Edited', currentStatus: 'draft' });
       expect((await prisma.testCaseVersion.findFirstOrThrow({ where: { testCaseId: t.id, versionNumber: 1 } })).title).toBe('Locked account message');
     });

@@ -23,6 +23,7 @@ export const AUDIT_ACTION_ENTITY = {
   'test_case.archived': 'test_case',
   'test_case.restored': 'test_case',
   'test_case_version.reviewed': 'test_case_version',
+  'test_link.advanced': 'test_link',
   'impact_flag.opened': 'impact_flag',
   'impact_flag.merged': 'impact_flag',
   'impact_flag.resolved': 'impact_flag',

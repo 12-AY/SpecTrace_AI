@@ -55,6 +55,19 @@ describe('AuditWriter', () => {
     expect(await prisma.auditEvent.count()).toBe(0);
   });
 
+  it('accepts test_link.advanced against test_link only', async () => {
+    const { project, ownerId } = await factory.project();
+    await prisma.$transaction((tx) =>
+      writer.record(tx, { projectId: project.id, actorId: ownerId, entityType: 'test_link', entityId: project.id, action: 'test_link.advanced', data: { flagId: project.id, from: 1, to: 2 } }),
+    );
+    expect(await prisma.auditEvent.count({ where: { action: 'test_link.advanced', entityType: 'test_link' } })).toBe(1);
+    await expect(
+      prisma.$transaction((tx) =>
+        writer.record(tx, { projectId: project.id, actorId: ownerId, entityType: 'impact_flag', entityId: project.id, action: 'test_link.advanced' }),
+      ),
+    ).rejects.toThrow(/not "impact_flag"/);
+  });
+
   it('rejects an action recorded against the wrong entity type', async () => {
     const { project, ownerId } = await factory.project();
     await expect(

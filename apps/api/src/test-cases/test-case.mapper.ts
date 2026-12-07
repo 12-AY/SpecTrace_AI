@@ -1,7 +1,7 @@
 import type { Requirement, TestCaseVersion, TestLink } from '@prisma/client';
 import type { TestCaseVersionDto, TestCaseVersionSummaryDto, TestStepDto } from '@spectrace/shared';
 
-export type LinkRow = TestLink & { requirement: Pick<Requirement, 'title'> };
+export type LinkRow = TestLink & { requirement: Pick<Requirement, 'title' | 'status'> };
 
 export const toTestCaseVersionDto = (v: TestCaseVersion & { links: LinkRow[] }): TestCaseVersionDto => ({
   id: v.id,
@@ -21,6 +21,7 @@ export const toTestCaseVersionDto = (v: TestCaseVersion & { links: LinkRow[] }):
     .map((l) => ({
       requirementId: l.requirementId,
       requirementTitle: l.requirement.title,
+      requirementStatus: l.requirement.status,
       criterionCode: l.criterionCode,
       linkedAtRequirementVersion: l.linkedAtRequirementVersion,
     })),

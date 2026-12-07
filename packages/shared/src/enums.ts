@@ -42,3 +42,7 @@ export const AUDIT_ENTITY_TYPES = [
   'ai_job',
 ] as const;
 export type AuditEntityType = (typeof AUDIT_ENTITY_TYPES)[number];
+
+/** What changed for one acceptance-criterion code between two requirement versions (impact diff, FR-IMP-002). */
+export const CRITERION_CHANGE_KINDS = ['added', 'removed', 'reworded'] as const;
+export type CriterionChangeKind = (typeof CRITERION_CHANGE_KINDS)[number];

@@ -259,7 +259,7 @@ export class TestCasesService {
   private async loadVersion(db: Db, projectId: string, versionId: string): Promise<TestCaseVersionDto> {
     const v = await db.testCaseVersion.findFirst({
       where: { id: versionId, projectId },
-      include: { links: { include: { requirement: { select: { title: true } } } } },
+      include: { links: { include: { requirement: { select: { title: true, status: true } } } } },
     });
     if (!v) throw new DomainError('NOT_FOUND');
     return toTestCaseVersionDto(v);
@@ -269,7 +269,7 @@ export class TestCasesService {
     const t = await this.requireTestCase(db, projectId, id);
     const current = await db.testCaseVersion.findUniqueOrThrow({
       where: { testCaseId_versionNumber: { testCaseId: id, versionNumber: t.currentVersionNumber } },
-      include: { links: { include: { requirement: { select: { title: true } } } } },
+      include: { links: { include: { requirement: { select: { title: true, status: true } } } } },
     });
     return {
       id: t.id,
