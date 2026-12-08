@@ -47,9 +47,11 @@ interface Created { id: string; currentVersionNumber: number; currentVersion: { 
 async function main() {
   const [owner, re, qa, reviewer] = await Promise.all(['owner@spectrace.test', 're@spectrace.test', 'qa@spectrace.test', 'reviewer@spectrace.test'].map(login));
   const projects = (await call<Page<{ id: string; name: string }>>(owner, 'GET', '/projects?pageSize=100')).body.items;
-  const pid = projects[0].id;
+  // Seeded project A holds the demo data; PERF_PROJECT overrides it.
+  const pid = process.env.PERF_PROJECT ?? '00000000-0000-4000-8000-000000000100';
+  const project = projects.find((x) => x.id === pid) ?? projects[0];
   const P = `/projects/${pid}`;
-  console.log(`API ${base}, project ${projects[0].name}, ${N} measured requests per scenario after ${WARMUP} warm-up\n`);
+  console.log(`API ${base}, project ${project.name}, ${N} measured requests per scenario after ${WARMUP} warm-up\n`);
 
   const lists: [string, string][] = [
     ['GET requirements page 1', `${P}/requirements`],

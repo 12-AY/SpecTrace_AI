@@ -736,3 +736,19 @@ Behaviour worth knowing:
 
 - `README.md` now has the clean-checkout steps for Windows (PowerShell) and macOS/Linux, the start commands for the API and web app, the six demo accounts with their roles, a four-step demo script for J1-J3, the restart persistence demo (stop the API, `docker compose restart postgres`, restart, the data is still there), the test commands and how to create the test database.
 - Not verified: the Docker steps themselves were not run, because Docker is not installed on the development machine. The same migrations, seed and API suites were run against an embedded PostgreSQL 16.16 instead. A fresh-clone run on one Windows and one Unix host (the WP14 acceptance check) is still to do.
+
+## 23. P1 outcomes
+
+Delivered per `docs/P1_PLAN.md`; the evidence and its gaps are in `docs/P1_EVIDENCE.md`.
+
+- **Routes:** 11 added (rows 9, 10, 23, 24, 31, 32, 35, 36, 37, 42, 43), so 39 of the 43 contract routes exist. Rows 38-41 are P2.
+- **Archive and restore** for projects, requirements and test cases return 200 with the entity. Project archive does not require an active project, so it answers `ALREADY_ARCHIVED`. Requirement archive keeps the previous status in the row and restore puts it back.
+- **Impact diff:** an edit that changes criteria flags the current version of each active test case that links to a changed criterion (a whole-requirement link sees every change). An open flag for the same test case and requirement is merged, not duplicated. A statement-only or reorder edit returns the `NO_CRITERIA_CHANGE` warning. Migration 0004 makes a resolved flag final, forbids deleting flags and lets `to_requirement_version` only move up.
+- **Resolve:** `still_valid` advances links, `needs_update` closes the flag only, `obsolete` archives the test case. `expectedToVersion` is required and a mismatch is `STALE_EDIT`. Lock order is project, requirement, flag, test case.
+- **Dashboard** reads one REPEATABLE READ, read-only snapshot. **Audit read** lists events newest first with entity filters.
+- **Security:** register and login are limited to 10 per minute per client address (in-memory, written by hand, 429 `RATE_LIMITED`); CORS is explicit; the cookie must be Secure in production.
+- **Contracts:** every response type is inferred from a Zod schema in `packages/shared/src/schemas/responses.ts`. `docs/openapi.json` is generated from `apps/api/src/openapi/route-docs.ts` and checked for staleness by a test.
+- **Quality gates:** coverage gate at 80% of lines on services, repositories and the criteria diff (measured 99.8%); Playwright and axe suite at 1280 and 375 px; a perf script.
+- **Web:** flags list and detail with the resolve form, dashboard, audit page, archive and restore buttons, and the creator "Add me as Reviewer" prompt, kept to the spec. The browser run found one real defect: the resolve result vanished when the flag refetched; it is fixed.
+- **Result on the development machine:** 36 API suites with 1168 tests, 84 web tests, 78 shared tests, 39 Playwright tests (7 skipped by design). Latency p95 is at most 28 ms at seed scale.
+- **Not verified:** GitHub CI, the Redocly lint, Docker, other browsers, large data volumes. Known test gaps are listed in the evidence file.

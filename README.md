@@ -105,6 +105,8 @@ Committed data lives in the named volume `pgdata`, so it survives restarting the
 | `npm run test -w @spectrace/api` | API suites against PostgreSQL (needs `TEST_DATABASE_URL`, a database that tests may truncate) |
 | `npm run test -w @spectrace/web` | web component tests (no database or API needed) |
 | `npm test` | all three |
+| `npm run test:cov -w @spectrace/api` | API suites with the coverage gate (80% of lines in services, repositories and the criteria diff) |
+| `npm run e2e -w @spectrace/web` | Playwright and axe at 1280 and 375 px (see below) |
 | `npm run lint` and `npm run typecheck` | style and types for every package |
 
 The API tests need a separate, empty database that they may truncate. With the Docker database running, create it once:
@@ -114,6 +116,29 @@ docker compose exec postgres createdb -U spectrace spectrace_test
 ```
 
 then set `TEST_DATABASE_URL` as in `.env.example` (the test run applies the migrations to it itself). The suites include the permission matrix over every real route, the object-level access suite, and the concurrency suite with a lock-holder harness.
+
+### Browser tests (Playwright and axe)
+
+They need a migrated, empty database that they may truncate (for example `spectrace_e2e`) and the API running against it on port 3000 with `AUTH_RATE_LIMIT=1000` and `WEB_ORIGIN=http://localhost:4173`. Do not use your development database: each run truncates and reseeds it.
+
+```sh
+npx playwright install chromium   # once, in apps/web
+npm run e2e -w @spectrace/web
+```
+
+### API reference and latency
+
+- `docs/openapi.json` is generated: `npm run openapi -w @spectrace/api`. A test fails if the committed file is stale.
+- `npm run perf -w @spectrace/api` measures p95 latency against a running API with the demo seed loaded (`SEED_DEMO_PASSWORD`, `API_URL` and `PERF_N` are optional).
+
+### Settings added in P1
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `AUTH_RATE_LIMIT` | 10 | register and login attempts per client IP, per route, per window |
+| `AUTH_RATE_LIMIT_TTL_MS` | 60000 | the window |
+| `TRUST_PROXY` | false | set true behind a reverse proxy so the client IP is read from `X-Forwarded-For` |
+| `COOKIE_SECURE` | false | must be true when `NODE_ENV=production` |
 
 ## Rules
 
