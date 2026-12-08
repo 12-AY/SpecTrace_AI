@@ -33,3 +33,8 @@ Thumbs.db
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# performance results
+apps/api/perf/results/
+# Playwright
+apps/web/e2e/.auth/

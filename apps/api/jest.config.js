@@ -9,4 +9,7 @@ module.exports = {
   globalSetup: '<rootDir>/test/setup/global-setup.js',
   transform: { '^.+\.ts$': ['ts-jest', { tsconfig: 'tsconfig.spec.json' }] },
   testTimeout: 30000,
+  // Coverage gate (NFR-MNT-005): business logic only. Controllers, modules, main.ts and the seed are excluded (TBD-13).
+  collectCoverageFrom: ['src/**/*.service.ts', 'src/**/*.repository.ts', 'src/impact/criteria-diff.ts', 'src/audit/audit.writer.ts'],
+  coverageReporters: ['text-summary', 'lcov'],
 };

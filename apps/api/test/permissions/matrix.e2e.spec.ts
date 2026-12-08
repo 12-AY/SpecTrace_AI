@@ -7,6 +7,7 @@ import { api, raw } from '../setup/http';
 import { listRoutes } from '../setup/routes';
 import { cookieFor } from '../setup/session';
 import { createTestApp } from '../setup/test-app';
+import { ROUTE_DOCS, successSchema } from '../../src/openapi/route-docs';
 
 /**
  * PERM section 6A on the real P0 routes (FR-X-001, FR-X-010).
@@ -159,6 +160,9 @@ describe('permission matrix on the real routes (PERM 6A, FR-X-001, FR-X-010)', (
       const res = await send(route, cookieFor(app, user[persona]));
       if (route.allowed.includes(persona)) {
         expect([persona, res.status]).toEqual([persona, route.success]);
+        // Response contract (IR-API-004): the success body parses with the schema the OpenAPI document publishes.
+        const parsed = successSchema(ROUTE_DOCS.find((d) => d.key === route.pattern)!)!.safeParse(res.body);
+        expect(parsed.success ? null : parsed.error.issues).toBeNull();
         return;
       }
       expect([persona, res.status, res.body.code]).toEqual([persona, 403, persona === 'outsider' ? 'NOT_MEMBER' : 'FORBIDDEN_ROLE']);

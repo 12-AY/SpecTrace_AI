@@ -52,10 +52,9 @@ export function FlagsPage() {
   );
 }
 
-function ResolveForm({ flag, pid }: { flag: ImpactFlagDto; pid: string }) {
+function ResolveForm({ flag, pid, onResolved }: { flag: ImpactFlagDto; pid: string; onResolved: (r: ResolveImpactFlagResult) => void }) {
   const resolve = useResolveFlag(pid, flag.id);
   const [summary, setSummary] = useState<string[]>([]);
-  const [result, setResult] = useState<ResolveImpactFlagResult | null>(null);
   const { register, handleSubmit, watch, formState: { errors } } = useForm<ResolveImpactFlagInput>({
     resolver: zodResolver(resolveImpactFlagSchema) as Resolver<ResolveImpactFlagInput>,
     defaultValues: { decision: 'still_valid', note: '', expectedToVersion: flag.toRequirementVersion } as ResolveImpactFlagInput,
@@ -64,20 +63,11 @@ function ResolveForm({ flag, pid }: { flag: ImpactFlagDto; pid: string }) {
   const onSubmit = handleSubmit(async (values) => {
     setSummary([]);
     try {
-      setResult(await resolve.mutateAsync(values));
+      onResolved(await resolve.mutateAsync(values));
     } catch (e) {
       setSummary([e instanceof ApiError ? (e.code === 'STALE_EDIT' ? 'The requirement changed again. Reload to see the latest changes.' : e.message) : 'Something went wrong']);
     }
   });
-  if (result)
-    return (
-      <p role="status" className="notice">
-        Resolved as {result.flag.decision?.replace(/_/g, ' ')}.
-        {result.linksAdvanced > 0 && ` ${result.linksAdvanced} link(s) advanced.`}
-        {result.linksNotAdvanced.length > 0 && ` Not advanced (criterion removed): ${result.linksNotAdvanced.join(', ')}.`}
-        {result.testCaseArchived && ' The test case was archived.'}
-      </p>
-    );
   return (
     <form onSubmit={onSubmit} noValidate aria-label="Resolve flag">
       <ErrorSummary messages={summary} />
@@ -100,6 +90,7 @@ export function FlagDetailPage() {
   const project = useProjectContext();
   const { flagId = '' } = useParams();
   const query = useFlag(flagId);
+  const [result, setResult] = useState<ResolveImpactFlagResult | null>(null);
   if (query.isLoading) return <div className="state loading" aria-busy="true" role="status">Loading…</div>;
   if (query.error instanceof ApiError && [403, 404].includes(query.error.status)) return <NotFound />;
   if (query.error || !query.data) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
@@ -130,7 +121,15 @@ export function FlagDetailPage() {
       <p>
         <Link to={`/projects/${project.id}/test-cases/${f.testCaseId}`}>View test case</Link>
       </p>
-      {canResolve && <ResolveForm flag={f} pid={project.id} />}
+      {result && (
+        <p role="status" className="notice">
+          Resolved as {result.flag.decision?.replace(/_/g, ' ')}.
+          {result.linksAdvanced > 0 && ` ${result.linksAdvanced} link(s) advanced.`}
+          {result.linksNotAdvanced.length > 0 && ` Not advanced (criterion removed): ${result.linksNotAdvanced.join(', ')}.`}
+          {result.testCaseArchived && ' The test case was archived.'}
+        </p>
+      )}
+      {canResolve && <ResolveForm flag={f} pid={project.id} onResolved={setResult} />}
     </section>
   );
 }

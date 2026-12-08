@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   test:
@@ -46,5 +47,108 @@ jobs:
         run: npm run test:shared
       - name: Web component tests
         run: npm run test -w @spectrace/web
-      - name: Database integrity tests (postgres:16)
-        run: npm run test -w @spectrace/api
+      - name: API tests with coverage gate (postgres:16)
+        run: npm run test:cov -w @spectrace/api
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-coverage
+          path: apps/api/coverage/lcov.info
+      - name: OpenAPI is current and valid
+        run: |
+          npm run openapi -w @spectrace/api
+          git diff --exit-code docs/openapi.json
+          npx --yes @redocly/cli@1 lint docs/openapi.json --skip-rule=no-empty-servers --skip-rule=security-defined
+
+  e2e:
+    # Playwright and axe on main and on demand (SDD section 7 gate).
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: spectrace
+          POSTGRES_PASSWORD: spectrace_dev_only
+          POSTGRES_DB: spectrace_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U spectrace"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://spectrace:spectrace_dev_only@localhost:5432/spectrace_e2e?schema=public
+      SESSION_SECRET: e2e-only-session-secret-0123456789-abcdef
+      WEB_ORIGIN: http://localhost:4173
+      AUTH_RATE_LIMIT: "1000"
+      PRISMA_HIDE_UPDATE_MESSAGE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build:shared
+      - run: npm run db:generate
+      - run: npm run build -w @spectrace/api
+      - run: npm run db:deploy -w @spectrace/api
+      - name: Start the API
+        run: |
+          NODE_ENV=test node apps/api/dist/main.js &
+          npx --yes wait-on http://localhost:3000/api/health
+      - run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - run: npx playwright test
+        working-directory: apps/web
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: |
+            apps/web/playwright-report
+            apps/web/test-results
+
+  perf:
+    # Latency check on demand only; shared runners are too noisy to gate on.
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: spectrace
+          POSTGRES_PASSWORD: spectrace_dev_only
+          POSTGRES_DB: spectrace_perf
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U spectrace"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://spectrace:spectrace_dev_only@localhost:5432/spectrace_perf?schema=public
+      SESSION_SECRET: perf-only-session-secret-0123456789-abcdef
+      WEB_ORIGIN: http://localhost:5173
+      AUTH_RATE_LIMIT: "1000"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build:shared
+      - run: npm run db:generate
+      - run: npm run build -w @spectrace/api
+      - run: npm run db:deploy -w @spectrace/api
+      - run: npm run db:seed -w @spectrace/api
+      - name: Start the API
+        run: |
+          NODE_ENV=test node apps/api/dist/main.js &
+          npx --yes wait-on http://localhost:3000/api/health
+      - run: npm run perf -w @spectrace/api
