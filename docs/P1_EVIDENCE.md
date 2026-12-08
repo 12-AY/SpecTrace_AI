@@ -1,6 +1,6 @@
 # P1 evidence
 
-Run on 2026-12-08, Windows 11, Node 20, embedded PostgreSQL 16.16 (not Docker). Nothing here comes from GitHub CI; those jobs are written but have not run.
+Run on 2026-12-08, Windows 11, Node 24, embedded PostgreSQL 16.16 (not Docker). Nothing here comes from GitHub CI; those jobs are written but have not run.
 
 ## Results
 
@@ -11,7 +11,7 @@ Run on 2026-12-08, Windows 11, Node 20, embedded PostgreSQL 16.16 (not Docker). 
 | Web component tests | 84 passing |
 | Playwright + axe (`npm run e2e -w @spectrace/web`), desktop 1280 px and mobile 375 px | 39 passing, 7 skipped on purpose (mutating specs run on desktop only) |
 | axe, WCAG 2.1 A and AA | no serious or critical findings on: requirements list, requirement detail, new requirement with errors shown, review queue, dashboard, flags list, flag detail, audit, members |
-| `docs/openapi.json` | 39 operations; a test fails if the committed file differs from a fresh generation |
+| `docs/openapi.json` | 39 operations; a test fails if the committed file differs from a fresh generation; `@redocly/cli@1 lint` reports it valid with one warning (no `license` field) |
 | Latency (`npm run perf -w @spectrace/api`, 200 measured requests per scenario, sequential) | every p95 at or under 30 ms against targets of 300 ms (lists), 500 ms (dashboard, mutations) |
 
 Latency detail (ms, p95): lists 16.4 to 17.4, dashboard 17.3, create requirement 17.3, edit requirement with diff 21.2, create test case 17.4, edit test case 16.7, review 15.8, resolve flag 28.1. The p50 of almost every scenario is 15.4 to 15.6 ms. That is the timer resolution of the Windows development machine, so single-digit differences below it are not meaningful. Seed scale only (project A: 25 requirements, 7 test cases); this does not show behaviour with large data.
@@ -43,5 +43,5 @@ Latency detail (ms, p95): lists 16.4 to 17.4, dashboard 17.3, create requirement
 - J3 items not covered in the browser: the SELF_REVIEW message for the owner, and a QA edit after approval producing a draft (both are covered by API tests).
 - A keyboard-only run of J2 and J3 was not written; only J1 browsing and the empty-form submit are keyboard-driven.
 - Playwright runs Chromium only, on one machine. Firefox, Safari and a real phone were not tried.
-- GitHub CI (the `e2e`, `perf` and OpenAPI lint jobs, and the coverage artifact) has not run. The Redocly lint has not been run at all, locally or in CI.
+- GitHub CI (the `e2e`, `perf` and OpenAPI lint jobs, and the coverage artifact) has not run.  The Redocly lint passed locally but has not run in CI.
 - Docker was not used; PostgreSQL ran as the embedded 16.16 server.

@@ -751,4 +751,4 @@ Delivered per `docs/P1_PLAN.md`; the evidence and its gaps are in `docs/P1_EVIDE
 - **Quality gates:** coverage gate at 80% of lines on services, repositories and the criteria diff (measured 99.8%); Playwright and axe suite at 1280 and 375 px; a perf script.
 - **Web:** flags list and detail with the resolve form, dashboard, audit page, archive and restore buttons, and the creator "Add me as Reviewer" prompt, kept to the spec. The browser run found one real defect: the resolve result vanished when the flag refetched; it is fixed.
 - **Result on the development machine:** 36 API suites with 1168 tests, 84 web tests, 78 shared tests, 39 Playwright tests (7 skipped by design). Latency p95 is at most 28 ms at seed scale.
-- **Not verified:** GitHub CI, the Redocly lint, Docker, other browsers, large data volumes. Known test gaps are listed in the evidence file.
+- **Not verified:** GitHub CI (the Redocly lint passed locally with one warning), Docker, other browsers, large data volumes. Known test gaps are listed in the evidence file.
