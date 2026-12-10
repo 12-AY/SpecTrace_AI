@@ -13,11 +13,11 @@ test('skip link, filters, paging and the detail page by keyboard', async ({ page
   await loginAs(page, 'owner');
   const pid = await firstProjectId(page);
   await page.goto(`/projects/${pid}/requirements`);
-  await page.getByRole('link').first().waitFor();
+  await page.getByRole('table').waitFor();
 
-  // The shell moves focus to main after navigation, so walk back to the top with Shift+Tab: the skip link must be reachable and show a focus ring.
+  // After a page load the first Tab lands on the skip link.
   const skip = page.getByRole('link', { name: 'Skip to content' });
-  for (let i = 0; i < 15 && !(await skip.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
   await expect(skip).toBeFocused();
   expect(await hasFocusRing(page)).toBe(true);
   await page.keyboard.press('Enter');

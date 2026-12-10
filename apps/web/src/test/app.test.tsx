@@ -69,6 +69,31 @@ describe('authentication', () => {
 describe('projects and the project shell', () => {
   const authed = { 'GET /auth/me': { body: me } };
 
+  it('leaves focus at the top on first load, so Tab reaches the skip link, and moves it to main after navigating', async () => {
+    mockApi({
+      ...authed,
+      'GET /projects': { body: { items: [], page: 1, pageSize: 20, total: 0 } },
+      [`GET /projects/${PID}`]: { body: project(['qa_engineer']) },
+      [`GET /projects/${PID}/members`]: { body: { items: [], page: 1, pageSize: 20, total: 0 } },
+    });
+    renderApp(`/projects/${PID}/members`);
+    await screen.findByRole('navigation', { name: 'Project' });
+    expect(document.body).toHaveFocus();
+    await userEvent.tab();
+    expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveFocus();
+
+    await userEvent.click(screen.getByRole('link', { name: 'SpecTrace AI' }));
+    await waitFor(() => expect(document.getElementById('main')).toHaveFocus());
+  });
+
+  it('a redirect during page load does not move focus past the skip link', async () => {
+    mockApi({ ...authed, 'GET /projects': { body: { items: [], page: 1, pageSize: 20, total: 0 } } });
+    renderApp('/');
+    await screen.findByRole('heading', { name: 'Projects' });
+    await userEvent.tab();
+    expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveFocus();
+  });
+
   it('lists projects with the caller\'s roles and an empty state when there are none', async () => {
     mockApi({ ...authed, 'GET /projects': { body: { items: [project(['owner', 'reviewer'])], page: 1, pageSize: 20, total: 1 } } });
     renderApp('/projects');

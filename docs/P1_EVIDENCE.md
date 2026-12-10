@@ -39,7 +39,7 @@ Latency detail (ms, p95): lists 16.4 to 17.4, dashboard 17.3, create requirement
 
 ## Known gaps
 
-- The skip-link check is weaker than planned. After a page load the first Tab key press lands inside the main area, not on the skip link, so `keyboard.spec.ts` walks back with Shift+Tab to reach it. Cause not found.
+- Skip link, fixed 2026-12-10: the shell moved focus to main on page load, so the first Tab missed the link. Checked with web component tests and a one-off Chromium run against a faked API. The full Playwright suite, including the updated `keyboard.spec.ts`, then ran against the real API on 2026-12-10: 39 passing, 7 skipped on purpose.
 - J3 items not covered in the browser: the SELF_REVIEW message for the owner, and a QA edit after approval producing a draft (both are covered by API tests).
 - A keyboard-only run of J2 and J3 was not written; only J1 browsing and the empty-form submit are keyboard-driven.
 - Playwright runs Chromium only, on one machine. Firefox, Safari and a real phone were not tried.
