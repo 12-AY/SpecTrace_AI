@@ -4,10 +4,24 @@ import { ERROR_STATUS, type ErrorCode } from '@spectrace/shared';
 import { QUERY_SCHEMAS, REQUEST_SCHEMAS, RESPONSE_SCHEMAS, ROUTE_DOCS, type RouteDoc } from './route-docs';
 
 type Json = Record<string, unknown>;
+/**
+ * OpenAPI 3.0 allows `nullable` only next to a `type`. The converter writes `anyOf` plus `nullable` for a nullable union
+ * of objects, so the missing `type` is added here.
+ */
+function addMissingNullableTypes(node: unknown): void {
+  if (Array.isArray(node)) return node.forEach(addMissingNullableTypes);
+  if (!node || typeof node !== 'object') return;
+  const schema = node as Json;
+  const members = (schema.anyOf ?? schema.oneOf) as Json[] | undefined;
+  if (schema.nullable === true && schema.type === undefined && members?.every((m) => m.type === 'object')) schema.type = 'object';
+  Object.values(schema).forEach(addMissingNullableTypes);
+}
+
 const convert = (schema: ZodTypeAny): Json => {
   // The generic signature recurses too deeply on these schemas, so call it through a plain function type.
   const out = (zodToJsonSchema as (s: unknown, o: unknown) => Json)(schema, { target: 'openApi3', $refStrategy: 'none', effectStrategy: 'input' });
   delete out.$schema;
+  addMissingNullableTypes(out);
   return out;
 };
 

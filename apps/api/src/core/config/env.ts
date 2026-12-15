@@ -16,6 +16,8 @@ export const envSchema = z
     AUTH_RATE_LIMIT_TTL_MS: z.coerce.number().int().min(1).default(60_000),
     /** Behind one reverse proxy, so the client address comes from X-Forwarded-For. */
     TRUST_PROXY: bool.default('false'),
+    /** Folder of the built web app. When set, the API serves it too, so one service holds the whole site. */
+    WEB_DIST_DIR: z.string().min(1).optional(),
     LLM_PROVIDER: z.enum(['mock', 'openai-compatible']).default('mock'),
     LLM_BASE_URL: z.string().url().optional(),
     LLM_MODEL: z.string().optional(),

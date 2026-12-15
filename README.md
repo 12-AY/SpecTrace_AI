@@ -145,3 +145,20 @@ npm run e2e -w @spectrace/web
 - **Never run `prisma db push`.** It skips the hand-written migrations that create the CHECK constraints and integrity triggers. Use `npm run db:deploy`.
 - Never commit `.env` or any LLM API key.
 - After changing anything in `packages/shared`, run `npm run build:shared` so the API sees it.
+
+## Deploying to Render (free tier)
+
+`render.yaml` describes one web service (the API and the website together) and one Postgres database. Secrets are never in the repository: Render asks for them.
+
+1. Push the branch to GitHub and sign in at <https://render.com> with GitHub.
+2. **New > Blueprint**, choose this repository, and approve the plan. Render creates the service `spectrace-ai` and the database `spectrace-db`.
+3. When it asks for the secret values, give:
+   - `WEB_ORIGIN`: the service address, for example `https://spectrace-ai.onrender.com` (visible on the service page; you can edit it afterwards).
+   - `SEED_DEMO_PASSWORD`: a password of your own, 12 characters or more. It becomes the password of every demo account.
+   - `LLM_API_KEY`: your Groq key. Leave it empty to run on the mock model.
+4. The first start applies the migrations and fills the empty database once with the demo project (`DEMO_SEED=true`). Later starts see existing users and skip it. Each deployment gets different requirement titles and recent dates.
+5. Sign in as `owner@spectrace.test` (also `re@`, `qa@`, `reviewer@`, `qarev@`) with your `SEED_DEMO_PASSWORD`.
+
+Notes on the free plan: the service sleeps after 15 minutes without a visit and takes about a minute to wake, so open it a couple of minutes before a demo. The free database is deleted 30 days after creation. Only the invented demo data should be sent to Groq until its data-retention terms have been read (open check O-2).
+
+To run the same start locally: build (`npm run build`), set `NODE_ENV=production`, `COOKIE_SECURE=true`, `WEB_DIST_DIR=apps/web/dist` and the other variables above, then `npm run start:render`.

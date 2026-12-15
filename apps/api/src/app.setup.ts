@@ -1,4 +1,7 @@
+import { resolve } from 'node:path';
 import type { INestApplication } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import type { NextFunction, Request, Response } from 'express';
 import { AppConfig, CONFIG } from './core/config/env';
 import { AppLogger } from './core/logging/app-logger';
 
@@ -15,5 +18,16 @@ export function configureApp(app: INestApplication): void {
     allowedHeaders: ['Content-Type', 'X-Requested-With'],
     maxAge: 600,
   });
+  if (config.WEB_DIST_DIR) serveWebApp(app as NestExpressApplication, resolve(config.WEB_DIST_DIR));
   if (config.TRUST_PROXY) (app.getHttpAdapter().getInstance() as { set: (k: string, v: unknown) => void }).set('trust proxy', 1);
+}
+
+/** The built web app: files as they are, and index.html for any other page address so the router can take over. */
+function serveWebApp(app: NestExpressApplication, dir: string): void {
+  app.useStaticAssets(dir, { index: false });
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    if (req.method !== 'GET' || req.path.startsWith('/api/') || req.path === '/api') return next();
+    res.setHeader('Cache-Control', 'no-cache');
+    res.sendFile(resolve(dir, 'index.html'));
+  });
 }

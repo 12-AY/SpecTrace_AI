@@ -2059,7 +2059,8 @@
                 "additionalProperties": false
               }
             ],
-            "nullable": true
+            "nullable": true,
+            "type": "object"
           },
           "drafts": {
             "type": "array",

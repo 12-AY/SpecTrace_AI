@@ -1,0 +1,56 @@
+# Render Blueprint: one web service (API and website together) and one Postgres database, both on the free plan.
+# Secrets are marked sync: false, so Render asks for them in its dashboard. They are never stored in this repository.
+services:
+  - type: web
+    name: spectrace-ai
+    runtime: node
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/health
+    # Dev dependencies are needed to build (TypeScript, Vite, Prisma CLI), and Render sets NODE_ENV=production while building.
+    buildCommand: npm ci --include=dev && npm run db:generate && npm run build
+    # Migrate, fill an empty database with the demo data once (needs DEMO_SEED=true), then start.
+    startCommand: npm run start:render
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: spectrace-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: TRUST_PROXY
+        value: "true"
+      - key: WEB_DIST_DIR
+        value: apps/web/dist
+      # The public address of this service, for example https://spectrace-ai.onrender.com
+      - key: WEB_ORIGIN
+        sync: false
+      - key: DEMO_SEED
+        value: "true"
+      - key: SEED_DEMO_PASSWORD
+        sync: false
+      - key: LLM_PROVIDER
+        value: openai-compatible
+      - key: LLM_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: LLM_MODEL
+        value: openai/gpt-oss-20b
+      - key: LLM_MAX_TOKENS
+        value: "4096"
+      - key: LLM_API_KEY
+        sync: false
+      - key: AI_RUNNER
+        value: in-process
+
+databases:
+  - name: spectrace-db
+    plan: free
+    region: frankfurt
+    databaseName: spectrace
+    user: spectrace

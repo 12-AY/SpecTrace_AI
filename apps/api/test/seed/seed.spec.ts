@@ -1,6 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 import { verify } from '@node-rs/argon2';
 import { analysisResultSchema, generationResultSchema } from '@spectrace/shared';
+import { makeDemoVariant } from '../../src/seed/demo-variant';
 import { runSeed, SEED_IDS, SeedRefusedError } from '../../src/seed/seed';
 import { connect, truncateAll } from '../setup/db';
 
@@ -119,5 +120,52 @@ describe('demo seed (DR-004, DR-005)', () => {
       expect(ai.every((v) => v.aiJobId === SEED_IDS.jobs.generation && v.createdById === SEED_IDS.users.qarev)).toBe(true);
       expect(await prisma.aiJob.findUniqueOrThrow({ where: { id: SEED_IDS.jobs.failed } })).toMatchObject({ status: 'failed', errorCode: 'PROVIDER_TIMEOUT', attempts: 3, maxAttempts: 3, activeMarker: null });
     });
+  });
+});
+
+describe('demo seed for a deployment', () => {
+  let prisma: PrismaClient;
+  let pg: Awaited<ReturnType<typeof connect>>;
+  beforeAll(async () => {
+    pg = await connect();
+    prisma = new PrismaClient({ datasourceUrl: process.env.DATABASE_URL });
+  });
+  afterAll(async () => { await prisma.$disconnect(); await pg.end(); });
+  beforeEach(async () => { await truncateAll(pg); });
+
+  const titlesOfProjectA = async () =>
+    (await prisma.requirement.findMany({ where: { projectId: SEED_IDS.projects.a }, orderBy: { id: 'asc' }, select: { title: true } })).map((r) => r.title);
+
+  it('makes a variant with 23 distinct titles and the same 16/5/2 mix, different each time', () => {
+    const one = makeDemoVariant(() => 0.1);
+    const two = makeDemoVariant(() => 0.9);
+    for (const v of [one, two]) {
+      expect(new Set(v.titles).size).toBe(23);
+      expect(v.titles).not.toContain('Login lockout');
+      expect(v.titles).not.toContain('Password reset');
+      expect(['active', 'draft', 'archived'].map((s) => v.statuses.filter((x) => x === s).length)).toEqual([16, 5, 2]);
+    }
+    expect(one.titles).not.toEqual(two.titles);
+  });
+
+  it('puts the variant into the data: other titles, still 18/5/2, still the fixed journey requirements', async () => {
+    await runSeed(prisma, { nodeEnv: 'test', password: 'Seed!pass-1' });
+    const fixed = await titlesOfProjectA();
+    await truncateAll(pg);
+    const summary = await runSeed(prisma, { nodeEnv: 'test', password: 'Seed!pass-1', variant: makeDemoVariant(() => 0.3) });
+    expect(summary).toMatchObject({ requirements: 27, testCases: 7, aiJobs: 3 });
+    const varied = await titlesOfProjectA();
+    expect(varied).not.toEqual(fixed);
+    expect(varied).toEqual(expect.arrayContaining(['Login lockout', 'Password reset']));
+    const byStatus = Object.fromEntries((await prisma.requirement.groupBy({ by: ['status'], where: { projectId: SEED_IDS.projects.a }, _count: true })).map((r) => [r.status, r._count]));
+    expect(byStatus).toEqual({ active: 18, draft: 5, archived: 2 });
+  });
+
+  it('seeds production only when asked to and given a password of its own', async () => {
+    await expect(runSeed(prisma, { nodeEnv: 'production', allowProduction: true })).rejects.toBeInstanceOf(SeedRefusedError);
+    expect(await prisma.user.count()).toBe(0);
+    await runSeed(prisma, { nodeEnv: 'production', allowProduction: true, password: 'a-long-private-password' });
+    const owner = await prisma.user.findUniqueOrThrow({ where: { id: SEED_IDS.users.owner } });
+    expect(await verify(owner.passwordHash, 'a-long-private-password')).toBe(true);
   });
 });

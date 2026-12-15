@@ -1,6 +1,7 @@
 import type { AuditEntityType, Prisma, PrismaClient, ProjectRole } from '@prisma/client';
 import { AUDIT_ACTION_ENTITY, JOB_ERROR_MESSAGES, isAuditAction, titleKey } from '@spectrace/shared';
 import { hash } from '@node-rs/argon2';
+import type { DemoVariant } from './demo-variant';
 
 /**
  * Demo dataset (ERD section 15, DR-004/005). Deterministic: fixed ids and timestamps, so
@@ -14,8 +15,6 @@ const BASE = Date.UTC(2026, 0, 5, 9, 0, 0);
 
 /** Fixed v4-shaped id: 00000000-0000-4000-8000-0000000000NN. */
 export const id = (n: number): string => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
-const at = (minutes: number): Date => new Date(BASE + minutes * 60_000);
-
 export const SEED_IDS = {
   users: { owner: id(1), re: id(2), qa: id(3), reviewer: id(4), qarev: id(5), outsider: id(6) },
   projects: { a: id(100), b: id(101), c: id(102) },
@@ -36,10 +35,22 @@ export interface SeedSummary {
   auditEvents: number;
 }
 
-export async function runSeed(prisma: PrismaClient, opts: { nodeEnv?: string; password?: string } = {}): Promise<SeedSummary> {
-  if ((opts.nodeEnv ?? process.env.NODE_ENV) === 'production') {
+export interface SeedOptions {
+  nodeEnv?: string;
+  password?: string;
+  /** Only the demo seed script sets this, and it insists on a password of its own. */
+  allowProduction?: boolean;
+  /** Different requirement titles, statuses and dates for each run. Without it the data is fixed. */
+  variant?: DemoVariant;
+}
+
+export async function runSeed(prisma: PrismaClient, opts: SeedOptions = {}): Promise<SeedSummary> {
+  if ((opts.nodeEnv ?? process.env.NODE_ENV) === 'production' && !opts.allowProduction) {
     throw new SeedRefusedError('Refusing to seed: NODE_ENV is production.');
   }
+  if (opts.allowProduction && !opts.password) throw new SeedRefusedError('Refusing to seed production data without an explicit password.');
+  const base = opts.variant?.baseTime ?? BASE;
+  const at = (minutes: number): Date => new Date(base + minutes * 60_000);
   const passwordHash = await hash(opts.password ?? process.env.SEED_DEMO_PASSWORD ?? DEV_ONLY_PASSWORD);
 
   await prisma.$transaction(async (tx) => {
@@ -152,13 +163,13 @@ export async function runSeed(prisma: PrismaClient, opts: { nodeEnv?: string; pa
     ], U.re, 30);
 
     // 3..25: 16 more active, 5 draft, 2 archived (total 18 / 5 / 2).
-    const titles = [
+    const titles = opts.variant?.titles ?? [
       'Account balance view', 'Transfer between own accounts', 'Transfer to another customer', 'Statement export', 'Transaction search',
       'Card freeze', 'Beneficiary management', 'Standing orders', 'Bill payment', 'Notification preferences',
       'Session timeout', 'Two-factor authentication', 'Profile update', 'Branch locator', 'Currency converter', 'Secure messaging',
       'Spending insights', 'Savings goals', 'Loan calculator', 'Cheque deposit', 'Accessibility mode', 'Dark theme', 'Statement archive',
     ];
-    const statuses: ('active' | 'draft' | 'archived')[] = [
+    const statuses: ('active' | 'draft' | 'archived')[] = opts.variant?.statuses ?? [
       ...Array<'active'>(16).fill('active'), ...Array<'draft'>(5).fill('draft'), 'archived', 'archived',
     ];
     for (const [i, t] of titles.entries()) {

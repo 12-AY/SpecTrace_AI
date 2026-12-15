@@ -20,6 +20,7 @@
     "db:seed": "npm run db:seed -w @spectrace/api",
     "db:reset": "npm run db:reset -w @spectrace/api",
     "db:generate": "npm run db:generate -w @spectrace/api",
+    "start:render": "npm run db:deploy && npm run db:seed:demo -w @spectrace/api && node apps/api/dist/main.js",
     "dev:api": "npm run dev -w @spectrace/api",
     "dev:web": "npm run dev -w @spectrace/web",
     "lint": "eslint .",
