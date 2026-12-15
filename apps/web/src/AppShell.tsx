@@ -1,5 +1,7 @@
+import { LogOut, Waypoints } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Link, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
+import { Toaster } from 'sonner';
 import { useLogout, useMe } from './api/hooks';
 
 /** Skip link, header with the signed-in user, and the page landmark. Focus moves to the main region on route change, not on first load. */
@@ -30,16 +32,19 @@ export function AppShell() {
       </a>
       <header className="app-header">
         <Link to="/projects" className="brand">
+          <Waypoints size={20} aria-hidden="true" />
           SpecTrace AI
         </Link>
         <span>{me.data?.displayName}</span>
-        <button type="button" onClick={() => logout.mutate(undefined, { onSettled: () => navigate('/login', { replace: true }) })}>
+        <button type="button" className="secondary" onClick={() => logout.mutate(undefined, { onSettled: () => navigate('/login', { replace: true }) })}>
+          <LogOut size={16} aria-hidden="true" />
           Sign out
         </button>
       </header>
       <main id="main" ref={main} tabIndex={-1}>
         <Outlet />
       </main>
+      <Toaster position="bottom-right" />
     </>
   );
 }

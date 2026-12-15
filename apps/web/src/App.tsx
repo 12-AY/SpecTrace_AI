@@ -5,6 +5,7 @@ import { ApiError, setUnauthenticatedHandler } from './api/client';
 import { keys } from './api/keys';
 import { RequireAuth } from './auth/RequireAuth';
 import { AppShell } from './AppShell';
+import { AiJobDetailPage, AiJobsPage } from './pages/AiJobPages';
 import { LoginPage, RegisterPage } from './pages/AuthPages';
 import { FlagDetailPage, FlagsPage } from './pages/FlagPages';
 import { AuditPage, DashboardPage } from './pages/InsightPages';
@@ -61,6 +62,8 @@ export function AppRoutes() {
             <Route path="flags" element={<FlagsPage />} />
             <Route path="flags/:flagId" element={<FlagDetailPage />} />
             <Route path="audit" element={<AuditPage />} />
+            <Route path="ai-jobs" element={<AiJobsPage />} />
+            <Route path="ai-jobs/:jobId" element={<AiJobDetailPage />} />
             <Route path="members" element={<MembersPage />} />
             <Route path="*" element={<NotFound />} />
           </Route>

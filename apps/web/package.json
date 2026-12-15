@@ -12,12 +12,16 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
+    "@paper-design/shaders-react": "^0.0.84",
     "@spectrace/shared": "*",
     "@tanstack/react-query": "^5.108.6",
+    "lucide-react": "^1.89.0",
+    "motion": "^15.0.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-hook-form": "^7.93.0",
     "react-router-dom": "^6.30.6",
+    "sonner": "^2.0.8",
     "zod": "^3.25.76"
   },
   "devDependencies": {

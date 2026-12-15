@@ -10,7 +10,6 @@ import { DataView, ErrorState } from '../ui/DataView';
 import { ErrorSummary, SubmitButton, TextArea } from '../ui/forms';
 import { Pagination } from '../ui/Pagination';
 import { ResponsiveList, type Column } from '../ui/ResponsiveList';
-import { useUrlFilters } from '../ui/urlFilters';
 import { NotFound, useProjectContext } from './ProjectShell';
 
 const TABS = [

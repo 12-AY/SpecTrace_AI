@@ -23,21 +23,33 @@ export function DashboardPage() {
               </p>
             )}
             <dl className="stats">
-              <dt>Requirements</dt>
-              <dd>{d.requirementsByStatus.draft} draft, {d.requirementsByStatus.active} active, {d.requirementsByStatus.archived} archived</dd>
-              <dt>Pending reviews</dt>
-              <dd><Link to={`${base}/reviews`}>{d.pendingReviews}</Link></dd>
-              <dt>Stale tests</dt>
-              <dd><Link to={`${base}/flags`}>{d.staleTests}</Link></dd>
-              <dt>Uncovered criteria</dt>
-              <dd>{d.uncoveredCriteria}</dd>
-              <dt>Failed AI jobs (7 days)</dt>
-              <dd>{d.failedJobs.count7d}</dd>
+              <div>
+                <dt>Requirements</dt>
+                <dd>{d.requirementsByStatus.draft} draft, {d.requirementsByStatus.active} active, {d.requirementsByStatus.archived} archived</dd>
+              </div>
+              <div>
+                <dt>Pending reviews</dt>
+                <dd><Link to={`${base}/reviews`}>{d.pendingReviews}</Link></dd>
+              </div>
+              <div>
+                <dt>Stale tests</dt>
+                <dd><Link to={`${base}/flags`}>{d.staleTests}</Link></dd>
+              </div>
+              <div>
+                <dt>Uncovered criteria</dt>
+                <dd>{d.uncoveredCriteria}</dd>
+              </div>
+              <div>
+                <dt>Failed AI jobs (7 days)</dt>
+                <dd>{d.failedJobs.count7d}</dd>
+              </div>
             </dl>
             {d.failedJobs.latest.length > 0 && (
               <ul aria-label="Latest failed jobs">
                 {d.failedJobs.latest.map((j) => (
-                  <li key={j.id}>{j.requirementTitle}: {j.errorCode ?? 'failed'}</li>
+                  <li key={j.id}>
+                    <Link to={`${base}/ai-jobs/${j.id}`}>{j.requirementTitle}</Link>: {j.errorCode ?? 'failed'}
+                  </li>
                 ))}
               </ul>
             )}

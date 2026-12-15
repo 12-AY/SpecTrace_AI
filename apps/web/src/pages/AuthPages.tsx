@@ -6,6 +6,7 @@ import { type LoginInput, type RegisterInput, loginSchema, registerSchema } from
 import { useLogin, useRegister } from '../api/hooks';
 import { safeNext } from '../auth/RequireAuth';
 import { ErrorSummary, SubmitButton, TextField } from '../ui/forms';
+import { AuthLayout } from '../ui/AuthLayout';
 import { applyServerErrors } from '../ui/serverErrors';
 
 export function LoginPage() {
@@ -26,7 +27,7 @@ export function LoginPage() {
   });
 
   return (
-    <main className="auth">
+    <AuthLayout>
       <h1>Sign in</h1>
       <form onSubmit={onSubmit} noValidate>
         <ErrorSummary messages={summary} />
@@ -37,7 +38,7 @@ export function LoginPage() {
       <p>
         No account? <Link to="/register">Create one</Link>
       </p>
-    </main>
+    </AuthLayout>
   );
 }
 
@@ -58,7 +59,7 @@ export function RegisterPage() {
   });
 
   return (
-    <main className="auth">
+    <AuthLayout>
       <h1>Create account</h1>
       <form onSubmit={onSubmit} noValidate>
         <ErrorSummary messages={summary} />
@@ -78,6 +79,6 @@ export function RegisterPage() {
       <p>
         Already registered? <Link to="/login">Sign in</Link>
       </p>
-    </main>
+    </AuthLayout>
   );
 }

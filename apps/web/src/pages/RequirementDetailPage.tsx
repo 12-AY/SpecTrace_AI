@@ -9,6 +9,7 @@ import { DataView, ErrorState } from '../ui/DataView';
 import { ErrorSummary } from '../ui/forms';
 import { Pagination } from '../ui/Pagination';
 import { ResponsiveList, type Column } from '../ui/ResponsiveList';
+import { AiPanel } from './AiPanel';
 import { NotFound, useProjectContext } from './ProjectShell';
 
 type Tab = 'criteria' | 'history' | 'tests';
@@ -161,6 +162,7 @@ export function RequirementDetailPage() {
         {tab === 'history' && <HistoryTab rid={r.id} />}
         {tab === 'tests' && <LinkedTestsTab rid={r.id} />}
       </div>
+      <AiPanel project={project} requirement={r} />
     </section>
   );
 }

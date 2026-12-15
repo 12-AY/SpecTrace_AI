@@ -19,6 +19,9 @@ export const keys = {
   flagsAll: (pid: string) => ['flags', pid] as const,
   flag: (id: string) => ['flag', id] as const,
   dashboard: (pid: string) => ['dashboard', pid] as const,
+  aiJobs: (pid: string, filters: object) => ['ai-jobs', pid, filters] as const,
+  aiJobsAll: (pid: string) => ['ai-jobs', pid] as const,
+  aiJob: (id: string) => ['ai-job', id] as const,
   audit: (pid: string, filters: object) => ['audit', pid, filters] as const,
   requirementTests: (rid: string, page: number) => ['requirement', rid, 'tests', page] as const,
 };
