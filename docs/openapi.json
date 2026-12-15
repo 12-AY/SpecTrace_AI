@@ -1876,6 +1876,374 @@
         ],
         "additionalProperties": false
       },
+      "AiJobDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "requirementId": {
+            "type": "string"
+          },
+          "requirementTitle": {
+            "type": "string"
+          },
+          "targetRequirementVersionId": {
+            "type": "string"
+          },
+          "targetVersionNumber": {
+            "type": "integer"
+          },
+          "requirementCurrentVersionNumber": {
+            "type": "integer"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "analysis",
+              "generation"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "processing",
+              "completed",
+              "failed"
+            ]
+          },
+          "requestedCount": {
+            "type": "integer",
+            "nullable": true
+          },
+          "attempts": {
+            "type": "integer"
+          },
+          "maxAttempts": {
+            "type": "integer"
+          },
+          "errorCode": {
+            "type": "string",
+            "enum": [
+              "INVALID_OUTPUT",
+              "PROVIDER_TIMEOUT",
+              "PROVIDER_ERROR",
+              "NOT_CURRENT",
+              "TARGET_ARCHIVED",
+              "NO_VALID_CRITERIA",
+              "WORKER_ERROR"
+            ],
+            "nullable": true
+          },
+          "errorMessage": {
+            "type": "string",
+            "nullable": true
+          },
+          "provider": {
+            "type": "string",
+            "nullable": true
+          },
+          "model": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestedById": {
+            "type": "string"
+          },
+          "requestedByName": {
+            "type": "string"
+          },
+          "queuedAt": {
+            "type": "string"
+          },
+          "startedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "finishedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "findings": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "criterion": {
+                          "type": "string",
+                          "pattern": "^AC-\\d{2,}$"
+                        },
+                        "issue": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        }
+                      },
+                      "required": [
+                        "criterion",
+                        "issue"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 50
+                  },
+                  "droppedCodes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "findings",
+                  "droppedCodes"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "requested": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  },
+                  "versionIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "minItems": 1,
+                    "maxItems": 10
+                  },
+                  "testCaseIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "minItems": 1,
+                    "maxItems": 10
+                  },
+                  "droppedDrafts": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "droppedCodes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "requested",
+                  "versionIds",
+                  "testCaseIds",
+                  "droppedDrafts",
+                  "droppedCodes"
+                ],
+                "additionalProperties": false
+              }
+            ],
+            "nullable": true
+          },
+          "drafts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "testCaseId": {
+                  "type": "string"
+                },
+                "testCaseVersionId": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "draft",
+                    "approved",
+                    "rejected"
+                  ]
+                }
+              },
+              "required": [
+                "testCaseId",
+                "testCaseVersionId",
+                "title",
+                "status"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "projectId",
+          "requirementId",
+          "requirementTitle",
+          "targetRequirementVersionId",
+          "targetVersionNumber",
+          "requirementCurrentVersionNumber",
+          "type",
+          "status",
+          "requestedCount",
+          "attempts",
+          "maxAttempts",
+          "errorCode",
+          "errorMessage",
+          "provider",
+          "model",
+          "requestedById",
+          "requestedByName",
+          "queuedAt",
+          "startedAt",
+          "finishedAt",
+          "updatedAt",
+          "result",
+          "drafts"
+        ],
+        "additionalProperties": false
+      },
+      "AiJobListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "requirementId": {
+            "type": "string"
+          },
+          "requirementTitle": {
+            "type": "string"
+          },
+          "targetRequirementVersionId": {
+            "type": "string"
+          },
+          "targetVersionNumber": {
+            "type": "integer"
+          },
+          "requirementCurrentVersionNumber": {
+            "type": "integer"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "analysis",
+              "generation"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "processing",
+              "completed",
+              "failed"
+            ]
+          },
+          "requestedCount": {
+            "type": "integer",
+            "nullable": true
+          },
+          "attempts": {
+            "type": "integer"
+          },
+          "maxAttempts": {
+            "type": "integer"
+          },
+          "errorCode": {
+            "type": "string",
+            "enum": [
+              "INVALID_OUTPUT",
+              "PROVIDER_TIMEOUT",
+              "PROVIDER_ERROR",
+              "NOT_CURRENT",
+              "TARGET_ARCHIVED",
+              "NO_VALID_CRITERIA",
+              "WORKER_ERROR"
+            ],
+            "nullable": true
+          },
+          "errorMessage": {
+            "type": "string",
+            "nullable": true
+          },
+          "provider": {
+            "type": "string",
+            "nullable": true
+          },
+          "model": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestedById": {
+            "type": "string"
+          },
+          "requestedByName": {
+            "type": "string"
+          },
+          "queuedAt": {
+            "type": "string"
+          },
+          "startedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "finishedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "projectId",
+          "requirementId",
+          "requirementTitle",
+          "targetRequirementVersionId",
+          "targetVersionNumber",
+          "requirementCurrentVersionNumber",
+          "type",
+          "status",
+          "requestedCount",
+          "attempts",
+          "maxAttempts",
+          "errorCode",
+          "errorMessage",
+          "provider",
+          "model",
+          "requestedById",
+          "requestedByName",
+          "queuedAt",
+          "startedAt",
+          "finishedAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
       "RegisterInput": {
         "type": "object",
         "properties": {
@@ -2373,6 +2741,20 @@
             "additionalProperties": false
           }
         ]
+      },
+      "CreateGenerationJobInput": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          }
+        },
+        "required": [
+          "count"
+        ],
+        "additionalProperties": false
       }
     }
   },
@@ -6759,6 +7141,515 @@
           }
         },
         "x-perm-row": 37
+      }
+    },
+    "/api/requirement-versions/{id}/analysis-jobs": {
+      "post": {
+        "operationId": "postRequirementVersionsByIdAnalysisJobs",
+        "summary": "Queue an AI analysis of a requirement version",
+        "tags": [
+          "requirement-versions"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Any non-empty value. Missing it is 403 CSRF_HEADER_MISSING."
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiJobDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "x-error-codes": [
+              "UNAUTHENTICATED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF_HEADER_MISSING, NOT_MEMBER, FORBIDDEN_ROLE",
+            "x-error-codes": [
+              "CSRF_HEADER_MISSING",
+              "NOT_MEMBER",
+              "FORBIDDEN_ROLE"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "x-error-codes": [
+              "NOT_FOUND"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "REQUIREMENT_ARCHIVED, JOB_ALREADY_ACTIVE, PROJECT_ARCHIVED",
+            "x-error-codes": [
+              "REQUIREMENT_ARCHIVED",
+              "JOB_ALREADY_ACTIVE",
+              "PROJECT_ARCHIVED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR",
+            "x-error-codes": [
+              "INTERNAL_ERROR"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "x-perm-row": 38
+      }
+    },
+    "/api/requirement-versions/{id}/generation-jobs": {
+      "post": {
+        "operationId": "postRequirementVersionsByIdGenerationJobs",
+        "summary": "Queue AI generation of draft test cases from the current version",
+        "tags": [
+          "requirement-versions"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Any non-empty value. Missing it is 403 CSRF_HEADER_MISSING."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateGenerationJobInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiJobDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "x-error-codes": [
+              "VALIDATION_FAILED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "x-error-codes": [
+              "UNAUTHENTICATED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF_HEADER_MISSING, NOT_MEMBER, FORBIDDEN_ROLE",
+            "x-error-codes": [
+              "CSRF_HEADER_MISSING",
+              "NOT_MEMBER",
+              "FORBIDDEN_ROLE"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "x-error-codes": [
+              "NOT_FOUND"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "NOT_CURRENT, REQUIREMENT_ARCHIVED, JOB_ALREADY_ACTIVE, PROJECT_ARCHIVED",
+            "x-error-codes": [
+              "NOT_CURRENT",
+              "REQUIREMENT_ARCHIVED",
+              "JOB_ALREADY_ACTIVE",
+              "PROJECT_ARCHIVED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR",
+            "x-error-codes": [
+              "INTERNAL_ERROR"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "x-perm-row": 39
+      }
+    },
+    "/api/ai-jobs/{id}": {
+      "get": {
+        "operationId": "getAiJobsById",
+        "summary": "Read an AI job with its result and drafts",
+        "tags": [
+          "ai-jobs"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiJobDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "x-error-codes": [
+              "UNAUTHENTICATED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "NOT_MEMBER, FORBIDDEN_ROLE",
+            "x-error-codes": [
+              "NOT_MEMBER",
+              "FORBIDDEN_ROLE"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "x-error-codes": [
+              "NOT_FOUND"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR",
+            "x-error-codes": [
+              "INTERNAL_ERROR"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "x-perm-row": 40
+      }
+    },
+    "/api/projects/{projectId}/ai-jobs": {
+      "get": {
+        "operationId": "getProjectsByProjectIdAiJobs",
+        "summary": "List AI jobs, newest first",
+        "tags": [
+          "projects"
+        ],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "queued",
+                "processing",
+                "completed",
+                "failed"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "analysis",
+                "generation"
+              ]
+            }
+          },
+          {
+            "name": "requirementId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "page",
+                    "pageSize",
+                    "total"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AiJobListItemDto"
+                      }
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "pageSize": {
+                      "type": "integer"
+                    },
+                    "total": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_PAGE_SIZE, VALIDATION_FAILED",
+            "x-error-codes": [
+              "INVALID_PAGE_SIZE",
+              "VALIDATION_FAILED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "x-error-codes": [
+              "UNAUTHENTICATED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "NOT_MEMBER, FORBIDDEN_ROLE",
+            "x-error-codes": [
+              "NOT_MEMBER",
+              "FORBIDDEN_ROLE"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "x-error-codes": [
+              "NOT_FOUND"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR",
+            "x-error-codes": [
+              "INTERNAL_ERROR"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "x-perm-row": 41
       }
     },
     "/api/projects/{projectId}/dashboard": {

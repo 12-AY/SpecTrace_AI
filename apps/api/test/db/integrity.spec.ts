@@ -63,6 +63,8 @@ describe('schema presence (guards against a missing migration or `prisma db push
     'review_status_consistent',
     'membership_has_owner',
     'sync_test_case_mirror',
+    'impact_flag_guard',
+    'ai_job_guard',
   ];
   const expectedChecks = [
     'users_email_normalised',
@@ -76,6 +78,11 @@ describe('schema presence (guards against a missing migration or `prisma db push
     'flag_open_marker',
     'ai_job_requested_count',
     'ai_job_active_marker',
+    'ai_job_attempts',
+    'ai_job_active_state',
+    'ai_job_terminal_state',
+    'flag_versions_ordered',
+    'flag_note_required',
   ];
 
   it('has every integrity trigger', async () => {
@@ -337,5 +344,82 @@ describe('membership and ai_job invariants', () => {
       );
     expect(await sqlstateOf(c, insert)).toBeNull();
     expect(await sqlstateOf(c, insert)).toBe(UNIQUE_VIOLATION);
+  });
+});
+
+describe('ai_job guard (P2-1b, DR-001)', () => {
+  /** A queued analysis job on requirement version 2; returns its id. */
+  const queuedJob = async (): Promise<string> => {
+    await addRequirementVersion2();
+    const res = await c.query(
+      `INSERT INTO ai_job(project_id,requirement_id,target_requirement_version_id,requested_by_id,type,updated_at)
+       VALUES ($1,$2,$3,$4,'analysis',now()) RETURNING id`,
+      [p, r, rv2, u1],
+    );
+    return res.rows[0].id as string;
+  };
+  const run = (sql: string, id: string) => sqlstateOf(c, () => c.query(sql, [id]));
+  const CLAIM = `UPDATE ai_job SET status='processing', attempts=attempts+1 WHERE id=$1`;
+  const COMPLETE = `UPDATE ai_job SET status='completed', active_marker=NULL, result='{}', finished_at=now() WHERE id=$1`;
+  const FAIL = `UPDATE ai_job SET status='failed', active_marker=NULL, error_code='PROVIDER_ERROR', finished_at=now() WHERE id=$1`;
+  const REQUEUE = `UPDATE ai_job SET status='queued' WHERE id=$1`;
+
+  it('ai_job rejects DELETE of a queued and of a finished job', async () => {
+    const id = await queuedJob();
+    expect(await run(`DELETE FROM ai_job WHERE id=$1`, id)).toBe(ST001);
+    await c.query(CLAIM, [id]);
+    await c.query(COMPLETE, [id]);
+    expect(await run(`DELETE FROM ai_job WHERE id=$1`, id)).toBe(ST001);
+  });
+
+  it.each([['completed', COMPLETE], ['failed', FAIL]])('a %s ai_job rejects any UPDATE', async (_status, finish) => {
+    const id = await queuedJob();
+    await c.query(CLAIM, [id]);
+    await c.query(finish, [id]);
+    expect(await run(`UPDATE ai_job SET updated_at=now() WHERE id=$1`, id)).toBe(ST001);
+    expect(await run(REQUEUE, id)).toBe(ST001);
+  });
+
+  it.each([
+    'project_id = gen_random_uuid()',
+    'requirement_id = gen_random_uuid()',
+    'target_requirement_version_id = gen_random_uuid()',
+    'requested_by_id = gen_random_uuid()',
+    "type = 'generation', requested_count = 1",
+    'requested_count = 2',
+    'max_attempts = 5',
+    "queued_at = queued_at - interval '1 minute'",
+  ])('ai_job rejects changing %s', async (assignment) => {
+    const id = await queuedJob();
+    expect(await run(`UPDATE ai_job SET status='processing', attempts=attempts+1, ${assignment} WHERE id=$1`, id)).toBe(ST001);
+  });
+
+  it('ai_job allows queued to processing only with attempts + 1', async () => {
+    const id = await queuedJob();
+    expect(await run(`UPDATE ai_job SET status='processing' WHERE id=$1`, id)).toBe(ST001);
+    expect(await run(`UPDATE ai_job SET status='processing', attempts=attempts+2 WHERE id=$1`, id)).toBe(ST001);
+    expect(await run(CLAIM, id)).toBeNull();
+  });
+
+  it('ai_job allows processing to queued, completed and failed with attempts unchanged, and rejects queued to completed', async () => {
+    const id = await queuedJob();
+    expect(await run(COMPLETE, id)).toBe(ST001);
+    expect(await run(CLAIM, id)).toBeNull();
+    expect(await run(REQUEUE, id)).toBeNull();
+    expect(await run(CLAIM, id)).toBeNull();
+    expect(await run(COMPLETE, id)).toBeNull();
+  });
+
+  it('ai_job_terminal_state rejects a completed job without result or finished_at, and a failed job without error_code', async () => {
+    const id = await queuedJob();
+    await c.query(CLAIM, [id]);
+    for (const sql of [
+      `UPDATE ai_job SET status='completed', active_marker=NULL, finished_at=now() WHERE id=$1`,
+      `UPDATE ai_job SET status='completed', active_marker=NULL, result='{}' WHERE id=$1`,
+      `UPDATE ai_job SET status='failed', active_marker=NULL, finished_at=now() WHERE id=$1`,
+    ]) {
+      expect(await run(sql, id)).toBe(CHECK_VIOLATION);
+    }
+    expect(await run(FAIL, id)).toBeNull();
   });
 });

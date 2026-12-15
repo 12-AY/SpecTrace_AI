@@ -347,7 +347,7 @@ Indexes on (project_id, status) and (requirement_id).
 | active_marker | boolean | null | true | UNIQUE(target_requirement_version_id, type, active_marker); set NULL on completion or failure (`JOB_ALREADY_ACTIVE`) |
 | queued_at / started_at / finished_at | timestamptz | NN / null / null | now() | |
 
-CHECK `(status IN ('queued','processing')) = (active_marker IS NOT NULL)`. Index on (project_id, status, type).
+CHECK `(status IN ('queued','processing')) = (active_marker IS NOT NULL)`. Index on (project_id, status, type). CHECK `ai_job_terminal_state`: only a finished job has `finished_at`; a completed one has a `result` and no `error_code`, a failed one the reverse. Trigger `ai_job_guard`: no DELETE, a finished job is final, the identity columns never change, and the only moves are queued to processing (attempts + 1) and processing to queued, completed or failed (migration 0005).
 
 ### audit_event (append-only)
 | Column | Type | Null | Default | Constraint |

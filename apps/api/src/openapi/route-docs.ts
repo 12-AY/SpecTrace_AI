@@ -2,8 +2,12 @@ import { z } from 'zod';
 import {
   type ErrorCode,
   addMemberSchema,
+  aiJobDtoSchema,
+  aiJobListItemDtoSchema,
+  aiJobListQuerySchema,
   auditEventDtoSchema,
   auditEventListQuerySchema,
+  createGenerationJobSchema,
   createProjectSchema,
   createRequirementSchema,
   createReviewSchema,
@@ -65,6 +69,8 @@ export const RESPONSE_SCHEMAS = {
   ResolveImpactFlagResult: resolveImpactFlagResultSchema,
   DashboardDto: dashboardDtoSchema,
   AuditEventDto: auditEventDtoSchema,
+  AiJobDto: aiJobDtoSchema,
+  AiJobListItemDto: aiJobListItemDtoSchema,
 } as const;
 export type ResponseName = keyof typeof RESPONSE_SCHEMAS;
 
@@ -81,6 +87,7 @@ export const REQUEST_SCHEMAS = {
   EditTestCaseInput: editTestCaseSchema,
   CreateReviewInput: createReviewSchema,
   ResolveImpactFlagInput: resolveImpactFlagSchema,
+  CreateGenerationJobInput: createGenerationJobSchema,
 } as const;
 export type RequestName = keyof typeof REQUEST_SCHEMAS;
 
@@ -90,6 +97,7 @@ export const QUERY_SCHEMAS = {
   TestCaseListQuery: testCaseListQuerySchema,
   ImpactFlagListQuery: impactFlagListQuerySchema,
   AuditEventListQuery: auditEventListQuerySchema,
+  AiJobListQuery: aiJobListQuerySchema,
 } as const;
 export type QueryName = keyof typeof QUERY_SCHEMAS;
 
@@ -113,7 +121,7 @@ export interface RouteDoc {
   access: 'public' | 'session' | 'member';
   body?: RequestName;
   query?: QueryName;
-  ok: { status: 200 | 201 | 204; schema?: ResponseName; page?: boolean };
+  ok: { status: 200 | 201 | 202 | 204; schema?: ResponseName; page?: boolean };
   /** Codes beyond the ones every route of this kind has (see build.ts). */
   extra?: ErrorCode[];
 }
@@ -164,6 +172,11 @@ export const ROUTE_DOCS: RouteDoc[] = [
   { key: 'GET /api/projects/:projectId/impact-flags', row: 35, summary: 'List impact flags', access: 'member', query: 'ImpactFlagListQuery', ok: { status: 200, schema: 'ImpactFlagDto', page: true } },
   { key: 'GET /api/impact-flags/:id', row: 36, summary: 'Read a flag with the before and after text of each changed criterion', access: 'member', ok: { status: 200, schema: 'ImpactFlagDetailDto' } },
   { key: 'POST /api/impact-flags/:id/resolve', row: 37, summary: 'Resolve a flag: still_valid, needs_update or obsolete', access: 'member', body: 'ResolveImpactFlagInput', ok: { status: 200, schema: 'ResolveImpactFlagResult' }, extra: ['ALREADY_RESOLVED', 'STALE_EDIT', ...ARCH] },
+
+  { key: 'POST /api/requirement-versions/:id/analysis-jobs', row: 38, summary: 'Queue an AI analysis of a requirement version', access: 'member', ok: { status: 202, schema: 'AiJobDto' }, extra: ['REQUIREMENT_ARCHIVED', 'JOB_ALREADY_ACTIVE', ...ARCH] },
+  { key: 'POST /api/requirement-versions/:id/generation-jobs', row: 39, summary: 'Queue AI generation of draft test cases from the current version', access: 'member', body: 'CreateGenerationJobInput', ok: { status: 202, schema: 'AiJobDto' }, extra: ['NOT_CURRENT', 'REQUIREMENT_ARCHIVED', 'JOB_ALREADY_ACTIVE', ...ARCH] },
+  { key: 'GET /api/ai-jobs/:id', row: 40, summary: 'Read an AI job with its result and drafts', access: 'member', ok: { status: 200, schema: 'AiJobDto' } },
+  { key: 'GET /api/projects/:projectId/ai-jobs', row: 41, summary: 'List AI jobs, newest first', access: 'member', query: 'AiJobListQuery', ok: { status: 200, schema: 'AiJobListItemDto', page: true } },
 
   { key: 'GET /api/projects/:projectId/dashboard', row: 42, summary: 'Dashboard counts, read from one consistent snapshot', access: 'member', ok: { status: 200, schema: 'DashboardDto' } },
   { key: 'GET /api/projects/:projectId/audit-events', row: 43, summary: 'Audit events, newest first', access: 'member', query: 'AuditEventListQuery', ok: { status: 200, schema: 'AuditEventDto', page: true } },

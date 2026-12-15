@@ -78,6 +78,42 @@ describe('object-level access / IDOR (PERM 6B, FR-X-003, FR-X-004, FR-X-005)', (
     }
   });
 
+  describe('AI jobs', () => {
+    const jobIn = (p: typeof a, requestedById: string) =>
+      factory.aiJob({ projectId: p.project, requirementId: p.requirement, targetRequirementVersionId: p.requirementVersion, requestedById, status: 'completed' });
+
+    it("a stranger holding A's job id or project id gets 403 NOT_MEMBER and no job data", async () => {
+      const job = await jobIn(a, u.alice);
+      for (const url of [`/api/ai-jobs/${job.id}`, `/api/projects/${a.project}/ai-jobs`]) {
+        for (const who of ['stranger', 'bob']) {
+          const res = await api(app, as(who)).get(url);
+          expect([url, res.status, res.body.code]).toEqual([url, 403, 'NOT_MEMBER']);
+          expect(JSON.stringify(res.body)).not.toContain('Shared');
+        }
+      }
+    });
+
+    it("a member of B requesting analysis or generation on A's requirement version gets 403 and writes no job", async () => {
+      const bob = api(app, as('bob'));
+      expect((await bob.post(`/api/requirement-versions/${a.requirementVersion}/analysis-jobs`)).status).toBe(403);
+      expect((await bob.post(`/api/requirement-versions/${a.requirementVersion}/generation-jobs`).send({ count: 1 })).status).toBe(403);
+      expect(await prisma.aiJob.count()).toBe(0);
+    });
+
+    it("A's job list filtered by B's requirementId is empty", async () => {
+      await jobIn(b, u.bob);
+      const res = await api(app, as('alice')).get(`/api/projects/${a.project}/ai-jobs?requirementId=${b.requirement}`).expect(200);
+      expect(res.body).toMatchObject({ items: [], total: 0 });
+    });
+
+    it('an unknown or malformed job id is 404', async () => {
+      for (const id of ['00000000-0000-4000-8000-000000000000', 'not-a-uuid']) {
+        expect((await api(app, as('alice')).get(`/api/ai-jobs/${id}`)).status).toBe(404);
+        expect((await api(app, as('stranger')).get(`/api/ai-jobs/${id}`)).status).toBe(404);
+      }
+    });
+  });
+
   it('writes by ids from another project are refused and change nothing', async () => {
     const before = await prisma.$transaction([prisma.requirementVersion.count(), prisma.testCaseVersion.count(), prisma.review.count(), prisma.membership.count()]);
     const bob = api(app, as('bob'));

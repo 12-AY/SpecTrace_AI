@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import { verify } from '@node-rs/argon2';
+import { analysisResultSchema, generationResultSchema } from '@spectrace/shared';
 import { runSeed, SEED_IDS, SeedRefusedError } from '../../src/seed/seed';
 import { connect, truncateAll } from '../setup/db';
 
@@ -97,6 +98,20 @@ describe('demo seed (DR-004, DR-005)', () => {
       expect(tc2.currentStatus).toBe('draft');
       const tc3 = await prisma.testCaseVersion.findFirstOrThrow({ where: { testCaseId: SEED_IDS.tc(3) } });
       expect(tc3).toMatchObject({ status: 'draft', createdById: SEED_IDS.users.owner });
+    });
+    it('seed: the generation job result lists the ids of TC6 v1 and TC7 v1, which carry its ai_job_id', async () => {
+      const job = await prisma.aiJob.findUniqueOrThrow({ where: { id: SEED_IDS.jobs.generation } });
+      const result = generationResultSchema.parse(job.result);
+      const drafts = await prisma.testCaseVersion.findMany({ where: { aiJobId: job.id } });
+      expect([...result.versionIds].sort()).toEqual(drafts.map((v) => v.id).sort());
+      expect(result.testCaseIds).toEqual([SEED_IDS.tc(6), SEED_IDS.tc(7)]);
+    });
+    it('seed: every seeded job result parses with the shared result schemas', async () => {
+      const jobs = await prisma.aiJob.findMany({ where: { status: 'completed' } });
+      for (const job of jobs) {
+        const schema = job.type === 'analysis' ? analysisResultSchema : generationResultSchema;
+        expect(schema.safeParse(job.result).success).toBe(true);
+      }
     });
     it('TC6 and TC7 are AI drafts of the completed generation job; one job failed with PROVIDER_TIMEOUT', async () => {
       const ai = await prisma.testCaseVersion.findMany({ where: { source: 'ai' } });

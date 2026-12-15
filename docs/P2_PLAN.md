@@ -1,6 +1,6 @@
 # SpecTrace AI: P2 Implementation Plan (AI features)
 
-Status: **accepted 2026-12-10.** Nothing in this plan has been built. The user accepted all the recommendations in D-1..D-8 (section 0); the document amendments (D-8) are applied with P2-1a.
+Status: **accepted 2026-12-10.** P2-1, P2-2 and P2-3 are built (P2-3 passed a live smoke run against Groq gpt-oss-20b with strict json_schema on 2026-12-15: analysis and generation both completed on the first attempt); P2-4 and P2-5 are not. P2-2 also restyled the whole app and added Motion, Lucide, Sonner and Paper Shaders, at the user's request. The user accepted all the recommendations in D-1..D-8 (section 0); the document amendments (D-8) are applied with P2-1a.
 
 **Baseline:** P1 is built (SDD section 23, latest commit `e5cc843`, plus a skip-link fix not yet committed): 39 of the 43 contract routes exist; there are 1168 API tests, 86 web tests, 78 shared tests and 39 Playwright tests. Rows 38-41 are the only routes left.
 

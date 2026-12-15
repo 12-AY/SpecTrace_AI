@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  AI_JOB_STATUSES,
   AI_JOB_TYPES,
   AUDIT_ENTITY_TYPES,
   CRITERION_CHANGE_KINDS,
@@ -12,8 +13,9 @@ import {
   TEST_CASE_SOURCES,
   TEST_CASE_VERSION_STATUSES,
 } from '../enums';
-import { WARNING_CODES } from '../errors';
+import { JOB_ERROR_CODES, WARNING_CODES } from '../errors';
 import { Role } from '../permissions';
+import { analysisResultSchema, generationResultSchema } from './ai-job';
 
 /**
  * Response schemas: the single source for the DTO types (dto.ts), the response-contract tests and docs/openapi.json.
@@ -226,6 +228,38 @@ export const resolveImpactFlagResultSchema = z.object({
   /** Criterion codes whose link could not advance because the code no longer exists (still_valid only). */
   linksNotAdvanced: z.array(z.string()),
   testCaseArchived: z.boolean(),
+});
+
+/** One AI job as the list shows it (route 41). */
+export const aiJobListItemDtoSchema = z.object({
+  id,
+  projectId: id,
+  requirementId: id,
+  requirementTitle: z.string(),
+  targetRequirementVersionId: id,
+  targetVersionNumber: z.number().int(),
+  requirementCurrentVersionNumber: z.number().int(),
+  type: z.enum(AI_JOB_TYPES),
+  status: z.enum(AI_JOB_STATUSES),
+  requestedCount: z.number().int().nullable(),
+  attempts: z.number().int(),
+  maxAttempts: z.number().int(),
+  errorCode: z.enum(JOB_ERROR_CODES).nullable(),
+  errorMessage: nullableText,
+  provider: nullableText,
+  model: nullableText,
+  requestedById: id,
+  requestedByName: z.string(),
+  queuedAt: iso,
+  startedAt: nullableText,
+  finishedAt: nullableText,
+  updatedAt: iso,
+});
+
+export const aiJobDtoSchema = aiJobListItemDtoSchema.extend({
+  result: z.union([analysisResultSchema, generationResultSchema]).nullable(),
+  /** Read from the test-case versions that carry this job's id, not from the stored JSON. */
+  drafts: z.array(z.object({ testCaseId: id, testCaseVersionId: id, title: z.string(), status: versionStatus })),
 });
 
 export const failedJobSummaryDtoSchema = z.object({

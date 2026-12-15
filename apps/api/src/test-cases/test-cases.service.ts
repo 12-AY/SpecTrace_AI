@@ -22,6 +22,22 @@ import { ProjectRepository } from '../projects/project.repository';
 import { toTestCaseVersionDto, toTestCaseVersionSummary } from './test-case.mapper';
 
 type Db = PrismaService | Tx;
+interface VersionContent {
+  title: string;
+  preconditions?: string | null;
+  steps: { action: string; expected: string }[];
+  expectedResult: string;
+}
+export interface AiDraftInput {
+  projectId: string;
+  requesterId: string;
+  aiJobId: string;
+  content: VersionContent;
+  requirementId: string;
+  criterionCodes: string[];
+  /** The requirement version the links are made against. */
+  linkedAtRequirementVersion: number;
+}
 interface ResolvedLink {
   requirementId: string;
   criterionCode: string | null;
@@ -129,6 +145,28 @@ export class TestCasesService {
   }
 
   /**
+   * One draft written by an AI job, authored by the person who asked for it (FR-AI-009). The caller must already hold
+   * shared locks on the project and the requirement, and must pass only codes that exist at version `linkedAt`.
+   */
+  async createAiDraftInTx(tx: Tx, draft: AiDraftInput): Promise<{ testCaseId: string; versionId: string }> {
+    const { projectId, requesterId, aiJobId, content, requirementId } = draft;
+    const testCase = await tx.testCase.create({
+      data: { projectId, title: content.title, currentStatus: 'draft', currentVersionNumber: 1, createdById: requesterId },
+    });
+    const links = draft.criterionCodes.map((criterionCode) => ({ requirementId, criterionCode, linkedAt: draft.linkedAtRequirementVersion }));
+    const version = await this.insertVersion(tx, projectId, testCase.id, 1, content, requesterId, links, aiJobId);
+    await this.audit.record(tx, {
+      projectId,
+      actorId: requesterId,
+      entityType: 'test_case',
+      entityId: testCase.id,
+      action: 'test_case.created',
+      data: { versionNumber: 1, versionId: version.id, linkCount: links.length, aiJobId },
+    });
+    return { testCaseId: testCase.id, versionId: version.id };
+  }
+
+  /**
    * The conditional archive shared by route 31 and the "obsolete" flag resolution (P1-2e).
    * Returns false, writing nothing, when the test case was not active.
    */
@@ -209,9 +247,11 @@ export class TestCasesService {
     projectId: string,
     testCaseId: string,
     versionNumber: number,
-    content: { title: string; preconditions?: string | null; steps: { action: string; expected: string }[]; expectedResult: string },
+    content: VersionContent,
     actorId: string,
     links: ResolvedLink[],
+    /** Set for a version written by an AI job. */
+    aiJobId: string | null = null,
   ) {
     const version = await tx.testCaseVersion.create({
       data: {
@@ -223,7 +263,8 @@ export class TestCasesService {
         steps: content.steps,
         expectedResult: content.expectedResult,
         status: 'draft',
-        source: 'manual',
+        source: aiJobId ? 'ai' : 'manual',
+        aiJobId,
         createdById: actorId,
       },
     });

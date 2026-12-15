@@ -111,11 +111,9 @@ describe('reviews (routes 33-34, PERM 6C)', () => {
     expect((await review(w, 'qarev', own.version.id).expect(403)).body.code).toBe('SELF_REVIEW');
     // an AI draft authored by the system user but requested by qarev
     const req = await factory.requirement({ projectId: w.project.id, createdById: w.people.re });
-    const job = await prisma.aiJob.create({
-      data: {
-        projectId: w.project.id, requirementId: req.requirement.id, targetRequirementVersionId: req.version.id,
-        requestedById: w.people.qarev, type: 'generation', requestedCount: 1, status: 'completed', activeMarker: null,
-      },
+    const job = await factory.aiJob({
+      projectId: w.project.id, requirementId: req.requirement.id, targetRequirementVersionId: req.version.id,
+      requestedById: w.people.qarev, type: 'generation', requestedCount: 1, status: 'completed',
     });
     const ai = await factory.testCase({ projectId: w.project.id, createdById: w.people.qa });
     const aiVersion = await prisma.testCase.create({ data: { projectId: w.project.id, title: 'AI', createdById: w.people.qa } });

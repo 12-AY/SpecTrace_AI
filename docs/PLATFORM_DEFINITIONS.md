@@ -131,9 +131,9 @@ AI work is asynchronous and tracked in PostgreSQL (so the dashboard can count fa
 **Rules**
 - Request endpoint returns **202** with the job id; the UI polls `GET /api/ai-jobs/:id`.
 - The worker validates provider output against a Zod schema. Invalid output marks the job `failed` (`INVALID_OUTPUT`) and **saves nothing**.
-- Generated test cases are saved as `draft` versions with `source = ai`, linked to the requirement version and criteria the model cited. Cited criterion codes that do not exist in that requirement version are dropped, and the job is `failed` if none remain.
+- Generated test cases are saved as `draft` versions with `source = ai`, linked to the requirement version and criteria the model cited. Cited criterion codes that do not exist in that requirement version are dropped; a draft left with none is dropped, and the job is `failed` (`NO_VALID_CRITERIA`) if no draft remains (amended 2026-12-10, P2 plan C-34).
 - **[Resolved X8]** Generation is allowed only on the requirement's **current** version (else 409 `NOT_CURRENT`); analysis may run on any version.
-- Timeout per job: 60 seconds. One active job per (requirement version, type) at a time (else 409).
+- Timeout per provider call: 60 seconds; a job has up to 3 attempts (amended 2026-12-10, P2 plan C-26). One active job per (requirement version, type) at a time (else 409).
 - Requirement text is treated as untrusted in the prompt (prompt-injection mitigation), and model output is never executed or rendered as HTML.
 - A `MockProvider` ships with the repo so tests and demos run without an API key. The real provider sits behind the same interface and is selected by an env var.
 - Until BullMQ is added, jobs can run through an in-process runner behind the same interface (the proposal says Redis is added when the AI module is built).

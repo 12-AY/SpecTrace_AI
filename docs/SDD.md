@@ -127,7 +127,7 @@ flowchart LR
 | RATE_LIMITED | 429 | Throttler on rows 1-2 (P1) |
 | INTERNAL_ERROR | 500 | Filter fallback, ST001 |
 
-Job-level codes are stored on `ai_job` and never sent as HTTP statuses: `INVALID_OUTPUT`, `PROVIDER_TIMEOUT`, `PROVIDER_ERROR`, `NOT_CURRENT`, `TARGET_ARCHIVED`, `NO_VALID_CRITERIA`. Warnings are carried in the response body: `NO_REVIEWER`, `NO_CRITERIA_CHANGE`.
+Job-level codes are stored on `ai_job` and never sent as HTTP statuses: `INVALID_OUTPUT`, `PROVIDER_TIMEOUT`, `PROVIDER_ERROR`, `NOT_CURRENT`, `TARGET_ARCHIVED`, `NO_VALID_CRITERIA`, `WORKER_ERROR` (an unexpected worker failure, or a restart during the last attempt). Warnings are carried in the response body: `NO_REVIEWER`, `NO_CRITERIA_CHANGE`.
 
 **Validation**
 - One set of Zod schemas lives in `packages/shared/schemas`, with the SRS §3.4.1 field limits as shared constants. The API uses them through a `ZodValidationPipe` and derives OpenAPI from them with a Zod-to-OpenAPI bridge (`nestjs-zod`, still to be verified on Nest 10). The web uses the same schemas in React Hook Form.
@@ -407,11 +407,11 @@ sequenceDiagram
 **AI jobs (P2; FR-AI-*)**
 - **Lifecycle:** `queued`, then `processing`, then `completed` or `failed`. `active_marker` is cleared on any terminal state. A unique violation returns `JOB_ALREADY_ACTIVE`.
 - **Request (rows 38-39):** validate and check the version (generation needs the current version, else `NOT_CURRENT`); insert the job and its audit event in one transaction; enqueue; return 202 within 500 ms.
-- **`LlmProvider`** takes a prompt and a JSON schema and returns validated JSON or a typed error. Implementations: `MockProvider` (deterministic from the criteria, with injectable delay and failure for tests) and `OpenAiCompatibleProvider` (`/chat/completions` in JSON mode, 60 s abort, configured for Groq from `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`). `LLM_PROVIDER` selects the provider; with no key the mock is used (FR-AI-016).
+- **`LlmProvider`** takes a prompt and a JSON schema and returns validated JSON or a typed error. Implementations: `MockProvider` (deterministic from the criteria, with injectable delay and failure for tests) and `OpenAiCompatibleProvider` (`/chat/completions` with a strict JSON schema, or plain JSON mode by configuration, 60 s abort, configured for Groq from `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`). `LLM_PROVIDER` selects the provider; with no key the mock is used (FR-AI-016).
 - Requirement text is wrapped in delimited untrusted-data blocks. Only requirement text and criteria are sent (IR-LLM-005).
 - **Runner abstraction `JobRunner.enqueue(jobId)`:** an in-process runner first (P2a), then a BullMQ runner (P2b). Postgres stays the source of truth (NFR-REL-004).
 
-**Worker:** a separate entry point (`worker.ts`) boots a Nest application context with no HTTP. Per attempt: (1) mark the job `processing`; (2) call the provider; (3) validate with Zod (`INVALID_OUTPUT`) and drop unknown codes; (4) open a transaction that re-checks the project and requirement are not archived (`TARGET_ARCHIVED`), locks the requirement FOR SHARE and fails with `NOT_CURRENT` if the target is no longer current, inserts the drafts (`source ai`, `createdBy = requester`, `aiJobId`) with links, and completes the job with its audit event. Failure increments `attempts` and backs off exponentially up to 3 attempts; the final failure stores a sanitized `errorMessage` and writes the audit event. The web polls every 2 s, then every 5 s after 30 s, and renders output as text only.
+**Worker:** a separate entry point (`worker.ts`) boots a Nest application context with no HTTP. Per attempt: (1) mark the job `processing`; (2) call the provider; (3) validate with Zod (`INVALID_OUTPUT`) and drop unknown codes; (4) open a transaction that re-checks the project and requirement are not archived (`TARGET_ARCHIVED`), locks the requirement FOR SHARE and fails with `NOT_CURRENT` if the target is no longer current, inserts the drafts (`source ai`, `createdBy = requester`, `aiJobId`) with links, and completes the job with its audit event. Claiming a job increments `attempts`; a retryable failure re-queues it with delays of 2 s then 4 s, up to 3 attempts. Retried: timeouts, network errors, HTTP 408, 429 and 5xx, invalid output and unexpected worker errors. Not retried: other HTTP 4xx, `NO_VALID_CRITERIA`, `TARGET_ARCHIVED`, `NOT_CURRENT`. After a restart, interrupted jobs are re-queued, or failed if that was their last attempt; the final failure stores a sanitized `errorMessage` and writes the audit event. The web polls every 2 s, then every 5 s after 30 s, and renders output as text only.
 
 ---
 
@@ -569,7 +569,7 @@ The two developers can work in parallel: the API track is WP2 through WP9; the w
 | P1-5 | Throttler, CORS, Secure cookie, NO_REVIEWER, creator-Reviewer prompt | FR-AUTH-013/014, NFR-SEC-005/006, FR-PRJ-013/014 | P0 | S |
 | P1-6 | OpenAPI completeness and spec lint; perf scripts; coverage gate | IR-API-004, NFR-PERF-*, NFR-MNT-005 | P1-2 | M |
 | P1-7 | Accessibility and keyboard pass; **final J1-J3 evidence run** | IR-UI-005, NFR-USA-*, §4.2 | P1-2, P1-3 | M |
-| P2-1 | ai_job routes 38-41, MockProvider, in-process runner, worker save | FR-AI-001..016 | P1 | L |
+| P2-1 | ai_job routes 38-41, MockProvider, in-process runner, worker save (the separate `worker.ts` process arrives with P2-4) | FR-AI-001..016 | P1 | L |
 | P2-2 | Web job UI and polling, text-only rendering | FR-AI-018/019 | P2-1 | M |
 | P2-3 | OpenAiCompatibleProvider (Groq), model selection | IR-LLM-001..005, TBD-2 | P2-1 | M |
 | P2-4 | Redis and BullMQ runner, compose service | NFR-REL-004 | P2-1 | M |

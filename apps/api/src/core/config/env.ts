@@ -20,6 +20,18 @@ export const envSchema = z
     LLM_BASE_URL: z.string().url().optional(),
     LLM_MODEL: z.string().optional(),
     LLM_API_KEY: z.string().optional(),
+    /** One provider call is aborted after this long (FR-AI-012). */
+    LLM_TIMEOUT_MS: z.coerce.number().int().min(1).max(60_000).default(60_000),
+    /** Cap on one reply. Reasoning models count their thinking against it; the free tier also limits tokens per minute. */
+    LLM_MAX_TOKENS: z.coerce.number().int().min(256).max(32_768).default(4096),
+    LLM_RESPONSE_FORMAT: z.enum(['json_schema', 'json_object']).default('json_schema'),
+    /** So progress is visible in a demo. */
+    LLM_MOCK_DELAY_MS: z.coerce.number().int().min(0).default(1500),
+    /** manual is for tests: jobs run only when the test says so. */
+    AI_RUNNER: z.enum(['in-process', 'bullmq', 'manual']).default('in-process'),
+    AI_CONCURRENCY: z.coerce.number().int().min(1).default(2),
+    /** Wait before the second attempt; it doubles for the third. */
+    AI_RETRY_BASE_MS: z.coerce.number().int().min(0).default(2000),
     REDIS_URL: z.string().optional(),
   })
   .superRefine((env, ctx) => {
@@ -30,6 +42,17 @@ export const envSchema = z
     if (env.NODE_ENV === 'production' && !env.COOKIE_SECURE) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['COOKIE_SECURE'], message: 'must be true in production' });
     }
+    const need = (ok: unknown, name: string, message: string) => {
+      if (!ok) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [name], message });
+    };
+    if (env.LLM_PROVIDER === 'openai-compatible') {
+      need(env.LLM_BASE_URL, 'LLM_BASE_URL', 'is required when LLM_PROVIDER=openai-compatible');
+      need(env.LLM_MODEL, 'LLM_MODEL', 'is required when LLM_PROVIDER=openai-compatible');
+      // Elsewhere a missing key falls back to the mock; in production that would silently serve fake output.
+      need(env.LLM_API_KEY || env.NODE_ENV !== 'production', 'LLM_API_KEY', 'is required in production when LLM_PROVIDER=openai-compatible');
+    }
+    need(env.AI_RUNNER !== 'bullmq' || env.REDIS_URL, 'REDIS_URL', 'is required when AI_RUNNER=bullmq');
+    need(env.AI_RUNNER !== 'manual' || env.NODE_ENV === 'test', 'AI_RUNNER', 'manual is only for tests');
   });
 
 export type AppConfig = z.infer<typeof envSchema>;

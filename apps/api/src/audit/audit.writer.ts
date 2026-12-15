@@ -5,7 +5,7 @@ import type { Tx } from '../core/prisma/prisma.service';
 
 export interface AuditRecord {
   projectId: string;
-  /** null for system events (e.g. an AI worker acting without a user). */
+  /** null for a system event with no user. AI worker events use the person who requested the job. */
   actorId: string | null;
   entityType: AuditEntityType;
   entityId: string;

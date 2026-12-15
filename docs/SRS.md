@@ -278,15 +278,15 @@ A rate-limited request returns 429 `RATE_LIMITED` with a `Retry-After` header (d
 | FR-AI-013 | The system shall retry a failed job up to 3 attempts in total, with exponential backoff. | P2 | DEF-D5 | T |
 | FR-AI-014 | The system shall store only sanitized error text, with no raw provider output and no secrets. | P2 | DEF-D5 | T |
 | FR-AI-015 | The system shall record the provider and model on each job. | P2 | DEF-D5 | T |
-| FR-AI-016 | The system shall select the provider by environment variable and use the mock provider when no key is set. | P2 | DEF-D5 | T |
+| FR-AI-016 | The system shall select the provider by environment variable and use the mock provider when no key is set, except in production, where a real provider configured without a key shall stop the server from starting (amended 2026-12-10). | P2 | DEF-D5 | T |
 | FR-AI-017 | The system shall pass requirement text to the model as delimited untrusted data. | P2 | DEF-D5 | I |
 | FR-AI-018 | The web app shall render model output as text only, never as HTML. | P2 | DEF-D5 | T + I |
-| FR-AI-019 | The web app shall poll job status until the job reaches `completed` or `failed` (every 2 s, then every 5 s after 30 s; decided TBD-11). | P2 | SCOPE §4 | Playwright |
+| FR-AI-019 | The web app shall poll job status until the job reaches `completed` or `failed` (every 2 s, then every 5 s after 30 s; decided TBD-11). | P2 | SCOPE §4 | Vitest (intervals) + Playwright |
 
 #### 3.1.8 F8 Audit history (FR-AUD)
 | ID | Requirement | P | Source | V |
 |---|---|---|---|---|
-| FR-AUD-001 | The system shall write an audit event in the same transaction as each state change of an entity in ERD `audit_entity_type`, including flag side effects and AI job completion and failure. | P0 | SCOPE §7.4 | T |
+| FR-AUD-001 | The system shall write an audit event in the same transaction as each state change of an entity in ERD `audit_entity_type`, including flag side effects and AI job request, completion and failure (claims and retries are logged, not audited). | P0 | SCOPE §7.4 | T |
 | FR-AUD-002 | The system shall record actor, entity type, entity id, a dot-notation action from the shared constant list, and data on each event. | P0 | ERD §3 | T |
 | FR-AUD-003 | The database shall reject every UPDATE and DELETE on `audit_event`. | P0 | ERD §3 | T: trigger test |
 | FR-AUD-004 | The system shall expose no audit write endpoint. | P0 | PERM row 43 | I + T |
@@ -336,7 +336,7 @@ Every value is computed live with the queries in ERD §12.
 | ID | Requirement | P | V |
 |---|---|---|---|
 | IR-LLM-002 | The deployed provider shall be Groq's free tier through the OpenAI-compatible adapter; switching to another OpenAI-compatible service (OpenRouter, Together, Ollama, OpenAI) shall require only configuration changes. | P2 | D + T |
-| IR-LLM-003 | The system shall record the provider and exact model name on every AI job, so a retired hosted model remains identifiable. | P2 | T |
+| IR-LLM-003 | The system shall record the provider (the host of the service, or `mock`) and the exact model name on every AI job, so a retired hosted model remains identifiable. | P2 | T |
 | IR-LLM-004 | The chosen generation model shall be an open-weight model that Groq serves and that the research environment (Kaggle) can run at 4-bit quantization, so the research layer's calibration describes the same generator the platform deploys. | P2 | I |
 | IR-LLM-005 | The system shall send only requirement text and criteria to the provider, never user emails, names or credentials. | P2 | I + T |
 
@@ -501,7 +501,7 @@ Review applies to drafts only. Flagged approved tests go through the flag workfl
 | # | Item | Needed by |
 |---|---|---|
 | TBD-1 | Course milestone dates and supervisor name (SCOPE-O3) | before sprint planning |
-| TBD-2 | ~~Real LLM provider~~ **Decided (provisional):** an OpenAI-compatible provider adapter (base URL, model, API key from environment) pointed at **Groq's free tier** for deployment. Research runs on **Kaggle**. The model is still to be chosen and must be one open-weight model that Groq serves and Kaggle can run (4-bit, roughly 30B parameters or smaller). See 3.2 | model selection at start of P2 |
+| TBD-2 | ~~Real LLM provider~~ **Decided 2026-12-10:** an OpenAI-compatible provider adapter (base URL, model, API key from environment) pointed at **Groq's free tier**, with the model `openai/gpt-oss-20b`. Research runs on **Kaggle**. Still to check: the free-tier limits, Groq's prompt-logging terms and a 4-bit run on Kaggle. See 3.2 | done |
 | TBD-3 | ~~Response status for `register`~~ **Decided:** 201 with the user body, and the session cookie is set (user is logged in) | done |
 | TBD-4 | ~~`pageSize > 100`~~ **Decided:** reject with 400 `INVALID_PAGE_SIZE` | done |
 | TBD-5 | ~~Responsive breakpoint and browsers~~ **Decided:** cards below 768 px; latest 2 versions of Chrome, Edge, Firefox and Safari | done |

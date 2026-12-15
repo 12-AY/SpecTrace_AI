@@ -65,9 +65,9 @@ Mutations in an archived project return 409 `PROJECT_ARCHIVED` (except project r
 | 36 | GET /api/impact-flags/:id | res | A | A | A | A | N | 401 | |
 | 37 | **POST /api/impact-flags/:id/resolve** | res | **403** | 403 | 403 | **A** | N | 401 | 409 `ALREADY_RESOLVED`; 400 note required unless `still_valid`; side effects in 5.7 |
 | 38 | POST /api/requirement-versions/:id/analysis-jobs | res | A | A | A | 403 | N | 401 | 202. 409 `REQUIREMENT_ARCHIVED`, `JOB_ALREADY_ACTIVE`. Any version may be analysed |
-| 39 | POST /api/requirement-versions/:id/generation-jobs | res | A | 403 | A | 403 | N | 401 | 202. `count` 1-10 (400); current version only (409 `NOT_CURRENT`); 409 `REQUIREMENT_ARCHIVED`, `JOB_ALREADY_ACTIVE` |
+| 39 | POST /api/requirement-versions/:id/generation-jobs | res | A | 403 | A | 403 | N | 401 | 202. `count` 1-10 (400); current version only (409 `NOT_CURRENT`); 409 `REQUIREMENT_ARCHIVED`, `JOB_ALREADY_ACTIVE`. `NOT_CURRENT` is checked before the other 409s (rule 7) |
 | 40 | GET /api/ai-jobs/:id | res | A | A | A | A | N | 401 | Any member; error text is sanitized |
-| 41 | GET /api/projects/:projectId/ai-jobs?status&type | path | A | A | A | A | N | 401 | Failed jobs visible to all members |
+| 41 | GET /api/projects/:projectId/ai-jobs?status&type&requirementId | path | A | A | A | A | N | 401 | Failed jobs visible to all members |
 | 42 | GET /api/projects/:projectId/dashboard | path | A | A | A | A | N | 401 | Includes `noEligibleReviewer` |
 | 43 | GET /api/projects/:projectId/audit-events?entityType&entityId&page | path | A | A | A | A | N | 401 | Read-only; no write endpoint exists |
 

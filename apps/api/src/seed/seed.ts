@@ -1,5 +1,5 @@
 import type { AuditEntityType, Prisma, PrismaClient, ProjectRole } from '@prisma/client';
-import { AUDIT_ACTION_ENTITY, isAuditAction, titleKey } from '@spectrace/shared';
+import { AUDIT_ACTION_ENTITY, JOB_ERROR_MESSAGES, isAuditAction, titleKey } from '@spectrace/shared';
 import { hash } from '@node-rs/argon2';
 
 /**
@@ -177,17 +177,17 @@ export async function runSeed(prisma: PrismaClient, opts: { nodeEnv?: string; pa
     await job(S.jobs.analysis, {
       projectId: S.projects.a, requirementId: R1, targetRequirementVersionId: R1v3, requestedById: U.qarev, type: 'analysis',
       status: 'completed', attempts: 1, provider: 'mock', model: 'mock-1', activeMarker: null,
-      result: { findings: [{ criterion: 'AC-04', issue: 'No test covers administrator unlock' }] },
+      result: { findings: [{ criterion: 'AC-04', issue: 'No test covers administrator unlock' }], droppedCodes: [] },
       queuedAt: at(200), startedAt: at(201), finishedAt: at(202), createdAt: at(200), updatedAt: at(202),
     });
     await job(S.jobs.generation, {
       projectId: S.projects.a, requirementId: R2, targetRequirementVersionId: R2v2, requestedById: U.qarev, type: 'generation',
-      requestedCount: 2, status: 'completed', attempts: 1, provider: 'mock', model: 'mock-1', activeMarker: null,
-      result: { drafts: 2 }, queuedAt: at(210), startedAt: at(211), finishedAt: at(213), createdAt: at(210), updatedAt: at(213),
+      requestedCount: 2, status: 'processing', attempts: 1, provider: 'mock', model: 'mock-1', activeMarker: true,
+      queuedAt: at(210), startedAt: at(211), createdAt: at(210), updatedAt: at(211),
     });
     await job(S.jobs.failed, {
       projectId: S.projects.a, requirementId: R1, targetRequirementVersionId: R1v3, requestedById: U.qarev, type: 'generation',
-      requestedCount: 3, status: 'failed', attempts: 3, maxAttempts: 3, errorCode: 'PROVIDER_TIMEOUT', errorMessage: 'The provider did not respond in time.',
+      requestedCount: 3, status: 'failed', attempts: 3, maxAttempts: 3, errorCode: 'PROVIDER_TIMEOUT', errorMessage: JOB_ERROR_MESSAGES.PROVIDER_TIMEOUT,
       provider: 'mock', model: 'mock-1', activeMarker: null, queuedAt: at(220), startedAt: at(221), finishedAt: at(230), createdAt: at(220), updatedAt: at(230),
     });
     await audit(S.projects.a, U.qarev, 'ai_job.requested', S.jobs.analysis, 200);
@@ -202,11 +202,11 @@ export async function runSeed(prisma: PrismaClient, opts: { nodeEnv?: string; pa
     let linkSeq = 0;
     const tcvIds = new Map<string, string>(); // `TCn:v` -> id
     const steps = (t: string) => [{ action: `Perform: ${t}`, expected: 'The system responds as specified' }];
-    const testCase = async (n: number, title: string, authorId: string, minute: number, currentVersion: number, lifecycle: 'active' | 'archived' = 'active') => {
+    const testCase = async (n: number, title: string, authorId: string, minute: number, currentVersion: number, lifecycle: 'active' | 'archived' = 'active', auditData: Prisma.InputJsonObject = {}) => {
       await tx.testCase.create({
         data: { id: SEED_IDS.tc(n), projectId: S.projects.a, title, lifecycle, archivedAt: lifecycle === 'archived' ? at(minute + 300) : null, currentVersionNumber: currentVersion, createdById: authorId, createdAt: at(minute), updatedAt: at(minute) },
       });
-      await audit(S.projects.a, authorId, 'test_case.created', SEED_IDS.tc(n), minute);
+      await audit(S.projects.a, authorId, 'test_case.created', SEED_IDS.tc(n), minute, auditData);
     };
     const tcVersion = async (n: number, v: number, title: string, authorId: string, minute: number, extra: { source?: 'ai'; aiJobId?: string } = {}) => {
       const vid = id(5000 + ++tcvSeq);
@@ -284,11 +284,22 @@ export async function runSeed(prisma: PrismaClient, opts: { nodeEnv?: string; pa
     await audit(S.projects.a, U.reviewer, 'test_case.archived', SEED_IDS.tc(5), 316);
 
     // TC6, TC7: AI drafts from the completed generation job requested by qarev@.
+    // Their times fall inside the job's run, and the job completes after them, as the worker does it.
+    const aiVersionIds: string[] = [];
     for (const n of [6, 7]) {
-      await testCase(n, `AI draft ${n - 5}: reset link behaviour`, U.qarev, 320 + n, 1);
-      const v = await tcVersion(n, 1, `AI draft ${n - 5}: reset link behaviour`, U.qarev, 320 + n, { source: 'ai', aiJobId: S.jobs.generation });
-      await link(v, R2, n === 6 ? 'AC-01' : 'AC-03', 2, 320 + n);
+      const minute = 205 + n;
+      await testCase(n, `AI draft ${n - 5}: reset link behaviour`, U.qarev, minute, 1, 'active', { aiJobId: S.jobs.generation });
+      const v = await tcVersion(n, 1, `AI draft ${n - 5}: reset link behaviour`, U.qarev, minute, { source: 'ai', aiJobId: S.jobs.generation });
+      await link(v, R2, n === 6 ? 'AC-01' : 'AC-03', 2, minute);
+      aiVersionIds.push(v);
     }
+    await tx.aiJob.update({
+      where: { id: S.jobs.generation },
+      data: {
+        status: 'completed', activeMarker: null, finishedAt: at(213), updatedAt: at(213),
+        result: { requested: 2, versionIds: aiVersionIds, testCaseIds: [SEED_IDS.tc(6), SEED_IDS.tc(7)], droppedDrafts: 0, droppedCodes: [] },
+      },
+    });
   }, { timeout: 120_000, maxWait: 30_000 });
 
   const [users, projects, requirements, testCases, aiJobs, auditEvents] = await Promise.all([

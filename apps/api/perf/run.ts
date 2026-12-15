@@ -64,6 +64,8 @@ async function main() {
     ['GET impact flags needs_update', `${P}/impact-flags?status=resolved&decision=needs_update`],
     ['GET audit events', `${P}/audit-events`],
     ['GET audit events entityType=requirement', `${P}/audit-events?entityType=requirement`],
+    ['GET ai jobs', `${P}/ai-jobs`],
+    ['GET ai jobs failed generation', `${P}/ai-jobs?status=failed&type=generation`],
   ];
   for (const [name, path] of lists) await measure(name, TARGET.list, async () => (await call(owner, 'GET', path)).ms);
   await measure('GET dashboard', TARGET.dashboard, async () => (await call(owner, 'GET', `${P}/dashboard`)).ms);
@@ -110,6 +112,13 @@ async function main() {
     const e = await call<{ version: { versionNumber: number } }>(re, 'POST', `/requirements/${r6.id}/versions`, { expectedVersion: v6, title: unique('resolve', 0), statement: 'Perf statement', criteria: [{ code: 'AC-01', text: `First ${i}` }] }, 201);
     v6 = e.body.version.versionNumber;
     flagId = (await call<Page<{ id: string }>>(reviewer, 'GET', `${P}/impact-flags?status=open&requirementId=${r6.id}`)).body.items[0].id;
+  });
+
+  // M7: the AI request returns without waiting for the model (NFR-PERF-004). A fresh requirement each time (untimed),
+  // so a request never meets its own earlier job. Run the API with LLM_MOCK_DELAY_MS=0.
+  let aiVersion = '';
+  await measure('M7 request AI analysis (202)', TARGET.mutation, async () => (await call(qa, 'POST', `/requirement-versions/${aiVersion}/analysis-jobs`, undefined, 202)).ms, async (i) => {
+    aiVersion = (await call<Created>(re, 'POST', `${P}/requirements`, { title: unique('ai', i), statement: 'Perf statement', criteria: [{ text: 'First' }] }, 201)).body.currentVersion.id;
   });
 
   const dir = join(__dirname, 'results');

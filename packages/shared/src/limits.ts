@@ -20,6 +20,8 @@ export const LIMITS = {
   search: { max: 200 },
   links: { max: 50 },
   generationCount: { min: 1, max: 10 },
+  analysisFindings: { max: 50 },
+  findingText: { min: 1, max: 1000 },
   page: { min: 1 },
   pageSize: { min: 1, max: 100, default: 20 },
 } as const;

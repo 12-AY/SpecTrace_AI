@@ -30,6 +30,7 @@ const OWNERS: Persona[] = ['owner', 'ownerReviewer'];
 const RE_SIDE: Persona[] = ['owner', 're', 'ownerReviewer'];
 const QA_SIDE: Persona[] = ['owner', 'qa', 'ownerReviewer'];
 const REVIEWERS: Persona[] = ['reviewer', 'ownerReviewer'];
+const ANALYSTS: Persona[] = ['owner', 're', 'qa', 'ownerReviewer'];
 
 interface Ids {
   project: string;
@@ -39,6 +40,7 @@ interface Ids {
   testCaseVersion: string;
   victim: string;
   flag: string;
+  aiJob: string;
 }
 
 interface Route {
@@ -59,7 +61,7 @@ interface Route {
 const requirementBody = { title: 'Brand new requirement', statement: 'Statement', criteria: [{ text: 'It works' }] };
 const testCaseBody = { title: 'Brand new test case', steps: [{ action: 'Do', expected: 'Done' }], expectedResult: 'OK' };
 
-// Row numbers follow PERM section 2. Rows 38-41 (AI jobs) are P2 and are added with their routes.
+// Row numbers follow PERM section 2.
 const ROUTES: Route[] = [
   { row: 7, name: 'project read', pattern: 'GET /api/projects/:projectId', method: 'get', url: (i) => `/api/projects/${i.project}`, action: Action.PROJECT_READ, allowed: EVERYONE, success: 200 },
   { row: 8, name: 'project update', pattern: 'PATCH /api/projects/:projectId', method: 'patch', url: (i) => `/api/projects/${i.project}`, body: () => ({ name: 'Renamed' }), action: Action.PROJECT_UPDATE, allowed: OWNERS, success: 200 },
@@ -90,6 +92,10 @@ const ROUTES: Route[] = [
   { row: 35, name: 'impact flags list', pattern: 'GET /api/projects/:projectId/impact-flags', method: 'get', url: (i) => `/api/projects/${i.project}/impact-flags`, action: Action.FLAG_READ, allowed: EVERYONE, success: 200 },
   { row: 36, name: 'impact flag read', pattern: 'GET /api/impact-flags/:id', method: 'get', url: (i) => `/api/impact-flags/${i.flag}`, action: Action.FLAG_READ, allowed: EVERYONE, success: 200 },
   { row: 37, name: 'impact flag resolve (Reviewer only)', pattern: 'POST /api/impact-flags/:id/resolve', method: 'post', url: (i) => `/api/impact-flags/${i.flag}/resolve`, body: () => ({ decision: 'still_valid', expectedToVersion: 2 }), action: Action.FLAG_RESOLVE, allowed: REVIEWERS, success: 200 },
+  { row: 38, name: 'analysis job create', pattern: 'POST /api/requirement-versions/:id/analysis-jobs', method: 'post', url: (i) => `/api/requirement-versions/${i.requirementVersion}/analysis-jobs`, action: Action.AI_ANALYZE, allowed: ANALYSTS, success: 202 },
+  { row: 39, name: 'generation job create', pattern: 'POST /api/requirement-versions/:id/generation-jobs', method: 'post', url: (i) => `/api/requirement-versions/${i.requirementVersion}/generation-jobs`, body: () => ({ count: 2 }), action: Action.AI_GENERATE, allowed: QA_SIDE, success: 202 },
+  { row: 40, name: 'AI job read', pattern: 'GET /api/ai-jobs/:id', method: 'get', url: (i) => `/api/ai-jobs/${i.aiJob}`, action: Action.AI_JOB_READ, allowed: EVERYONE, success: 200 },
+  { row: 41, name: 'AI jobs list', pattern: 'GET /api/projects/:projectId/ai-jobs', method: 'get', url: (i) => `/api/projects/${i.project}/ai-jobs`, action: Action.AI_JOB_READ, allowed: EVERYONE, success: 200 },
   { row: 43, name: 'audit events', pattern: 'GET /api/projects/:projectId/audit-events', method: 'get', url: (i) => `/api/projects/${i.project}/audit-events`, action: Action.AUDIT_READ, allowed: EVERYONE, success: 200 },
   { row: 42, name: 'dashboard', pattern: 'GET /api/projects/:projectId/dashboard', method: 'get', url: (i) => `/api/projects/${i.project}/dashboard`, action: Action.DASHBOARD_READ, allowed: EVERYONE, success: 200 },
   { row: 33, name: 'review create (Owner alone cannot)', pattern: 'POST /api/test-case-versions/:id/reviews', method: 'post', url: (i) => `/api/test-case-versions/${i.testCaseVersion}/reviews`, body: () => ({ decision: 'approved' }), action: Action.REVIEW_CREATE, allowed: REVIEWERS, success: 201 },
@@ -134,7 +140,9 @@ describe('permission matrix on the real routes (PERM 6A, FR-X-001, FR-X-010)', (
     await factory.requirementVersion({ requirementId: flagged.id, createdById: user.re, criteria: [{ code: 'AC-01', text: 'Flagged criterion, reworded' }] });
     await factory.link({ projectId: project.id, testCaseVersionId: tv.id, requirementId: flagged.id, code: 'AC-01' });
     const flag = await factory.flag({ projectId: project.id, testCaseId: testCase.id, testCaseVersionId: tv.id, requirementId: flagged.id });
-    ids = { project: project.id, requirement: requirement.id, requirementVersion: rv.id, testCase: testCase.id, testCaseVersion: tv.id, victim, flag: flag.id };
+    // A completed job (PERM 6A fixture). It is no longer active, so row 38 can still succeed on the same version.
+    const aiJob = await factory.aiJob({ projectId: project.id, requirementId: requirement.id, targetRequirementVersionId: rv.id, requestedById: user.qa, status: 'completed' });
+    ids = { project: project.id, requirement: requirement.id, requirementVersion: rv.id, testCase: testCase.id, testCaseVersion: tv.id, victim, flag: flag.id, aiJob: aiJob.id };
   });
 
   const send = (route: Route, cookie?: string) => {
@@ -221,6 +229,19 @@ describe('permission matrix on the real routes (PERM 6A, FR-X-001, FR-X-010)', (
       await prisma.project.update({ where: { id: ids.project }, data: { status: 'archived', archivedAt: new Date() } });
       const res = await api(app, cookieFor(app, user.re)).post(`/api/projects/${ids.project}/requirements`).send(requirementBody).expect(409);
       expect(res.body.code).toBe('PROJECT_ARCHIVED');
+    });
+
+    it('a Reviewer sending count 11 to generation gets 403, not 400; QA gets 400', async () => {
+      const url = `/api/requirement-versions/${ids.requirementVersion}/generation-jobs`;
+      expect((await api(app, cookieFor(app, user.reviewer)).post(url).send({ count: 11 }).expect(403)).body.code).toBe('FORBIDDEN_ROLE');
+      expect((await api(app, cookieFor(app, user.qa)).post(url).send({ count: 11 }).expect(400)).body.code).toBe('VALIDATION_FAILED');
+    });
+
+    it('analysis in an archived project is 409 PROJECT_ARCHIVED for QA and 403 for a Reviewer', async () => {
+      await factory.archiveProject(ids.project);
+      const url = `/api/requirement-versions/${ids.requirementVersion}/analysis-jobs`;
+      expect((await api(app, cookieFor(app, user.qa)).post(url).expect(409)).body.code).toBe('PROJECT_ARCHIVED');
+      expect((await api(app, cookieFor(app, user.reviewer)).post(url).expect(403)).body.code).toBe('FORBIDDEN_ROLE');
     });
 
     it('a self-reviewer sending a reject without feedback gets 400 before SELF_REVIEW', async () => {

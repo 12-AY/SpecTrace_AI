@@ -1,6 +1,7 @@
 /** Response shapes shared by the API and the web app. Each type is inferred from its schema in schemas/responses.ts. */
 import type { z } from 'zod';
 import type { AiJobStatus } from './enums';
+import type * as A from './schemas/ai-job';
 import type * as R from './schemas/responses';
 
 export type UserDto = z.infer<typeof R.userDtoSchema>;
@@ -26,6 +27,10 @@ export type ChangedCriterionDto = z.infer<typeof R.changedCriterionDtoSchema>;
 export type ImpactFlagDto = z.infer<typeof R.impactFlagDtoSchema>;
 export type ImpactFlagDetailDto = z.infer<typeof R.impactFlagDetailDtoSchema>;
 export type ResolveImpactFlagResult = z.infer<typeof R.resolveImpactFlagResultSchema>;
+export type AiJobListItemDto = z.infer<typeof R.aiJobListItemDtoSchema>;
+export type AiJobDto = z.infer<typeof R.aiJobDtoSchema>;
+export type AnalysisResult = z.infer<typeof A.analysisResultSchema>;
+export type GenerationResult = z.infer<typeof A.generationResultSchema>;
 export type FailedJobSummaryDto = z.infer<typeof R.failedJobSummaryDtoSchema>;
 export type DashboardDto = z.infer<typeof R.dashboardDtoSchema>;
 export type AuditEventDto = z.infer<typeof R.auditEventDtoSchema>;

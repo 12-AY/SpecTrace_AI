@@ -6,4 +6,5 @@ export * from './test-case';
 export * from './review';
 export * from './flag';
 export * from './audit';
+export * from './ai-job';
 export * from './responses';

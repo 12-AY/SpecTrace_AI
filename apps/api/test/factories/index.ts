@@ -1,4 +1,4 @@
-import { PrismaClient, type ImpactFlagDecision, type ProjectRole } from '@prisma/client';
+import { PrismaClient, type ImpactFlagDecision, type Prisma, type ProjectRole } from '@prisma/client';
 import { titleKey } from '@spectrace/shared';
 
 let counter = 0;
@@ -172,10 +172,32 @@ export class Factory {
     return this.prisma.project.update({ where: { id }, data: { status: 'archived', archivedAt: new Date() } });
   }
 
-  /** A finished AI job; a failed one by default (it is no longer active, so the active marker is cleared). */
-  aiJob(opts: { projectId: string; requirementId: string; targetRequirementVersionId: string; requestedById: string; status?: 'completed' | 'failed'; errorCode?: string; finishedAt?: Date; type?: 'analysis' | 'generation' }) {
+  /**
+   * An AI job in any state; a failed one by default. Only queued and processing jobs hold the active marker, and the
+   * columns that go with each state (result, error code, finished_at) are filled as the CHECKs require.
+   */
+  aiJob(opts: {
+    projectId: string;
+    requirementId: string;
+    targetRequirementVersionId: string;
+    requestedById: string;
+    status?: 'queued' | 'processing' | 'completed' | 'failed';
+    errorCode?: string;
+    finishedAt?: Date;
+    type?: 'analysis' | 'generation';
+    attempts?: number;
+    queuedAt?: Date;
+    result?: Prisma.InputJsonValue;
+    requestedCount?: number;
+  }) {
     const type = opts.type ?? 'analysis';
     const status = opts.status ?? 'failed';
+    const active = status === 'queued' || status === 'processing';
+    const placeholderId = '00000000-0000-4000-8000-000000000000';
+    const defaultResult =
+      type === 'analysis'
+        ? { findings: [], droppedCodes: [] }
+        : { requested: 3, versionIds: [placeholderId], testCaseIds: [placeholderId], droppedDrafts: 0, droppedCodes: [] };
     return this.prisma.aiJob.create({
       data: {
         projectId: opts.projectId,
@@ -183,12 +205,15 @@ export class Factory {
         targetRequirementVersionId: opts.targetRequirementVersionId,
         requestedById: opts.requestedById,
         type,
-        requestedCount: type === 'generation' ? 3 : null,
+        requestedCount: type === 'generation' ? (opts.requestedCount ?? 3) : null,
         status,
-        activeMarker: null,
+        attempts: opts.attempts ?? (status === 'queued' ? 0 : 1),
+        activeMarker: active ? true : null,
+        result: status === 'completed' ? (opts.result ?? defaultResult) : undefined,
         errorCode: status === 'failed' ? (opts.errorCode ?? 'PROVIDER_ERROR') : null,
-        startedAt: new Date(),
-        finishedAt: opts.finishedAt ?? new Date(),
+        queuedAt: opts.queuedAt,
+        startedAt: status === 'queued' ? null : new Date(),
+        finishedAt: active ? null : (opts.finishedAt ?? new Date()),
       },
     });
   }

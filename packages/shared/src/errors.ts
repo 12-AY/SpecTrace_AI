@@ -54,8 +54,20 @@ export const JOB_ERROR_CODES = [
   'NOT_CURRENT',
   'TARGET_ARCHIVED',
   'NO_VALID_CRITERIA',
+  'WORKER_ERROR',
 ] as const;
 export type JobErrorCode = (typeof JOB_ERROR_CODES)[number];
+
+/** The only text ever stored in ai_job.error_message (FR-AI-014): provider output never reaches it. */
+export const JOB_ERROR_MESSAGES: Record<JobErrorCode, string> = {
+  INVALID_OUTPUT: 'The AI response did not match the expected format.',
+  PROVIDER_TIMEOUT: 'The AI provider did not respond within 60 seconds.',
+  PROVIDER_ERROR: 'The AI provider returned an error.',
+  NOT_CURRENT: 'The requirement changed before the drafts were saved. Request generation again on the current version.',
+  TARGET_ARCHIVED: 'The project or requirement was archived before the result was saved.',
+  NO_VALID_CRITERIA: 'None of the generated drafts cited a criterion of this requirement version.',
+  WORKER_ERROR: 'The job stopped because of a server error or restart.',
+};
 
 /** Warnings carried in successful response bodies. */
 export const WARNING_CODES = ['NO_REVIEWER', 'NO_CRITERIA_CHANGE'] as const;

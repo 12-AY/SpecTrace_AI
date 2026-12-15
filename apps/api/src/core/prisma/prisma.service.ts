@@ -1,4 +1,4 @@
-import { Inject, Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, OnApplicationShutdown, OnModuleInit } from '@nestjs/common';
 import { Prisma, PrismaClient } from '@prisma/client';
 import { AppConfig, CONFIG } from '../config/env';
 
@@ -8,7 +8,7 @@ export type Tx = Prisma.TransactionClient;
 export const TX_OPTIONS = { timeout: 10_000, maxWait: 5_000 } as const;
 
 @Injectable()
-export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
+export class PrismaService extends PrismaClient implements OnModuleInit, OnApplicationShutdown {
   constructor(@Inject(CONFIG) config: AppConfig) {
     super({ datasourceUrl: config.DATABASE_URL });
   }
@@ -17,7 +17,8 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
     await this.$connect();
   }
 
-  async onModuleDestroy(): Promise<void> {
+  /** After every onModuleDestroy, so the AI job runner has stopped writing before the connection closes. */
+  async onApplicationShutdown(): Promise<void> {
     await this.$disconnect();
   }
 
