@@ -1,0 +1,19 @@
+date: 2026-12-17T22:29:08+02:00
+commit run: 9b31782 (branch p2-ai-features), triggered with: gh workflow run ci.yml --ref p2-ai-features
+run: https://github.com/12-AY/SpecTrace_AI/actions/runs/50149465872
+-----
+e2e: success  steps: Set up job=success; Initialize containers=success; Run actions/checkout@v4=success; Run actions/setup-node@v4=success; Run npm ci=success; Run npm run build:shared=success; Run npm run db:generate=success; Run npm run build -w @spectrace/api=success; Run npm run db:deploy -w @spectrace/api=success; Start the API=success; Run npx playwright install --with-deps chromium=success; Run npx playwright test=success; Run actions/upload-artifact@v4=success; Post Run actions/setup-node@v4=success; Post Run actions/checkout@v4=success; Stop containers=success; Complete job=success
+perf: success  steps: Set up job=success; Initialize containers=success; Run actions/checkout@v4=success; Run actions/setup-node@v4=success; Run npm ci=success; Run npm run build:shared=success; Run npm run db:generate=success; Run npm run build -w @spectrace/api=success; Run npm run db:deploy -w @spectrace/api=success; Run npm run db:seed -w @spectrace/api=success; Start the API=success; Run npm run perf -w @spectrace/api=success; Post Run actions/setup-node@v4=success; Post Run actions/checkout@v4=success; Stop containers=success; Complete job=success
+test: success  steps: Set up job=success; Initialize containers=success; Run actions/checkout@v4=success; Run actions/setup-node@v4=success; Run npm ci=success; Build shared package=success; Generate Prisma client=success; Lint=success; Typecheck=success; Unit tests (shared)=success; Web component tests=success; API tests with coverage gate (postgres:16)=success; Upload coverage=success; OpenAPI is current and valid=success; Post Run actions/setup-node@v4=success; Post Run actions/checkout@v4=success; Stop containers=success; Complete job=success
+-----
+key results from the log (gh run view 50149465872 --log):
+test | Unit tests (shared) | Tests:       84 passed, 84 total
+test | Web component tests |       Tests  98 passed (98)
+test | API tests with coverage gate (postgres:16) | Statements   : 97.45% ( 1109/1138 )
+test | API tests with coverage gate (postgres:16) | Lines        : 99.78% ( 941/943 )
+test | API tests with coverage gate (postgres:16) | Test Suites: 43 passed, 43 total
+test | API tests with coverage gate (postgres:16) | Tests:       1510 passed, 1510 total
+e2e | playwright |   10 skipped
+e2e | playwright |   44 passed (1.3m)
+perf | every scenario ok; highest p95 17.2 ms (targets 300/500 ms)
+full log: not saved in the repo; open the run URL above.

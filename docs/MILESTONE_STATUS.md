@@ -1,15 +1,15 @@
 # Milestone status against the course rules
 
-Checked on 2026-12-17 (updated after the no-database work from the Opus plan) against `docs/Project_Rules_and_Milestones.docx`, at commit `bcd6b9a` on branch `p2-ai-features`. Legend: **DONE** = evidence exists in the repository; **PARTIAL** = built, but evidence or a piece is missing; **MISSING** = nothing in the repository.
+Checked on 2026-12-17 (updated after the no-database work from the Opus plan) against `docs/Project_Rules_and_Milestones.docx`, at commit `9b31782` on branch `p2-ai-features`. Legend: **DONE** = evidence exists in the repository; **PARTIAL** = built, but evidence or a piece is missing; **MISSING** = nothing in the repository.
 
-What I re-ran today: shared tests (84 passing) and web component tests (98 passing). What I did **not** re-run: the API suites (need PostgreSQL, which is not running here) and Playwright. Their numbers below come from `docs/P1_EVIDENCE.md` (2026-12-08) and predate the P2 work.
+What I re-ran today: shared tests (84 passing) and web component tests (98 passing) locally, and the full CI workflow on GitHub (run 50149465872, commit `9b31782`, all three jobs green: API 43 suites / 1510 tests, Playwright 44 passed / 10 skipped, perf p95 at most 17.2 ms; summary in `evidence/quality/ci-run-50149465872.txt`). CI runs on Linux with a PostgreSQL service container, so it is not a Docker Compose run. What I did **not** re-run locally: the API suites and Playwright (no PostgreSQL on this machine).
 
 ## Summary
 
 | | Count |
 |---|---|
-| DONE | 26 |
-| PARTIAL | 8 |
+| DONE | 27 |
+| PARTIAL | 7 |
 | MISSING | 5 |
 
 The product itself (J1-J3, API, data, security, tests) is ahead of the milestones. What we are behind on is **evidence and packaging**: a version tag, the diagnosis case, the test-run evidence (needs a database), slides, cross-browser checks and a clean-checkout setup run.
@@ -58,7 +58,7 @@ The product itself (J1-J3, API, data, security, tests) is ahead of the milestone
 | Accessibility checks | DONE | axe (WCAG 2.1 A/AA) on 9 screens, no serious or critical findings |
 | Keyboard behaviour | PARTIAL | J1 and the empty-form submit are keyboard-driven. `apps/web/e2e/keyboard-j2-j3.spec.ts` is written (type-checked, lint-clean, lists) but **not yet run** (needs a database). |
 | Compatibility checks | MISSING | Chromium only. Firefox and WebKit projects added to `playwright.config.ts` (`PW_ALL_BROWSERS=1`) but not run; no phone test. |
-| Regression checks | DONE | shared 84, web 98 (re-run today); API 36 suites / 1168 tests and 39 Playwright (2026-12-08, not re-run) |
+| Regression checks | DONE | shared 84, web 98; API 43 suites / 1510 tests (99.78% line coverage); Playwright 44 passed, 10 skipped (desktop and mobile, Chromium). Run on GitHub CI 2026-12-17, `evidence/quality/ci-run-50149465872.txt`. Not re-run on this machine. |
 | Positive and negative tests | DONE | permission matrix over every route, IDOR suite, validation cases |
 | Business-rule test | DONE | no self-review, reject needs feedback, approval does not carry to a new version, no review of a non-current version |
 | Relevant threats listed | DONE | `evidence/security/THREATS.md`: 16 threats mapped to code and tests, with gaps. Suite output not re-run (no database). |
@@ -81,7 +81,7 @@ The product itself (J1-J3, API, data, security, tests) is ahead of the milestone
 | Presentation slides | MISSING | None in the repository |
 | Concise demo script | PARTIAL | `docs/DEMO_SCRIPT.md` drafted (about 8 minutes); not yet rehearsed or timed |
 | Individual contributions and defense readiness | MISSING | Not recorded anywhere. Report section 15 has a table to fill in. |
-| CI has run | PARTIAL | `.github/workflows/ci.yml` is written; never run on GitHub |
+| CI has run | DONE | Run 50149465872 on `p2-ai-features` at `9b31782`: test, e2e and perf all succeeded. Summary in `evidence/quality/ci-run-50149465872.txt`; full log is only at the run link. |
 
 ## Beyond the minimum (not required by the rules)
 
@@ -90,7 +90,7 @@ Not built and optional: P2-4 (Redis/BullMQ worker; the in-process runner is the 
 
 ## Suggested order to close the gaps
 
-1. Run the API suites and Playwright again on the current commit; save the output under `evidence/quality/`.
+1. Run the API suites and Playwright locally with Docker or PostgreSQL and save the output under `evidence/quality/` (the CI run covers the same suites on Linux, so this now adds the local and Docker evidence).
 2. Write the insufficient-evidence diagnosis case (pick a real failure, record what the first log shows, what is missing, what extra evidence settles it).
 3. Write the threat list and map each threat to its control and test (`evidence/security/`).
 4. Save before/after output for one fixed defect (`evidence/ui/` or `evidence/http/`).
