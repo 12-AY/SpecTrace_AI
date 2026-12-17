@@ -1,0 +1,1356 @@
+date: 2026-12-17T22:21:03+02:00
+commit: bcd6b9a
+os: MINGW64_NT-10.0-26300 / Windows 11
+node: v24.18.0
+command: (apps/web) npx vitest run src/test/app.test.tsx -t "focus"   [AppShell.tsx temporarily set back to the pre-fix effect from before f2d7ef5]
+-----
+
+ RUN  v2.1.9 C:/Users/User/Documents/projects/SpecTrace_AI/apps/web
+
+stderr | src/test/app.test.tsx > authentication > a wrong password shows the server message in a focused alert
+You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ ❯ src/test/app.test.tsx (14 tests | 2 failed | 11 skipped) 554ms
+   ✓ authentication > a wrong password shows the server message in a focused alert 470ms
+   × projects and the project shell > leaves focus at the top on first load, so Tab reaches the skip link, and moves it to main after navigating 44ms
+     → expect(element).toHaveFocus()
+
+Expected element with focus:
+  <body>
+  <div>
+    <a
+      class="skip-link"
+      href="#main"
+    >
+      Skip to content
+    </a>
+    <header
+      class="app-header"
+    >
+      <a
+        class="brand"
+        href="/projects"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-waypoints"
+          fill="none"
+          height="20"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="20"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="m10.586 5.414-5.172 5.172"
+          />
+          <path
+            d="m18.586 13.414-5.172 5.172"
+          />
+          <path
+            d="M6 12h12"
+          />
+          <circle
+            cx="12"
+            cy="20"
+            r="2"
+          />
+          <circle
+            cx="12"
+            cy="4"
+            r="2"
+          />
+          <circle
+            cx="20"
+            cy="12"
+            r="2"
+          />
+          <circle
+            cx="4"
+            cy="12"
+            r="2"
+          />
+        </svg>
+        SpecTrace AI
+      </a>
+      <span>
+        Ann
+      </span>
+      <button
+        class="secondary"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-log-out"
+          fill="none"
+          height="16"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="16"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="m16 17 5-5-5-5"
+          />
+          <path
+            d="M21 12H9"
+          />
+          <path
+            d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"
+          />
+        </svg>
+        Sign out
+      </button>
+    </header>
+    <main
+      id="main"
+      tabindex="-1"
+    >
+      <div
+        class="project"
+      >
+        <header
+          class="project-header"
+        >
+          <h1>
+            Banking
+          </h1>
+        </header>
+        <nav
+          aria-label="Project"
+          class="project-nav"
+        >
+          <a
+            class=""
+            href="/projects/00000000-0000-4000-8000-000000000100/dashboard"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-layout-dashboard"
+              fill="none"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="16"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <rect
+                height="9"
+                rx="1"
+                width="7"
+                x="3"
+                y="3"
+              />
+              <rect
+                height="5"
+                rx="1"
+                width="7"
+                x="14"
+                y="3"
+              />
+              <rect
+                height="9"
+                rx="1"
+                width="7"
+                x="14"
+                y="12"
+              />
+              <rect
+                height="5"
+                rx="1"
+                width="7"
+                x="3"
+                y="16"
+              />
+            </svg>
+            Dashboard
+          </a>
+          <a
+            class=""
+            href="/projects/00000000-0000-4000-8000-000000000100/requirements"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-file-text"
+              fill="none"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="16"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
+              />
+              <path
+                d="M14 2v5a1 1 0 0 0 1 1h5"
+              />
+              <path
+                d="M10 9H8"
+              />
+              <path
+                d="M16 13H8"
+              />
+              <path
+                d="M16 17H8"
+              />
+            </svg>
+            Requirements
+          </a>
+          <a
+            class=""
+            href="/projects/00000000-0000-4000-8000-000000000100/test-cases"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-flask-conical"
+              fill="none"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="16"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"
+              />
+              <path
+                d="M6.453 15h11.094"
+              />
+              <path
+                d="M8.5 2h7"
+              />
+            </svg>
+            Test cases
+          </a>
+          <a
+            class=""
+            href="/projects/00000000-0000-4000-8000-000000000100/flags"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-flag"
+              fill="none"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="16"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"
+              />
+            </svg>
+            Flags
+          </a>
+          <a
+            class=""
+            href="/projects/00000000-0000-4000-8000-000000000100/ai-jobs"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-sparkles lucide-stars"
+              fill="none"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="16"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"
+              />
+              <path
+                d="M20 2v4"
+              />
+              <path
+                d="M22 4h-4"
+              />
+              <circle
+                cx="4"
+                cy="20"
+                r="2"
+              />
+            </svg>
+            AI jobs
+          </a>
+          <a
+            aria-current="page"
+            class="active"
+            href="/projects/00000000-0000-4000-8000-000000000100/members"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-users"
+              fill="none"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="16"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"
+              />
+              <path
+                d="M16 3.128a4 4 0 0 1 0 7.744"
+              />
+              <path
+                d="M22 21v-2a4 4 0 0 0-3-3.87"
+              />
+              <circle
+                cx="9"
+                cy="7"
+                r="4"
+              />
+            </svg>
+            Members
+          </a>
+          <a
+            class=""
+            href="/projects/00000000-0000-4000-8000-000000000100/audit"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-rotate-ccw-clock lucide-history"
+              fill="none"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="16"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"
+              />
+              <path
+                d="M3 3v5h5"
+              />
+              <path
+                d="M12 7v5l4 2"
+              />
+            </svg>
+            Audit
+          </a>
+        </nav>
+        <section>
+          <h2>
+            Members
+          </h2>
+          <div
+            aria-busy="true"
+            class="state loading"
+            role="status"
+          >
+            Loading…
+          </div>
+        </section>
+      </div>
+    </main>
+    <section
+      aria-atomic="false"
+      aria-label="Notifications alt+T"
+      aria-live="polite"
+      aria-relevant="additions text"
+      data-react-aria-top-layer="true"
+      tabindex="-1"
+    />
+  </div>
+</body>
+Received element with focus:
+  <main
+  id="main"
+  tabindex="-1"
+>
+  <div
+    class="project"
+  >
+    <header
+      class="project-header"
+    >
+      <h1>
+        Banking
+      </h1>
+    </header>
+    <nav
+      aria-label="Project"
+      class="project-nav"
+    >
+      <a
+        class=""
+        href="/projects/00000000-0000-4000-8000-000000000100/dashboard"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-layout-dashboard"
+          fill="none"
+          height="16"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="16"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <rect
+            height="9"
+            rx="1"
+            width="7"
+            x="3"
+            y="3"
+          />
+          <rect
+            height="5"
+            rx="1"
+            width="7"
+            x="14"
+            y="3"
+          />
+          <rect
+            height="9"
+            rx="1"
+            width="7"
+            x="14"
+            y="12"
+          />
+          <rect
+            height="5"
+            rx="1"
+            width="7"
+            x="3"
+            y="16"
+          />
+        </svg>
+        Dashboard
+      </a>
+      <a
+        class=""
+        href="/projects/00000000-0000-4000-8000-000000000100/requirements"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-file-text"
+          fill="none"
+          height="16"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="16"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
+          />
+          <path
+            d="M14 2v5a1 1 0 0 0 1 1h5"
+          />
+          <path
+            d="M10 9H8"
+          />
+          <path
+            d="M16 13H8"
+          />
+          <path
+            d="M16 17H8"
+          />
+        </svg>
+        Requirements
+      </a>
+      <a
+        class=""
+        href="/projects/00000000-0000-4000-8000-000000000100/test-cases"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-flask-conical"
+          fill="none"
+          height="16"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="16"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"
+          />
+          <path
+            d="M6.453 15h11.094"
+          />
+          <path
+            d="M8.5 2h7"
+          />
+        </svg>
+        Test cases
+      </a>
+      <a
+        class=""
+        href="/projects/00000000-0000-4000-8000-000000000100/flags"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-flag"
+          fill="none"
+          height="16"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="16"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"
+          />
+        </svg>
+        Flags
+      </a>
+      <a
+        class=""
+        href="/projects/00000000-0000-4000-8000-000000000100/ai-jobs"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-sparkles lucide-stars"
+          fill="none"
+          height="16"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="16"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"
+          />
+          <path
+            d="M20 2v4"
+          />
+          <path
+            d="M22 4h-4"
+          />
+          <circle
+            cx="4"
+            cy="20"
+            r="2"
+          />
+        </svg>
+        AI jobs
+      </a>
+      <a
+        aria-current="page"
+        class="active"
+        href="/projects/00000000-0000-4000-8000-000000000100/members"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-users"
+          fill="none"
+          height="16"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="16"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"
+          />
+          <path
+            d="M16 3.128a4 4 0 0 1 0 7.744"
+          />
+          <path
+            d="M22 21v-2a4 4 0 0 0-3-3.87"
+          />
+          <circle
+            cx="9"
+            cy="7"
+            r="4"
+          />
+        </svg>
+        Members
+      </a>
+      <a
+        class=""
+        href="/projects/00000000-0000-4000-8000-000000000100/audit"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-rotate-ccw-clock lucide-history"
+          fill="none"
+          height="16"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="16"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"
+          />
+          <path
+            d="M3 3v5h5"
+          />
+          <path
+            d="M12 7v5l4 2"
+          />
+        </svg>
+        Audit
+      </a>
+    </nav>
+    <section>
+      <h2>
+        Members
+      </h2>
+      <div
+        aria-busy="true"
+        class="state loading"
+        role="status"
+      >
+        Loading…
+      </div>
+    </section>
+  </div>
+</main>
+   × projects and the project shell > a redirect during page load does not move focus past the skip link 40ms
+     → expect(element).toHaveFocus()
+
+Expected element with focus:
+  <a
+  class="skip-link"
+  href="#main"
+>
+  Skip to content
+</a>
+Received element with focus:
+  <button
+  type="button"
+>
+  New project
+</button>
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/app.test.tsx > projects and the project shell > leaves focus at the top on first load, so Tab reaches the skip link, and moves it to main after navigating
+Error: expect(element).toHaveFocus()
+
+Expected element with focus:
+  <body>
+  <div>
+    <a
+      class="skip-link"
+      href="#main"
+    >
+      Skip to content
+    </a>
+    <header
+      class="app-header"
+    >
+      <a
+        class="brand"
+        href="/projects"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-waypoints"
+          fill="none"
+          height="20"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="20"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="m10.586 5.414-5.172 5.172"
+          />
+          <path
+            d="m18.586 13.414-5.172 5.172"
+          />
+          <path
+            d="M6 12h12"
+          />
+          <circle
+            cx="12"
+            cy="20"
+            r="2"
+          />
+          <circle
+            cx="12"
+            cy="4"
+            r="2"
+          />
+          <circle
+            cx="20"
+            cy="12"
+            r="2"
+          />
+          <circle
+            cx="4"
+            cy="12"
+            r="2"
+          />
+        </svg>
+        SpecTrace AI
+      </a>
+      <span>
+        Ann
+      </span>
+      <button
+        class="secondary"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-log-out"
+          fill="none"
+          height="16"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="16"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="m16 17 5-5-5-5"
+          />
+          <path
+            d="M21 12H9"
+          />
+          <path
+            d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"
+          />
+        </svg>
+        Sign out
+      </button>
+    </header>
+    <main
+      id="main"
+      tabindex="-1"
+    >
+      <div
+        class="project"
+      >
+        <header
+          class="project-header"
+        >
+          <h1>
+            Banking
+          </h1>
+        </header>
+        <nav
+          aria-label="Project"
+          class="project-nav"
+        >
+          <a
+            class=""
+            href="/projects/00000000-0000-4000-8000-000000000100/dashboard"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-layout-dashboard"
+              fill="none"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="16"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <rect
+                height="9"
+                rx="1"
+                width="7"
+                x="3"
+                y="3"
+              />
+              <rect
+                height="5"
+                rx="1"
+                width="7"
+                x="14"
+                y="3"
+              />
+              <rect
+                height="9"
+                rx="1"
+                width="7"
+                x="14"
+                y="12"
+              />
+              <rect
+                height="5"
+                rx="1"
+                width="7"
+                x="3"
+                y="16"
+              />
+            </svg>
+            Dashboard
+          </a>
+          <a
+            class=""
+            href="/projects/00000000-0000-4000-8000-000000000100/requirements"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-file-text"
+              fill="none"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="16"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
+              />
+              <path
+                d="M14 2v5a1 1 0 0 0 1 1h5"
+              />
+              <path
+                d="M10 9H8"
+              />
+              <path
+                d="M16 13H8"
+              />
+              <path
+                d="M16 17H8"
+              />
+            </svg>
+            Requirements
+          </a>
+          <a
+            class=""
+            href="/projects/00000000-0000-4000-8000-000000000100/test-cases"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-flask-conical"
+              fill="none"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="16"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"
+              />
+              <path
+                d="M6.453 15h11.094"
+              />
+              <path
+                d="M8.5 2h7"
+              />
+            </svg>
+            Test cases
+          </a>
+          <a
+            class=""
+            href="/projects/00000000-0000-4000-8000-000000000100/flags"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-flag"
+              fill="none"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="16"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"
+              />
+            </svg>
+            Flags
+          </a>
+          <a
+            class=""
+            href="/projects/00000000-0000-4000-8000-000000000100/ai-jobs"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-sparkles lucide-stars"
+              fill="none"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="16"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"
+              />
+              <path
+                d="M20 2v4"
+              />
+              <path
+                d="M22 4h-4"
+              />
+              <circle
+                cx="4"
+                cy="20"
+                r="2"
+              />
+            </svg>
+            AI jobs
+          </a>
+          <a
+            aria-current="page"
+            class="active"
+            href="/projects/00000000-0000-4000-8000-000000000100/members"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-users"
+              fill="none"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="16"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"
+              />
+              <path
+                d="M16 3.128a4 4 0 0 1 0 7.744"
+              />
+              <path
+                d="M22 21v-2a4 4 0 0 0-3-3.87"
+              />
+              <circle
+                cx="9"
+                cy="7"
+                r="4"
+              />
+            </svg>
+            Members
+          </a>
+          <a
+            class=""
+            href="/projects/00000000-0000-4000-8000-000000000100/audit"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-rotate-ccw-clock lucide-history"
+              fill="none"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="16"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"
+              />
+              <path
+                d="M3 3v5h5"
+              />
+              <path
+                d="M12 7v5l4 2"
+              />
+            </svg>
+            Audit
+          </a>
+        </nav>
+        <section>
+          <h2>
+            Members
+          </h2>
+          <div
+            aria-busy="true"
+            class="state loading"
+            role="status"
+          >
+            Loading…
+          </div>
+        </section>
+      </div>
+    </main>
+    <section
+      aria-atomic="false"
+      aria-label="Notifications alt+T"
+      aria-live="polite"
+      aria-relevant="additions text"
+      data-react-aria-top-layer="true"
+      tabindex="-1"
+    />
+  </div>
+</body>
+Received element with focus:
+  <main
+  id="main"
+  tabindex="-1"
+>
+  <div
+    class="project"
+  >
+    <header
+      class="project-header"
+    >
+      <h1>
+        Banking
+      </h1>
+    </header>
+    <nav
+      aria-label="Project"
+      class="project-nav"
+    >
+      <a
+        class=""
+        href="/projects/00000000-0000-4000-8000-000000000100/dashboard"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-layout-dashboard"
+          fill="none"
+          height="16"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="16"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <rect
+            height="9"
+            rx="1"
+            width="7"
+            x="3"
+            y="3"
+          />
+          <rect
+            height="5"
+            rx="1"
+            width="7"
+            x="14"
+            y="3"
+          />
+          <rect
+            height="9"
+            rx="1"
+            width="7"
+            x="14"
+            y="12"
+          />
+          <rect
+            height="5"
+            rx="1"
+            width="7"
+            x="3"
+            y="16"
+          />
+        </svg>
+        Dashboard
+      </a>
+      <a
+        class=""
+        href="/projects/00000000-0000-4000-8000-000000000100/requirements"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-file-text"
+          fill="none"
+          height="16"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="16"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
+          />
+          <path
+            d="M14 2v5a1 1 0 0 0 1 1h5"
+          />
+          <path
+            d="M10 9H8"
+          />
+          <path
+            d="M16 13H8"
+          />
+          <path
+            d="M16 17H8"
+          />
+        </svg>
+        Requirements
+      </a>
+      <a
+        class=""
+        href="/projects/00000000-0000-4000-8000-000000000100/test-cases"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-flask-conical"
+          fill="none"
+          height="16"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="16"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"
+          />
+          <path
+            d="M6.453 15h11.094"
+          />
+          <path
+            d="M8.5 2h7"
+          />
+        </svg>
+        Test cases
+      </a>
+      <a
+        class=""
+        href="/projects/00000000-0000-4000-8000-000000000100/flags"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-flag"
+          fill="none"
+          height="16"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="16"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"
+          />
+        </svg>
+        Flags
+      </a>
+      <a
+        class=""
+        href="/projects/00000000-0000-4000-8000-000000000100/ai-jobs"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-sparkles lucide-stars"
+          fill="none"
+          height="16"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="16"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"
+          />
+          <path
+            d="M20 2v4"
+          />
+          <path
+            d="M22 4h-4"
+          />
+          <circle
+            cx="4"
+            cy="20"
+            r="2"
+          />
+        </svg>
+        AI jobs
+      </a>
+      <a
+        aria-current="page"
+        class="active"
+        href="/projects/00000000-0000-4000-8000-000000000100/members"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-users"
+          fill="none"
+          height="16"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="16"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"
+          />
+          <path
+            d="M16 3.128a4 4 0 0 1 0 7.744"
+          />
+          <path
+            d="M22 21v-2a4 4 0 0 0-3-3.87"
+          />
+          <circle
+            cx="9"
+            cy="7"
+            r="4"
+          />
+        </svg>
+        Members
+      </a>
+      <a
+        class=""
+        href="/projects/00000000-0000-4000-8000-000000000100/audit"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-rotate-ccw-clock lucide-history"
+          fill="none"
+          height="16"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="16"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"
+          />
+          <path
+            d="M3 3v5h5"
+          />
+          <path
+            d="M12 7v5l4 2"
+          />
+        </svg>
+        Audit
+      </a>
+    </nav>
+    <section>
+      <h2>
+        Members
+      </h2>
+      <div
+        aria-busy="true"
+        class="state loading"
+        role="status"
+      >
+        Loading…
+      </div>
+    </section>
+  </div>
+</main>
+ ❯ src/test/app.test.tsx:81:27
+     79|     renderApp(`/projects/${PID}/members`);
+     80|     await screen.findByRole('navigation', { name: 'Project' });
+     81|     expect(document.body).toHaveFocus();
+       |                           ^
+     82|     await userEvent.tab();
+     83|     expect(screen.getByRole('link', { name: 'Skip to content' })).toHa…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/test/app.test.tsx > projects and the project shell > a redirect during page load does not move focus past the skip link
+Error: expect(element).toHaveFocus()
+
+Expected element with focus:
+  <a
+  class="skip-link"
+  href="#main"
+>
+  Skip to content
+</a>
+Received element with focus:
+  <button
+  type="button"
+>
+  New project
+</button>
+ ❯ src/test/app.test.tsx:94:67
+     92|     await screen.findByRole('heading', { name: 'Projects' });
+     93|     await userEvent.tab();
+     94|     expect(screen.getByRole('link', { name: 'Skip to content' })).toHa…
+       |                                                                   ^
+     95|   });
+     96| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed | 11 skipped (14)
+   Start at  22:21:05
+   Duration  3.03s (transform 304ms, setup 140ms, collect 1.37s, tests 554ms, environment 565ms, prepare 140ms)
+

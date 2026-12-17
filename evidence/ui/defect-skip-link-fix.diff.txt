@@ -1,0 +1,115 @@
+commit f2d7ef5d24af678fc918b2e1e47b91a7757f3529
+Author: 12-AY <am50088675@gmail.com>
+Date:   Thu Dec 10 22:15:15 2026 +0200
+
+    fix(web): keep focus at the top on page load so Tab reaches the skip link
+    
+    The shell moved focus to main on the first render too, so the first Tab
+    missed the skip link. Focus now moves only on navigation after load.
+    
+    Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+diff --git a/apps/web/e2e/keyboard.spec.ts b/apps/web/e2e/keyboard.spec.ts
+index 9e01a4a..69c1206 100644
+--- a/apps/web/e2e/keyboard.spec.ts
++++ b/apps/web/e2e/keyboard.spec.ts
+@@ -13,11 +13,11 @@ test('skip link, filters, paging and the detail page by keyboard', async ({ page
+   await loginAs(page, 'owner');
+   const pid = await firstProjectId(page);
+   await page.goto(`/projects/${pid}/requirements`);
+-  await page.getByRole('link').first().waitFor();
++  await page.getByRole('table').waitFor();
+ 
+-  // The shell moves focus to main after navigation, so walk back to the top with Shift+Tab: the skip link must be reachable and show a focus ring.
++  // After a page load the first Tab lands on the skip link.
+   const skip = page.getByRole('link', { name: 'Skip to content' });
+-  for (let i = 0; i < 15 && !(await skip.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Shift+Tab');
++  await page.keyboard.press('Tab');
+   await expect(skip).toBeFocused();
+   expect(await hasFocusRing(page)).toBe(true);
+   await page.keyboard.press('Enter');
+diff --git a/apps/web/src/AppShell.tsx b/apps/web/src/AppShell.tsx
+index 8d2c6e8..ff674bf 100644
+--- a/apps/web/src/AppShell.tsx
++++ b/apps/web/src/AppShell.tsx
+@@ -1,8 +1,8 @@
+ import { useEffect, useRef } from 'react';
+-import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
++import { Link, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
+ import { useLogout, useMe } from './api/hooks';
+ 
+-/** Skip link, header with the signed-in user, and the page landmark. Focus moves to the main region on route change. */
++/** Skip link, header with the signed-in user, and the page landmark. Focus moves to the main region on route change, not on first load. */
+ export function AppShell() {
+   const me = useMe();
+   const logout = useLogout();
+@@ -10,9 +10,18 @@ export function AppShell() {
+   const location = useLocation();
+   const main = useRef<HTMLElement>(null);
+ 
++  const navigationType = useNavigationType();
++  // A page load or refresh arrives as POP. Focus then stays at the top, also through redirects (REPLACE), so Tab reaches the skip link.
++  const onPageLoad = useRef(navigationType === 'POP');
++  const lastPath = useRef<string | null>(null);
++
+   useEffect(() => {
+-    main.current?.focus();
+-  }, [location.pathname]);
++    // Comparing paths, not counting runs, keeps this right under StrictMode's double effects.
++    if (lastPath.current === location.pathname) return;
++    if (lastPath.current !== null && navigationType !== 'REPLACE') onPageLoad.current = false;
++    lastPath.current = location.pathname;
++    if (!onPageLoad.current) main.current?.focus();
++  }, [location.pathname, navigationType]);
+ 
+   return (
+     <>
+diff --git a/apps/web/src/test/app.test.tsx b/apps/web/src/test/app.test.tsx
+index 8f59549..b2fbbe1 100644
+--- a/apps/web/src/test/app.test.tsx
++++ b/apps/web/src/test/app.test.tsx
+@@ -69,6 +69,31 @@ describe('authentication', () => {
+ describe('projects and the project shell', () => {
+   const authed = { 'GET /auth/me': { body: me } };
+ 
++  it('leaves focus at the top on first load, so Tab reaches the skip link, and moves it to main after navigating', async () => {
++    mockApi({
++      ...authed,
++      'GET /projects': { body: { items: [], page: 1, pageSize: 20, total: 0 } },
++      [`GET /projects/${PID}`]: { body: project(['qa_engineer']) },
++      [`GET /projects/${PID}/members`]: { body: { items: [], page: 1, pageSize: 20, total: 0 } },
++    });
++    renderApp(`/projects/${PID}/members`);
++    await screen.findByRole('navigation', { name: 'Project' });
++    expect(document.body).toHaveFocus();
++    await userEvent.tab();
++    expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveFocus();
++
++    await userEvent.click(screen.getByRole('link', { name: 'SpecTrace AI' }));
++    await waitFor(() => expect(document.getElementById('main')).toHaveFocus());
++  });
++
++  it('a redirect during page load does not move focus past the skip link', async () => {
++    mockApi({ ...authed, 'GET /projects': { body: { items: [], page: 1, pageSize: 20, total: 0 } } });
++    renderApp('/');
++    await screen.findByRole('heading', { name: 'Projects' });
++    await userEvent.tab();
++    expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveFocus();
++  });
++
+   it('lists projects with the caller\'s roles and an empty state when there are none', async () => {
+     mockApi({ ...authed, 'GET /projects': { body: { items: [project(['owner', 'reviewer'])], page: 1, pageSize: 20, total: 1 } } });
+     renderApp('/projects');
+diff --git a/docs/P1_EVIDENCE.md b/docs/P1_EVIDENCE.md
+index e9effb3..530520a 100644
+--- a/docs/P1_EVIDENCE.md
++++ b/docs/P1_EVIDENCE.md
+@@ -39,7 +39,7 @@ Latency detail (ms, p95): lists 16.4 to 17.4, dashboard 17.3, create requirement
+ 
+ ## Known gaps
+ 
+-- The skip-link check is weaker than planned. After a page load the first Tab key press lands inside the main area, not on the skip link, so `keyboard.spec.ts` walks back with Shift+Tab to reach it. Cause not found.
++- Skip link, fixed 2026-12-10: the shell moved focus to main on page load, so the first Tab missed the link. Checked with web component tests and a one-off Chromium run against a faked API. The full Playwright suite, including the updated `keyboard.spec.ts`, then ran against the real API on 2026-12-10: 39 passing, 7 skipped on purpose.
+ - J3 items not covered in the browser: the SELF_REVIEW message for the owner, and a QA edit after approval producing a draft (both are covered by API tests).
+ - A keyboard-only run of J2 and J3 was not written; only J1 browsing and the empty-form submit are keyboard-driven.
+ - Playwright runs Chromium only, on one machine. Firefox, Safari and a real phone were not tried.

@@ -15,6 +15,14 @@ export default defineConfig({
   projects: [
     { name: 'desktop', use: { browserName: 'chromium', viewport: { width: 1280, height: 800 } } },
     { name: 'mobile', use: { browserName: 'chromium', viewport: { width: 375, height: 812 } } },
+    // Other engines are opt-in (PW_ALL_BROWSERS=1) so the default and CI runs stay Chromium-only.
+    // Needs: npx playwright install firefox webkit
+    ...(process.env.PW_ALL_BROWSERS
+      ? [
+          { name: 'firefox', use: { browserName: 'firefox' as const, viewport: { width: 1280, height: 800 } } },
+          { name: 'webkit', use: { browserName: 'webkit' as const, viewport: { width: 1280, height: 800 } } },
+        ]
+      : []),
   ],
   webServer: { command: 'npm run build && npx vite preview --port 4173 --strictPort', url: 'http://localhost:4173', reuseExistingServer: !process.env.CI, timeout: 180_000 },
 });

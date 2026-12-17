@@ -38,3 +38,6 @@ Thumbs.db
 apps/api/perf/results/
 # Playwright
 apps/web/e2e/.auth/
+
+# Word lock files
+~$*

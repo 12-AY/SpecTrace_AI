@@ -1,0 +1,22 @@
+date: 2026-12-17T22:21:08+02:00
+commit: bcd6b9a
+os: MINGW64_NT-10.0-26300 / Windows 11
+node: v24.18.0
+command: (apps/web) npx vitest run src/test/app.test.tsx -t "focus"   [AppShell.tsx as committed]
+-----
+
+ RUN  v2.1.9 C:/Users/User/Documents/projects/SpecTrace_AI/apps/web
+
+stderr | src/test/app.test.tsx > authentication > a wrong password shows the server message in a focused alert
+You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ ✓ src/test/app.test.tsx (14 tests | 11 skipped) 659ms
+   ✓ authentication > a wrong password shows the server message in a focused alert 438ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 11 skipped (14)
+   Start at  22:21:09
+   Duration  3.01s (transform 298ms, setup 128ms, collect 1.30s, tests 659ms, environment 529ms, prepare 119ms)
+
