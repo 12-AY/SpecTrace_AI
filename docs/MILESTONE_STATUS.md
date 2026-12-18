@@ -9,10 +9,10 @@ Where the evidence comes from: GitHub Actions runs on a Linux runner with Postgr
 | | Count |
 |---|---|
 | DONE | 32 |
-| PARTIAL | 6 |
-| MISSING | 1 |
+| PARTIAL | 7 |
+| MISSING | 0 |
 
-What is still open needs people or other machines: the contributions table, a real-phone test, a Windows fresh-clone run, the instructor's domain approval, and rehearsing the slides and demo. The Redis worker (P2-4) was cut on purpose (SDD section 24).
+What is still open needs people or other machines: the journeys each member can defend, a real-phone test, a Windows fresh-clone run, the instructor's domain approval, and rehearsing the slides and demo. The Redis worker (P2-4) was cut on purpose (SDD section 24).
 
 ## M0 (Week 9): scope
 
@@ -77,10 +77,10 @@ What is still open needs people or other machines: the contributions table, a re
 | Schema and seed data | DONE | Prisma migrations 0001-0005, `seed.ts`, `seed-demo.ts` |
 | Evidence in clearly named folders (UI, HTTP, validation, quality, security) | DONE | `evidence/` with an index; every folder is filled (phone and domain approval are listed as not done) |
 | No secrets committed | DONE | `.env` ignored, `.env.example` is dev-only; secret scan and masked cookies in transcripts |
-| Report | DONE | `docs/SpecTrace_AI_Project_Report_v1.2.0.docx` (contributions table to be filled by the team) |
+| Report | DONE | `docs/SpecTrace_AI_Project_Report_v1.3.0.docx`; contributions filled from git (section 15) |
 | Presentation slides | PARTIAL | `docs/SpecTrace_AI_Slides_v1.0.0.pptx` (10 slides); not rehearsed, and not visually checked because no renderer was available |
 | Concise demo script | PARTIAL | `docs/DEMO_SCRIPT.md` and the README script (J1-J3, J-AI-1..4); not rehearsed or timed |
-| Individual contributions and defense readiness | MISSING | Not recorded anywhere. Report section 15 has a table for each member to fill in. |
+| Individual contributions and defense readiness | PARTIAL | Report v1.3.0 section 15 lists the work per member taken from the git history (12 commits under Hagar, 40 under 12-AY; 50 of 52 carry a Claude Code co-author trailer). The column "journey they can defend" is left for each member to state. |
 | CI has run | DONE | Green runs on 2026-12-17 and 2026-12-18; latest in `evidence/quality/ci-run-final.txt` |
 
 ## Beyond the minimum (not required by the rules)
@@ -90,7 +90,7 @@ Cut: P2-4 (Redis/BullMQ worker); the in-process runner is the documented fallbac
 
 ## What only people can close
 
-1. Fill in the contributions table (report section 15) and be ready to explain a journey end to end.
+1. State, in report section 15, the journey each of you can defend end to end, and be ready to explain it.
 2. Test on one real phone (`evidence/ui/compat-real-phone.md`).
 3. Record the instructor's domain approval (`evidence/scope/`).
 4. Rehearse and time the demo and the slides.
