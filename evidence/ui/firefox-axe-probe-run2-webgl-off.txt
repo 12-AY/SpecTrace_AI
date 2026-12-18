@@ -1,0 +1,58 @@
+date: 2026-12-18T16:53:04Z
+commit: f35ce39
+node: v22.24.0
+command: npx playwright test --project=firefox e2e/firefox-probe.spec.ts --reporter=line
+-----
+[WebServer] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+
+Running 1 test using 1 worker
+
+[1/1] [firefox] › e2e/firefox-probe.spec.ts:28:1 › probe
+[firefox] › e2e/firefox-probe.spec.ts:28:1 › probe
+PROBE console warning: [JavaScript Warning: "Failed to create WebGL context: WebGL is currently disabled." {file: "http://localhost:4173/assets/LiquidLogo-BDhaoDoi.js" line: 151}]
+
+PROBE page has 128 elements, 0 running animations
+
+PROBE page crash event
+
+PROBE all rules, settled page: FAILED in 545 ms: Error: frame.evaluate: Page crashed
+
+PROBE could not reload after the crash: Error: page.reload: Page crashed
+
+  1) [firefox] › e2e/firefox-probe.spec.ts:28:1 › probe ────────────────────────────────────────────
+
+    Error: page.reload: Page crashed
+    Call log:
+      - waiting for navigation until "load"
+
+
+      43 |
+      44 |   const fresh = async () => {
+    > 45 |     await page.reload();
+         |                ^
+      46 |     await expect(page.getByRole('list', { name: 'Generated drafts' }).getByRole('link')).toHaveCount(2, { timeout: 20_000 });
+      47 |   };
+      48 |   const variants: [string, (b: AxeBuilder) => AxeBuilder][] = [
+        at fresh (/home/runner/work/SpecTrace_AI/SpecTrace_AI/apps/web/e2e/firefox-probe.spec.ts:45:16)
+        at /home/runner/work/SpecTrace_AI/SpecTrace_AI/apps/web/e2e/firefox-probe.spec.ts:69:11
+
+    Error Context: test-results/firefox-probe-probe-firefox/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/firefox-probe-probe-firefox/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/firefox-probe-probe-firefox/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [firefox] › e2e/firefox-probe.spec.ts:28:1 › probe ─────────────────────────────────────────────
+-----
+exit code: 1
