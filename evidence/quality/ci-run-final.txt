@@ -11,3 +11,5 @@ perf | M7 request AI analysis (202) p95 10.7 ms (target 500 ms); every scenario 
 evidence-http | Firefox and WebKit: see ../ui/compat-firefox-webkit-after-j1-fix.txt
 code commit under test: abe38fa; later commits change documents, evidence files and slides only
 full log: not saved in the repo; open the run URL above.
+
+tag v1.2.0 points to commit 24038cb (written after tagging, in the next commit; the code is the commit abe38fa that run 50304632608 tested, later commits are documents, evidence and slides only)
