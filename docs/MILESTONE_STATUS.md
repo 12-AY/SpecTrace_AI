@@ -77,7 +77,7 @@ The product itself (J1-J3, API, data, security, tests) is ahead of the milestone
 | Schema and seed data | DONE | Prisma migrations 0001-0005, `seed.ts`, `seed-demo.ts` |
 | Evidence in clearly named folders (UI, HTTP, validation, quality, security) | PARTIAL | `evidence/` created with an index. Filled so far: ui (defect before/after), security (threats, secret scan), quality (open defects). `http/` and `validation/` are empty and the test-run outputs are missing (need a database). |
 | No secrets committed | DONE | `.env` ignored, `.env.example` is dev-only, no key pattern found in tracked files |
-| Report | DONE (draft) | `docs/SpecTrace_AI_Project_Report.docx`; the team must fill in contributions and the version hash |
+| Report | DONE (draft) | `docs/SpecTrace_AI_Project_Report_v1.1.0.docx`; the team must fill in contributions and the version hash |
 | Presentation slides | MISSING | None in the repository |
 | Concise demo script | PARTIAL | `docs/DEMO_SCRIPT.md` drafted (about 8 minutes); not yet rehearsed or timed |
 | Individual contributions and defense readiness | MISSING | Not recorded anywhere. Report section 15 has a table to fill in. |
