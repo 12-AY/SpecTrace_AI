@@ -77,10 +77,10 @@ What is still open needs people or other machines: the journeys each member can 
 | Schema and seed data | DONE | Prisma migrations 0001-0005, `seed.ts`, `seed-demo.ts` |
 | Evidence in clearly named folders (UI, HTTP, validation, quality, security) | DONE | `evidence/` with an index; every folder is filled (phone and domain approval are listed as not done) |
 | No secrets committed | DONE | `.env` ignored, `.env.example` is dev-only; secret scan and masked cookies in transcripts |
-| Report | DONE | `docs/SpecTrace_AI_Project_Report_v1.7.0.docx`; contributions filled from git (section 15) |
+| Report | DONE | `docs/SpecTrace_AI_Project_Report_v1.8.0.docx`; contributions filled from git (section 15) |
 | Presentation slides | PARTIAL | `docs/SpecTrace_AI_Slides_v1.0.0.pptx` (10 slides), rendered and checked in PowerPoint on 2026-12-18 (no overflow; every figure and error code on the slides checked against the evidence files); not rehearsed or timed |
 | Concise demo script | PARTIAL | `docs/DEMO_SCRIPT.md` and the README script (J1-J3, J-AI-1..4); not rehearsed or timed |
-| Individual contributions and defense readiness | PARTIAL | Report v1.3.0 section 15 lists the work per member taken from the git history (12 commits under Hagar, 40 under 12-AY; 50 of 52 carry a Claude Code co-author trailer). The "journey they can defend" column holds the areas the team assigned: Hagar the AI journeys, Ahmed the back end (J2 and J3 server side). Each must be able to explain theirs. |
+| Individual contributions and defense readiness | PARTIAL | Report v1.3.0 section 15 lists the work per member taken from the git history (12 commits under Hagar, 40 under 12-AY; 50 of 52 carry a Claude Code co-author trailer). The "journey they can defend" column holds the journeys the team assigned: Hagar J1 and J3 (with the AI drafts), Ahmed J2 and J3 (back end focus). Each must be able to explain theirs end to end. |
 | CI has run | DONE | Green runs on 2026-12-17 and 2026-12-18; latest in `evidence/quality/ci-run-final.txt` |
 
 ## Beyond the minimum (not required by the rules)
@@ -90,7 +90,7 @@ Cut: P2-4 (Redis/BullMQ worker); the in-process runner is the documented fallbac
 
 ## What only people can close
 
-1. Be ready to explain your assigned area end to end (Hagar: AI journeys; Ahmed: back end). Hagar needs to study the AI code, which was committed under the 12-AY account.
+1. Be ready to explain your assigned journeys end to end (Hagar: J1 and J3 with AI drafts; Ahmed: J2 and J3). Hagar needs to study the AI code, which was committed under the 12-AY account.
 2. Fill in the phone model and the step results in `evidence/ui/compat-real-phone.md`.
 3. Record the instructor's domain approval (`evidence/scope/`).
 4. Rehearse and time the demo and the slides.
