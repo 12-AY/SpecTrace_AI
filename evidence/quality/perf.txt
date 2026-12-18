@@ -1,0 +1,35 @@
+date: 2026-12-18T12:57:11Z
+commit: 6ebc9aa
+node: v22.23.5
+command: npm run perf -w @spectrace/api
+-----
+
+> @spectrace/api@0.1.0 perf
+> ts-node --transpile-only perf/run.ts
+
+API http://localhost:3000, project Online Banking Portal, 200 measured requests per scenario after 20 warm-up
+
+ok   GET requirements page 1                        p50     5.3  p95     6.5  max     9.6  (target 300)
+ok   GET requirements search+status                 p50     3.8  p95     4.7  max     6.0  (target 300)
+ok   GET requirements hasStaleTests                 p50     3.9  p95     4.8  max    17.1  (target 300)
+ok   GET requirements page 2 size 10                p50     4.3  p95     5.3  max     6.8  (target 300)
+ok   GET test cases draft active                    p50     2.9  p95     3.4  max    13.2  (target 300)
+ok   GET test cases stale                           p50     2.9  p95     3.3  max    13.2  (target 300)
+ok   GET impact flags open                          p50     3.2  p95     5.7  max    12.1  (target 300)
+ok   GET impact flags needs_update                  p50     2.6  p95     3.1  max     5.6  (target 300)
+ok   GET audit events                               p50     2.8  p95     3.2  max    15.6  (target 300)
+ok   GET audit events entityType=requirement        p50     2.8  p95     3.3  max     5.0  (target 300)
+ok   GET ai jobs                                    p50     3.3  p95     4.2  max    16.5  (target 300)
+ok   GET ai jobs failed generation                  p50     3.3  p95     4.0  max     5.9  (target 300)
+ok   GET dashboard                                  p50     5.3  p95     6.2  max    17.0  (target 500)
+ok   M1 create requirement                          p50     7.5  p95    15.5  max   332.3  (target 500)
+ok   M2 edit requirement (diff, 3 linked tests)     p50    10.8  p95    14.2  max    21.0  (target 500)
+ok   M3 create test case (2 links)                  p50     8.6  p95    11.6  max   178.8  (target 500)
+ok   M4 edit test case                              p50     5.2  p95     7.5  max   107.5  (target 500)
+ok   M5 review (approve a draft)                    p50     4.8  p95     7.3  max   148.1  (target 500)
+ok   M6 resolve flag (still_valid)                  p50    10.5  p95    17.0  max    80.4  (target 500)
+ok   M7 request AI analysis (202)                   p50     5.9  p95     6.9  max   127.6  (target 500)
+
+results written to /home/runner/work/SpecTrace_AI/SpecTrace_AI/apps/api/perf/results/2026-12-18.json
+-----
+exit code: 0

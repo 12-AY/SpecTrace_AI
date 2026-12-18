@@ -1,0 +1,434 @@
+date: 2026-12-18T12:59:00Z
+commit: 6ebc9aa
+node: v22.23.5
+command: npx playwright test --project=desktop --reporter=line
+-----
+[WebServer] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+
+Running 35 tests using 1 worker
+
+[1/35] [desktop] › e2e/ai.spec.ts:11:1 › qa@ runs an analysis and generates drafts, and the pages pass axe
+[2/35] [desktop] › e2e/ai.spec.ts:31:1 › the AI jobs list and the sign-in page pass axe
+[3/35] [desktop] › e2e/ai.spec.ts:64:1 › a generation request shows a running job, then drafts that appear in the review queue
+[4/35] [desktop] › e2e/ai.spec.ts:89:1 › polling stops at a terminal state: no ai-jobs request for 6 s after completion
+[5/35] [desktop] › e2e/ai.spec.ts:107:1 › an analysis renders its findings as text, including a hostile payload
+[6/35] [desktop] › e2e/ai.spec.ts:126:1 › a failed job shows its fixed message on the job page and in the dashboard failed list
+[7/35] [desktop] › e2e/ai.spec.ts:145:1 › AI controls are hidden for the Reviewer, and a direct request is refused
+[8/35] [desktop] › e2e/ai.spec.ts:159:1 › the requester cannot review their own AI draft; another reviewer approves it
+[9/35] [desktop] › e2e/ai.spec.ts:188:1 › the requirement panel and the job page pass axe at both widths
+  1) [desktop] › e2e/ai.spec.ts:188:1 › the requirement panel and the job page pass axe at both widths 
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /\/projects/
+    Received string:  "http://localhost:4173/login"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        14 × locator resolved to <html lang="en">…</html>
+           - unexpected value "http://localhost:4173/login"
+
+
+       at fixtures.ts:14
+
+      12 |   await page.getByLabel('Password').fill(PASSWORD);
+      13 |   await page.getByRole('button', { name: /sign in|log in/i }).click();
+    > 14 |   await expect(page).toHaveURL(/\/projects/);
+         |                      ^
+      15 | }
+      16 |
+      17 | /** Calls the API with the page's own cookies, as a browser tool outside the UI would. */
+        at loginAs (/home/runner/work/SpecTrace_AI/SpecTrace_AI/apps/web/e2e/fixtures.ts:14:22)
+        at /home/runner/work/SpecTrace_AI/SpecTrace_AI/apps/web/e2e/ai.spec.ts:189:3
+
+    Error Context: test-results/ai-the-requirement-panel-a-f4ea3-age-pass-axe-at-both-widths-desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/ai-the-requirement-panel-a-f4ea3-age-pass-axe-at-both-widths-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/ai-the-requirement-panel-a-f4ea3-age-pass-axe-at-both-widths-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[10/35] [desktop] › e2e/j1.spec.ts:8:3 › J1 browse requirements › list rows equal what the API returns for the same filter, and the filter is in the URL
+  2) [desktop] › e2e/j1.spec.ts:8:3 › J1 browse requirements › list rows equal what the API returns for the same filter, and the filter is in the URL 
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /\/projects/
+    Received string:  "http://localhost:4173/login"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        14 × locator resolved to <html lang="en">…</html>
+           - unexpected value "http://localhost:4173/login"
+
+
+       at fixtures.ts:14
+
+      12 |   await page.getByLabel('Password').fill(PASSWORD);
+      13 |   await page.getByRole('button', { name: /sign in|log in/i }).click();
+    > 14 |   await expect(page).toHaveURL(/\/projects/);
+         |                      ^
+      15 | }
+      16 |
+      17 | /** Calls the API with the page's own cookies, as a browser tool outside the UI would. */
+        at loginAs (/home/runner/work/SpecTrace_AI/SpecTrace_AI/apps/web/e2e/fixtures.ts:14:22)
+        at /home/runner/work/SpecTrace_AI/SpecTrace_AI/apps/web/e2e/j1.spec.ts:5:5
+
+    Error Context: test-results/j1-J1-browse-requirements--29904-nd-the-filter-is-in-the-URL-desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/j1-J1-browse-requirements--29904-nd-the-filter-is-in-the-URL-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/j1-J1-browse-requirements--29904-nd-the-filter-is-in-the-URL-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[11/35] [desktop] › e2e/j1.spec.ts:17:3 › J1 browse requirements › a search with no match shows the empty state
+  3) [desktop] › e2e/j1.spec.ts:17:3 › J1 browse requirements › a search with no match shows the empty state 
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /\/projects/
+    Received string:  "http://localhost:4173/login"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        14 × locator resolved to <html lang="en">…</html>
+           - unexpected value "http://localhost:4173/login"
+
+
+       at fixtures.ts:14
+
+      12 |   await page.getByLabel('Password').fill(PASSWORD);
+      13 |   await page.getByRole('button', { name: /sign in|log in/i }).click();
+    > 14 |   await expect(page).toHaveURL(/\/projects/);
+         |                      ^
+      15 | }
+      16 |
+      17 | /** Calls the API with the page's own cookies, as a browser tool outside the UI would. */
+        at loginAs (/home/runner/work/SpecTrace_AI/SpecTrace_AI/apps/web/e2e/fixtures.ts:14:22)
+        at /home/runner/work/SpecTrace_AI/SpecTrace_AI/apps/web/e2e/j1.spec.ts:5:5
+
+    Error Context: test-results/j1-J1-browse-requirements--413d6-match-shows-the-empty-state-desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/j1-J1-browse-requirements--413d6-match-shows-the-empty-state-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/j1-J1-browse-requirements--413d6-match-shows-the-empty-state-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[12/35] [desktop] › e2e/j1.spec.ts:23:3 › J1 browse requirements › desktop renders a table and mobile renders cards, never both
+[13/35] [desktop] › e2e/j1.spec.ts:30:3 › J1 browse requirements › a server error shows the error state with the message and a retry
+[14/35] [desktop] › e2e/j1.spec.ts:40:3 › J1 browse requirements › detail shows criteria, history and linked tests
+[15/35] [desktop] › e2e/j1.spec.ts:51:3 › J1 browse requirements › an unknown id shows Not found and a logged-out visit goes to login
+[16/35] [desktop] › e2e/j1.spec.ts:60:3 › J1 browse requirements › axe: the list
+[17/35] [desktop] › e2e/j1.spec.ts:68:1 › an outsider sees the no-access page
+[18/35] [desktop] › e2e/j2.spec.ts:6:3 › J2 create a requirement › re@ creates one, sees it in the list and keeps it after reload
+[19/35] [desktop] › e2e/j2.spec.ts:23:3 › J2 create a requirement › blank fields show errors in the browser, and the same body sent directly is 400 VALIDATION_FAILED
+[20/35] [desktop] › e2e/j2.spec.ts:35:3 › J2 create a requirement › a duplicate title is a 409 on the title field
+[21/35] [desktop] › e2e/j2.spec.ts:48:3 › J2 create a requirement › qa@ has no New requirement button and a direct POST is 403 FORBIDDEN_ROLE
+  4) [desktop] › e2e/j2.spec.ts:48:3 › J2 create a requirement › qa@ has no New requirement button and a direct POST is 403 FORBIDDEN_ROLE 
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /\/projects/
+    Received string:  "http://localhost:4173/login"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        14 × locator resolved to <html lang="en">…</html>
+           - unexpected value "http://localhost:4173/login"
+
+
+       at fixtures.ts:14
+
+      12 |   await page.getByLabel('Password').fill(PASSWORD);
+      13 |   await page.getByRole('button', { name: /sign in|log in/i }).click();
+    > 14 |   await expect(page).toHaveURL(/\/projects/);
+         |                      ^
+      15 | }
+      16 |
+      17 | /** Calls the API with the page's own cookies, as a browser tool outside the UI would. */
+        at loginAs (/home/runner/work/SpecTrace_AI/SpecTrace_AI/apps/web/e2e/fixtures.ts:14:22)
+        at /home/runner/work/SpecTrace_AI/SpecTrace_AI/apps/web/e2e/j2.spec.ts:49:5
+
+    Error Context: test-results/j2-J2-create-a-requirement-665ce--POST-is-403-FORBIDDEN-ROLE-desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/j2-J2-create-a-requirement-665ce--POST-is-403-FORBIDDEN-ROLE-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/j2-J2-create-a-requirement-665ce--POST-is-403-FORBIDDEN-ROLE-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[22/35] [desktop] › e2e/j3.spec.ts:14:1 › reviewer sees the queue, and a review shows no result before the server answers
+  5) [desktop] › e2e/j3.spec.ts:14:1 › reviewer sees the queue, and a review shows no result before the server answers 
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /\/projects/
+    Received string:  "http://localhost:4173/login"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        14 × locator resolved to <html lang="en">…</html>
+           - unexpected value "http://localhost:4173/login"
+
+
+       at fixtures.ts:14
+
+      12 |   await page.getByLabel('Password').fill(PASSWORD);
+      13 |   await page.getByRole('button', { name: /sign in|log in/i }).click();
+    > 14 |   await expect(page).toHaveURL(/\/projects/);
+         |                      ^
+      15 | }
+      16 |
+      17 | /** Calls the API with the page's own cookies, as a browser tool outside the UI would. */
+        at loginAs (/home/runner/work/SpecTrace_AI/SpecTrace_AI/apps/web/e2e/fixtures.ts:14:22)
+        at /home/runner/work/SpecTrace_AI/SpecTrace_AI/apps/web/e2e/j3.spec.ts:16:3
+
+    Error Context: test-results/j3-reviewer-sees-the-queue-1aad4-t-before-the-server-answers-desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/j3-reviewer-sees-the-queue-1aad4-t-before-the-server-answers-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/j3-reviewer-sees-the-queue-1aad4-t-before-the-server-answers-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[23/35] [desktop] › e2e/j3.spec.ts:33:1 › reject needs feedback in the browser, and the API refuses a reject without it
+[24/35] [desktop] › e2e/j3.spec.ts:48:1 › the queue and review screen render and pass axe on mobile too
+[25/35] [desktop] › e2e/j3.spec.ts:56:1 › the dashboard pending count drops by one after a review
+[26/35] [desktop] › e2e/keyboard-j2-j3.spec.ts:27:1 › J2 by keyboard: fill the form, add a criterion with Enter, submit with Enter
+  6) [desktop] › e2e/keyboard-j2-j3.spec.ts:27:1 › J2 by keyboard: fill the form, add a criterion with Enter, submit with Enter 
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /\/projects/
+    Received string:  "http://localhost:4173/login"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        14 × locator resolved to <html lang="en">…</html>
+           - unexpected value "http://localhost:4173/login"
+
+
+       at fixtures.ts:14
+
+      12 |   await page.getByLabel('Password').fill(PASSWORD);
+      13 |   await page.getByRole('button', { name: /sign in|log in/i }).click();
+    > 14 |   await expect(page).toHaveURL(/\/projects/);
+         |                      ^
+      15 | }
+      16 |
+      17 | /** Calls the API with the page's own cookies, as a browser tool outside the UI would. */
+        at loginAs (/home/runner/work/SpecTrace_AI/SpecTrace_AI/apps/web/e2e/fixtures.ts:14:22)
+        at /home/runner/work/SpecTrace_AI/SpecTrace_AI/apps/web/e2e/keyboard-j2-j3.spec.ts:28:3
+
+    Error Context: test-results/keyboard-j2-j3-J2-by-keybo-e9391-ith-Enter-submit-with-Enter-desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/keyboard-j2-j3-J2-by-keybo-e9391-ith-Enter-submit-with-Enter-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/keyboard-j2-j3-J2-by-keybo-e9391-ith-Enter-submit-with-Enter-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[27/35] [desktop] › e2e/keyboard-j2-j3.spec.ts:51:1 › J3 by keyboard: pick Reject with the arrow keys, see the feedback error, then approve with Enter
+[28/35] [desktop] › e2e/keyboard.spec.ts:12:1 › skip link, filters, paging and the detail page by keyboard
+  7) [desktop] › e2e/keyboard.spec.ts:12:1 › skip link, filters, paging and the detail page by keyboard 
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /\/projects/
+    Received string:  "http://localhost:4173/login"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        14 × locator resolved to <html lang="en">…</html>
+           - unexpected value "http://localhost:4173/login"
+
+
+       at fixtures.ts:14
+
+      12 |   await page.getByLabel('Password').fill(PASSWORD);
+      13 |   await page.getByRole('button', { name: /sign in|log in/i }).click();
+    > 14 |   await expect(page).toHaveURL(/\/projects/);
+         |                      ^
+      15 | }
+      16 |
+      17 | /** Calls the API with the page's own cookies, as a browser tool outside the UI would. */
+        at loginAs (/home/runner/work/SpecTrace_AI/SpecTrace_AI/apps/web/e2e/fixtures.ts:14:22)
+        at /home/runner/work/SpecTrace_AI/SpecTrace_AI/apps/web/e2e/keyboard.spec.ts:13:3
+
+    Error Context: test-results/keyboard-skip-link-filters-e3d92-the-detail-page-by-keyboard-desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/keyboard-skip-link-filters-e3d92-the-detail-page-by-keyboard-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/keyboard-skip-link-filters-e3d92-the-detail-page-by-keyboard-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[29/35] [desktop] › e2e/keyboard.spec.ts:47:1 › a blank new requirement shows its field errors after Enter
+  8) [desktop] › e2e/keyboard.spec.ts:47:1 › a blank new requirement shows its field errors after Enter 
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /\/projects/
+    Received string:  "http://localhost:4173/login"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        14 × locator resolved to <html lang="en">…</html>
+           - unexpected value "http://localhost:4173/login"
+
+
+       at fixtures.ts:14
+
+      12 |   await page.getByLabel('Password').fill(PASSWORD);
+      13 |   await page.getByRole('button', { name: /sign in|log in/i }).click();
+    > 14 |   await expect(page).toHaveURL(/\/projects/);
+         |                      ^
+      15 | }
+      16 |
+      17 | /** Calls the API with the page's own cookies, as a browser tool outside the UI would. */
+        at loginAs (/home/runner/work/SpecTrace_AI/SpecTrace_AI/apps/web/e2e/fixtures.ts:14:22)
+        at /home/runner/work/SpecTrace_AI/SpecTrace_AI/apps/web/e2e/keyboard.spec.ts:48:3
+
+    Error Context: test-results/keyboard-a-blank-new-requi-cbf02-ts-field-errors-after-Enter-desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/keyboard-a-blank-new-requi-cbf02-ts-field-errors-after-Enter-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/keyboard-a-blank-new-requi-cbf02-ts-field-errors-after-Enter-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[30/35] [desktop] › e2e/keyboard.spec.ts:56:1 › the AI panel by keyboard: count, submit, then the link to the job
+  9) [desktop] › e2e/keyboard.spec.ts:56:1 › the AI panel by keyboard: count, submit, then the link to the job 
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /\/projects/
+    Received string:  "http://localhost:4173/login"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        14 × locator resolved to <html lang="en">…</html>
+           - unexpected value "http://localhost:4173/login"
+
+
+       at fixtures.ts:14
+
+      12 |   await page.getByLabel('Password').fill(PASSWORD);
+      13 |   await page.getByRole('button', { name: /sign in|log in/i }).click();
+    > 14 |   await expect(page).toHaveURL(/\/projects/);
+         |                      ^
+      15 | }
+      16 |
+      17 | /** Calls the API with the page's own cookies, as a browser tool outside the UI would. */
+        at loginAs (/home/runner/work/SpecTrace_AI/SpecTrace_AI/apps/web/e2e/fixtures.ts:14:22)
+        at /home/runner/work/SpecTrace_AI/SpecTrace_AI/apps/web/e2e/keyboard.spec.ts:57:3
+
+    Error Context: test-results/keyboard-the-AI-panel-by-k-a8366-it-then-the-link-to-the-job-desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/keyboard-the-AI-panel-by-k-a8366-it-then-the-link-to-the-job-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/keyboard-the-AI-panel-by-k-a8366-it-then-the-link-to-the-job-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[31/35] [desktop] › e2e/p1-screens.spec.ts:7:1 › dashboard shows figures and passes axe
+  10) [desktop] › e2e/p1-screens.spec.ts:7:1 › dashboard shows figures and passes axe ──────────────
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /\/projects/
+    Received string:  "http://localhost:4173/login"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        14 × locator resolved to <html lang="en">…</html>
+           - unexpected value "http://localhost:4173/login"
+
+
+       at fixtures.ts:14
+
+      12 |   await page.getByLabel('Password').fill(PASSWORD);
+      13 |   await page.getByRole('button', { name: /sign in|log in/i }).click();
+    > 14 |   await expect(page).toHaveURL(/\/projects/);
+         |                      ^
+      15 | }
+      16 |
+      17 | /** Calls the API with the page's own cookies, as a browser tool outside the UI would. */
+        at loginAs (/home/runner/work/SpecTrace_AI/SpecTrace_AI/apps/web/e2e/fixtures.ts:14:22)
+        at /home/runner/work/SpecTrace_AI/SpecTrace_AI/apps/web/e2e/p1-screens.spec.ts:8:3
+
+    Error Context: test-results/p1-screens-dashboard-shows-figures-and-passes-axe-desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/p1-screens-dashboard-shows-figures-and-passes-axe-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/p1-screens-dashboard-shows-figures-and-passes-axe-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[32/35] [desktop] › e2e/p1-screens.spec.ts:15:1 › flags list and detail pass axe
+[33/35] [desktop] › e2e/p1-screens.spec.ts:28:1 › audit and members pass axe
+[34/35] [desktop] › e2e/p1-screens.spec.ts:38:1 › reviewer resolves a flag as still valid and it leaves the Open tab
+[35/35] [desktop] › e2e/p1-screens.spec.ts:51:1 › re@ archives and restores a requirement
+  10 failed
+    [desktop] › e2e/ai.spec.ts:188:1 › the requirement panel and the job page pass axe at both widths 
+    [desktop] › e2e/j1.spec.ts:8:3 › J1 browse requirements › list rows equal what the API returns for the same filter, and the filter is in the URL 
+    [desktop] › e2e/j1.spec.ts:17:3 › J1 browse requirements › a search with no match shows the empty state 
+    [desktop] › e2e/j2.spec.ts:48:3 › J2 create a requirement › qa@ has no New requirement button and a direct POST is 403 FORBIDDEN_ROLE 
+    [desktop] › e2e/j3.spec.ts:14:1 › reviewer sees the queue, and a review shows no result before the server answers 
+    [desktop] › e2e/keyboard-j2-j3.spec.ts:27:1 › J2 by keyboard: fill the form, add a criterion with Enter, submit with Enter 
+    [desktop] › e2e/keyboard.spec.ts:12:1 › skip link, filters, paging and the detail page by keyboard 
+    [desktop] › e2e/keyboard.spec.ts:47:1 › a blank new requirement shows its field errors after Enter 
+    [desktop] › e2e/keyboard.spec.ts:56:1 › the AI panel by keyboard: count, submit, then the link to the job 
+    [desktop] › e2e/p1-screens.spec.ts:7:1 › dashboard shows figures and passes axe ────────────────
+  8 did not run
+  17 passed (2.2m)
+-----
+exit code: 1

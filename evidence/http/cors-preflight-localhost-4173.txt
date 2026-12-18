@@ -1,0 +1,19 @@
+date: 2026-12-18T12:58:20Z
+commit: 6ebc9aa
+node: v22.23.5
+command: curl -si -X OPTIONS http://localhost:3000/api/projects -H 'Origin: http://localhost:4173' -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: content-type,x-requested-with'
+-----
+HTTP/1.1 204 No Content
+X-Powered-By: Express
+Access-Control-Allow-Origin: http://localhost:4173
+Vary: Origin
+Access-Control-Allow-Credentials: true
+Access-Control-Allow-Methods: GET,POST,PATCH,DELETE
+Access-Control-Allow-Headers: Content-Type,X-Requested-With
+Access-Control-Max-Age: 600
+Content-Length: 0
+Date: Fri, 18 Dec 2026 12:58:20 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+

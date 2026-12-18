@@ -1,0 +1,19 @@
+date: 2026-12-18T12:58:20Z
+commit: 6ebc9aa
+node: v22.23.5
+command: curl -si -X GET http://localhost:3000/api/requirements/00000000-0000-4000-8000-00000000ffff -H 'x-requested-with: evidence'
+-----
+HTTP/1.1 404 Not Found
+X-Powered-By: Express
+Access-Control-Allow-Origin: http://localhost:4173
+Vary: Origin
+Access-Control-Allow-Credentials: true
+x-request-id: 8767c32c-1bf3-452c-b981-e2331fe946e2
+Content-Type: application/json; charset=utf-8
+Content-Length: 59
+ETag: W/"3b-NME2EJ93xb5IE4mqm2XnwjBHqDY"
+Date: Fri, 18 Dec 2026 12:58:20 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"statusCode":404,"code":"NOT_FOUND","message":"Not found"}

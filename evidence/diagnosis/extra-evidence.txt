@@ -1,0 +1,26 @@
+date: 2026-12-18T13:01:14Z
+commit: 6ebc9aa
+command: grep the API request log for the login responses, then one more login attempt
+----- login responses by status in the API log (POST /api/auth/login)
+----- log lines with status 429 (first 5)
+{"time":"2026-12-18T12:59:20.429Z","level":"info","msg":"request","method":"POST","route":"/api/auth/login","status":200,"durationMs":16.3,"requestId":"2a4d4341-974f-4c56-9082-6e295df9c425"}
+{"time":"2026-12-18T12:59:20.460Z","level":"info","msg":"request","method":"GET","route":"/api/projects","status":200,"durationMs":5.3,"requestId":"429ce524-3d65-4909-8812-70b261e2fbd7","userId":"00000000-0000-4000-8000-000000000001"}
+{"time":"2026-12-18T12:59:55.337Z","level":"info","msg":"request","method":"POST","route":"/api/auth/login","status":429,"durationMs":0.7,"requestId":"9fc758df-c3f1-4f3e-b690-d123b1b1899b"}
+{"time":"2026-12-18T13:00:02.013Z","level":"info","msg":"request","method":"POST","route":"/api/auth/login","status":429,"durationMs":0.5,"requestId":"6cc42d7d-610f-49d4-9aa2-2a385e53f301"}
+{"time":"2026-12-18T13:00:08.503Z","level":"info","msg":"request","method":"POST","route":"/api/auth/login","status":429,"durationMs":1,"requestId":"7e28b159-71e7-4bcb-b7f8-9a85d9ff8dc8"}
+----- one more login now, full response (shows 429 and Retry-After while the window is open)
+HTTP/1.1 429 Too Many Requests
+X-Powered-By: Express
+Access-Control-Allow-Origin: http://localhost:4173
+Vary: Origin
+Access-Control-Allow-Credentials: true
+x-request-id: 72470b13-8b8f-457d-b612-3d943f95f842
+Retry-After: 1
+Content-Type: application/json; charset=utf-8
+Content-Length: 87
+ETag: W/"57-+45WjkmzY1WtpY3NuNnoaaLporE"
+Date: Fri, 18 Dec 2026 13:01:14 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"statusCode":429,"code":"RATE_LIMITED","message":"Too many requests. Try again later"}

@@ -1,0 +1,148 @@
+date: 2026-12-18T13:08:09Z
+commit: b52dfd7
+node: v22.24.0
+command: npm run test -w @spectrace/api -- test/impact/stale.e2e.spec.ts
+-----
+
+> @spectrace/api@0.1.0 test
+> jest --runInBand test/impact/stale.e2e.spec.ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "spectrace_test", schema "public" at "localhost:5432"
+
+5 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+{"time":"2026-12-18T13:08:13.308Z","level":"info","msg":"HealthController {/api/health}:","context":"RoutesResolver"}
+{"time":"2026-12-18T13:08:13.309Z","level":"info","msg":"Mapped {/api/health, GET} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.310Z","level":"info","msg":"AuditController {/api/projects/:projectId/audit-events}:","context":"RoutesResolver"}
+{"time":"2026-12-18T13:08:13.310Z","level":"info","msg":"Mapped {/api/projects/:projectId/audit-events, GET} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.310Z","level":"info","msg":"AuthController {/api/auth}:","context":"RoutesResolver"}
+{"time":"2026-12-18T13:08:13.311Z","level":"info","msg":"Mapped {/api/auth/register, POST} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.311Z","level":"info","msg":"Mapped {/api/auth/login, POST} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.311Z","level":"info","msg":"Mapped {/api/auth/logout, POST} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.311Z","level":"info","msg":"Mapped {/api/auth/me, GET} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.311Z","level":"info","msg":"ProjectsController {/api/projects}:","context":"RoutesResolver"}
+{"time":"2026-12-18T13:08:13.312Z","level":"info","msg":"Mapped {/api/projects, POST} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.312Z","level":"info","msg":"Mapped {/api/projects, GET} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.312Z","level":"info","msg":"Mapped {/api/projects/:projectId, GET} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.312Z","level":"info","msg":"Mapped {/api/projects/:projectId, PATCH} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.312Z","level":"info","msg":"Mapped {/api/projects/:projectId/archive, POST} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.313Z","level":"info","msg":"Mapped {/api/projects/:projectId/restore, POST} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.313Z","level":"info","msg":"MembersController {/api/projects/:projectId/members}:","context":"RoutesResolver"}
+{"time":"2026-12-18T13:08:13.313Z","level":"info","msg":"Mapped {/api/projects/:projectId/members, GET} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.313Z","level":"info","msg":"Mapped {/api/projects/:projectId/members, POST} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.313Z","level":"info","msg":"Mapped {/api/projects/:projectId/members/:userId, PATCH} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.313Z","level":"info","msg":"Mapped {/api/projects/:projectId/members/:userId, DELETE} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.313Z","level":"info","msg":"ProjectImpactFlagsController {/api/projects/:projectId/impact-flags}:","context":"RoutesResolver"}
+{"time":"2026-12-18T13:08:13.313Z","level":"info","msg":"Mapped {/api/projects/:projectId/impact-flags, GET} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.313Z","level":"info","msg":"ImpactFlagsController {/api/impact-flags/:id}:","context":"RoutesResolver"}
+{"time":"2026-12-18T13:08:13.314Z","level":"info","msg":"Mapped {/api/impact-flags/:id, GET} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.314Z","level":"info","msg":"Mapped {/api/impact-flags/:id/resolve, POST} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.314Z","level":"info","msg":"ProjectTestCasesController {/api/projects/:projectId/test-cases}:","context":"RoutesResolver"}
+{"time":"2026-12-18T13:08:13.314Z","level":"info","msg":"Mapped {/api/projects/:projectId/test-cases, GET} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.314Z","level":"info","msg":"Mapped {/api/projects/:projectId/test-cases, POST} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.314Z","level":"info","msg":"TestCasesController {/api/test-cases/:id}:","context":"RoutesResolver"}
+{"time":"2026-12-18T13:08:13.314Z","level":"info","msg":"Mapped {/api/test-cases/:id, GET} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.314Z","level":"info","msg":"Mapped {/api/test-cases/:id/versions, GET} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.314Z","level":"info","msg":"Mapped {/api/test-cases/:id/versions, POST} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.314Z","level":"info","msg":"TestCaseLifecycleController {/api/test-cases/:id}:","context":"RoutesResolver"}
+{"time":"2026-12-18T13:08:13.314Z","level":"info","msg":"Mapped {/api/test-cases/:id/archive, POST} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.315Z","level":"info","msg":"Mapped {/api/test-cases/:id/restore, POST} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.315Z","level":"info","msg":"TestCaseVersionsController {/api/test-case-versions/:id}:","context":"RoutesResolver"}
+{"time":"2026-12-18T13:08:13.315Z","level":"info","msg":"Mapped {/api/test-case-versions/:id, GET} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.315Z","level":"info","msg":"DashboardController {/api/projects/:projectId/dashboard}:","context":"RoutesResolver"}
+{"time":"2026-12-18T13:08:13.315Z","level":"info","msg":"Mapped {/api/projects/:projectId/dashboard, GET} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.315Z","level":"info","msg":"ProjectRequirementsController {/api/projects/:projectId/requirements}:","context":"RoutesResolver"}
+{"time":"2026-12-18T13:08:13.315Z","level":"info","msg":"Mapped {/api/projects/:projectId/requirements, GET} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.315Z","level":"info","msg":"Mapped {/api/projects/:projectId/requirements, POST} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.315Z","level":"info","msg":"RequirementsController {/api/requirements/:id}:","context":"RoutesResolver"}
+{"time":"2026-12-18T13:08:13.315Z","level":"info","msg":"Mapped {/api/requirements/:id, GET} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.315Z","level":"info","msg":"Mapped {/api/requirements/:id/versions, GET} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.315Z","level":"info","msg":"Mapped {/api/requirements/:id/test-cases, GET} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.315Z","level":"info","msg":"Mapped {/api/requirements/:id/versions, POST} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.315Z","level":"info","msg":"Mapped {/api/requirements/:id/activate, POST} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.315Z","level":"info","msg":"Mapped {/api/requirements/:id/archive, POST} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.316Z","level":"info","msg":"Mapped {/api/requirements/:id/restore, POST} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.316Z","level":"info","msg":"RequirementVersionsController {/api/requirement-versions/:id}:","context":"RoutesResolver"}
+{"time":"2026-12-18T13:08:13.316Z","level":"info","msg":"Mapped {/api/requirement-versions/:id, GET} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.316Z","level":"info","msg":"ReviewsController {/api/test-case-versions/:id/reviews}:","context":"RoutesResolver"}
+{"time":"2026-12-18T13:08:13.316Z","level":"info","msg":"Mapped {/api/test-case-versions/:id/reviews, POST} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.316Z","level":"info","msg":"Mapped {/api/test-case-versions/:id/reviews, GET} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.316Z","level":"info","msg":"RequirementVersionJobsController {/api/requirement-versions/:id}:","context":"RoutesResolver"}
+{"time":"2026-12-18T13:08:13.316Z","level":"info","msg":"Mapped {/api/requirement-versions/:id/analysis-jobs, POST} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.316Z","level":"info","msg":"Mapped {/api/requirement-versions/:id/generation-jobs, POST} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.316Z","level":"info","msg":"AiJobsController {/api/ai-jobs/:id}:","context":"RoutesResolver"}
+{"time":"2026-12-18T13:08:13.316Z","level":"info","msg":"Mapped {/api/ai-jobs/:id, GET} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.316Z","level":"info","msg":"ProjectAiJobsController {/api/projects/:projectId/ai-jobs}:","context":"RoutesResolver"}
+{"time":"2026-12-18T13:08:13.316Z","level":"info","msg":"Mapped {/api/projects/:projectId/ai-jobs, GET} route","context":"RouterExplorer"}
+{"time":"2026-12-18T13:08:13.345Z","level":"info","msg":"Nest application successfully started","context":"NestApplication"}
+{"time":"2026-12-18T13:08:13.640Z","level":"info","msg":"request","method":"GET","route":"/api/projects/:projectId/requirements","status":200,"durationMs":12.8,"requestId":"83fb4a52-c058-408f-9986-ebc4e9342515","userId":"07828188-16c9-49d7-84e1-05205bce7237"}
+{"time":"2026-12-18T13:08:13.718Z","level":"info","msg":"request","method":"GET","route":"/api/projects/:projectId/requirements","status":200,"durationMs":5.9,"requestId":"3abad80c-4344-4945-9b64-45d762f87b8f","userId":"dbc8af98-a76a-4926-a236-8b1b08bf932b"}
+{"time":"2026-12-18T13:08:13.817Z","level":"info","msg":"request","method":"GET","route":"/api/projects/:projectId/requirements","status":200,"durationMs":5.7,"requestId":"e9f9a8ec-dc2b-4510-a239-68ea92c62700","userId":"ccddf671-0045-4334-ba3e-bd1fdf6f3bdd"}
+{"time":"2026-12-18T13:08:13.885Z","level":"info","msg":"request","method":"GET","route":"/api/projects/:projectId/test-cases","status":200,"durationMs":4.9,"requestId":"95b27ebf-e6ea-4eb3-a051-32b46447bee8","userId":"8b063ddd-6670-4921-9eff-9b6cfe86b297"}
+{"time":"2026-12-18T13:08:13.892Z","level":"info","msg":"request","method":"GET","route":"/api/test-cases/:id","status":200,"durationMs":4.8,"requestId":"84cded34-2415-44b0-8362-2be8808096db","userId":"8b063ddd-6670-4921-9eff-9b6cfe86b297"}
+{"time":"2026-12-18T13:08:13.897Z","level":"info","msg":"request","method":"GET","route":"/api/projects/:projectId/test-cases","status":200,"durationMs":3.5,"requestId":"a2731229-7bcb-408c-90ca-eafdc1ecf65a","userId":"8b063ddd-6670-4921-9eff-9b6cfe86b297"}
+{"time":"2026-12-18T13:08:14.037Z","level":"info","msg":"request","method":"GET","route":"/api/requirements/:id/test-cases","status":200,"durationMs":6.7,"requestId":"8eb54fd7-9e8f-4432-8ac7-c20e1157e951","userId":"40ded3eb-2512-429d-a1af-c39e68bd155c"}
+{"time":"2026-12-18T13:08:14.043Z","level":"info","msg":"request","method":"GET","route":"/api/requirements/:id/test-cases","status":200,"durationMs":3.6,"requestId":"505fa0f8-44f5-4abf-a15f-37f968a6db4b","userId":"40ded3eb-2512-429d-a1af-c39e68bd155c"}
+{"time":"2026-12-18T13:08:14.197Z","level":"info","msg":"request","method":"GET","route":"/api/projects/:projectId/requirements","status":200,"durationMs":6,"requestId":"3bb5b077-69d9-4b93-b06c-3cfcaf117fd6","userId":"fb1c13a4-d9ed-498c-8063-30e415538cde"}
+{"time":"2026-12-18T13:08:14.202Z","level":"info","msg":"request","method":"GET","route":"/api/projects/:projectId/test-cases","status":200,"durationMs":3.3,"requestId":"ddb8fcbf-cb7c-4e60-8717-abe07357a7e1","userId":"fb1c13a4-d9ed-498c-8063-30e415538cde"}
+{"time":"2026-12-18T13:08:14.207Z","level":"info","msg":"request","method":"GET","route":"/api/requirements/:id/test-cases","status":200,"durationMs":3.9,"requestId":"a55f1920-8f2a-443d-9e25-9f535f0ce29f","userId":"fb1c13a4-d9ed-498c-8063-30e415538cde"}
+{"time":"2026-12-18T13:08:14.278Z","level":"info","msg":"request","method":"POST","route":"/api/impact-flags/:id/resolve","status":200,"durationMs":64.2,"requestId":"88117ce2-e454-4963-a9aa-be32d5a013c2","userId":"b862723f-3d89-42f5-9e99-45dd7acd423a"}
+{"time":"2026-12-18T13:08:14.283Z","level":"info","msg":"request","method":"GET","route":"/api/projects/:projectId/requirements","status":200,"durationMs":3.8,"requestId":"8bcc9da6-80e3-4bef-850b-f80cb3bde285","userId":"fb1c13a4-d9ed-498c-8063-30e415538cde"}
+{"time":"2026-12-18T13:08:14.287Z","level":"info","msg":"request","method":"GET","route":"/api/projects/:projectId/test-cases","status":200,"durationMs":3,"requestId":"f85f11b7-8c94-4fbd-b18b-a4cdf5fc11de","userId":"fb1c13a4-d9ed-498c-8063-30e415538cde"}
+{"time":"2026-12-18T13:08:14.292Z","level":"info","msg":"request","method":"GET","route":"/api/requirements/:id/test-cases","status":200,"durationMs":3.4,"requestId":"e0c7f6fe-7825-4bc2-b43f-7899b7913429","userId":"fb1c13a4-d9ed-498c-8063-30e415538cde"}
+FAIL test/impact/stale.e2e.spec.ts
+  stale predicates and list filters (P1-2f, FR-IMP-017, FR-REQ-014, FR-TC-008)
+    ✓ hasStaleTests=true lists a requirement with an open flag on an active test case (298 ms)
+    ✕ an open flag on an archived test case does not make hasStaleTests true (P1 plan C-5) (77 ms)
+    ✓ hasStaleTests=false is the complement (97 ms)
+    ✓ a test case whose old version holds the only open flag is still stale (FR-IMP-017, FR-TC-008) (80 ms)
+    ✓ route 20 stale means any open flag on the test case, and openFlagsForThisRequirement counts only this requirement's (145 ms)
+    ✓ resolving the last flag clears stale in all three places (248 ms)
+
+  ● stale predicates and list filters (P1-2f, FR-IMP-017, FR-REQ-014, FR-TC-008) › an open flag on an archived test case does not make hasStaleTests true (P1 plan C-5)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 11
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "criteriaCount": 3,
+    +     "currentVersionNumber": 2,
+    +     "hasStaleTests": false,
+    +     "id": "c9485db6-0f1a-4b08-8cb9-4f36df6e72bb",
+    +     "status": "draft",
+    +     "title": "Requirement 12",
+    +     "updatedAt": "2026-12-18T13:08:13.700Z",
+    +   },
+    + ]
+
+    [0m [90m 34 |[39m     [36mawait[39m factory[33m.[39marchiveTestCase(w[33m.[39mtestCase[33m.[39mid)[33m;[39m
+     [90m 35 |[39m     [36mconst[39m stale [33m=[39m [36mawait[39m w[33m.[39m[36mas[39m(w[33m.[39mowner)[33m.[39m[36mget[39m([32m`/api/projects/${w.project.id}/requirements?hasStaleTests=true`[39m)[33m.[39mexpect([35m200[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 36 |[39m     expect(stale[33m.[39mbody[33m.[39mitems)[33m.[39mtoEqual([])[33m;[39m
+     [90m    |[39m                              [31m[1m^[22m[39m
+     [90m 37 |[39m     [36mconst[39m all [33m=[39m [36mawait[39m w[33m.[39m[36mas[39m(w[33m.[39mowner)[33m.[39m[36mget[39m([32m`/api/projects/${w.project.id}/requirements`[39m)[33m.[39mexpect([35m200[39m)[33m;[39m
+     [90m 38 |[39m     expect(all[33m.[39mbody[33m.[39mitems[[35m0[39m][33m.[39mhasStaleTests)[33m.[39mtoBe([36mfalse[39m)[33m;[39m
+     [90m 39 |[39m   })[33m;[39m[0m
+
+      at Object.<anonymous> (test/impact/stale.e2e.spec.ts:36:30)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 5 passed, 6 total
+Snapshots:   0 total
+Time:        3.434 s, estimated 4 s
+Ran all test suites matching /test\/impact\/stale.e2e.spec.ts/i.
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/runner/work/SpecTrace_AI/SpecTrace_AI/apps/api
+npm error workspace @spectrace/api@0.1.0
+npm error location /home/runner/work/SpecTrace_AI/SpecTrace_AI/apps/api
+npm error command failed
+npm error command sh -c jest --runInBand test/impact/stale.e2e.spec.ts
+-----
+exit code: 1

@@ -1,0 +1,19 @@
+date: 2026-12-18T12:58:20Z
+commit: 6ebc9aa
+node: v22.23.5
+command: curl -si -X POST http://localhost:3000/api/projects/00000000-0000-4000-8000-000000000100/requirements -H 'content-type: application/json' -H 'x-requested-with: evidence' -d '{"title":"Evidence requirement 1797598700","statement":"The system shall do the thing.","criteria":[{"text":"The thing is done"},{"text":"The thing is logged"}]}'
+-----
+HTTP/1.1 409 Conflict
+X-Powered-By: Express
+Access-Control-Allow-Origin: http://localhost:4173
+Vary: Origin
+Access-Control-Allow-Credentials: true
+x-request-id: 49706d21-bc5b-436f-919a-27673d14f542
+Content-Type: application/json; charset=utf-8
+Content-Length: 100
+ETag: W/"64-0Fh2cXCsT290/QGZol/uWPW6Nfg"
+Date: Fri, 18 Dec 2026 12:58:20 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"statusCode":409,"code":"DUPLICATE_TITLE","message":"A requirement with this title already exists"}

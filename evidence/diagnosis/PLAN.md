@@ -1,6 +1,6 @@
 # Insufficient-evidence diagnosis case: plan (not yet executed)
 
-**Status: NOT DONE.** No result is recorded here on purpose. The case must be run for real and the raw output saved in this folder. Needs PostgreSQL (see `evidence/quality/OPEN_DEFECTS.md`, D-01).
+**Status: DONE (2026-12-18).** Scenario A was run for real in CI; see `case.md`, `first-evidence.txt`, `extra-evidence.txt` and `confirm-limit1000.txt`. The plan below is kept as written.
 
 ## Recommended scenario A: login fails in the browser tests
 

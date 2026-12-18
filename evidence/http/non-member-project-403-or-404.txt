@@ -1,0 +1,19 @@
+date: 2026-12-18T12:58:20Z
+commit: 6ebc9aa
+node: v22.23.5
+command: curl -si -X GET http://localhost:3000/api/projects/00000000-0000-4000-8000-000000000100/requirements -H 'x-requested-with: evidence'
+-----
+HTTP/1.1 403 Forbidden
+X-Powered-By: Express
+Access-Control-Allow-Origin: http://localhost:4173
+Vary: Origin
+Access-Control-Allow-Credentials: true
+x-request-id: 8947a568-00fb-4c52-8b11-5823fa13e384
+Content-Type: application/json; charset=utf-8
+Content-Length: 87
+ETag: W/"57-qblKwBUh3B6HwdquGkqJgi3Tom8"
+Date: Fri, 18 Dec 2026 12:58:20 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"statusCode":403,"code":"NOT_MEMBER","message":"You are not a member of this project"}

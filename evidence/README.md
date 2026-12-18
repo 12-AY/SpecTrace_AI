@@ -4,19 +4,24 @@ Each file starts with the date, commit, node version and the exact command, then
 
 | Folder | Item | File | Status |
 |---|---|---|---|
-| `ui/` | Defect before/after (skip link) | `defect-skip-link.md`, `-before.txt`, `-after.txt`, `-fix.diff.txt` | **Done** (real runs, 2026-12-17) |
-| `ui/` | Keyboard-only J2 and J3 | spec: `apps/web/e2e/keyboard-j2-j3.spec.ts`; output `keyboard-j2-j3.txt` | Spec written; output not yet |
-| `ui/` | Firefox and WebKit | config: `PW_ALL_BROWSERS=1`; output `compat-firefox-webkit.txt` | Output not yet |
-| `ui/` | Real phone | `compat-real-phone.md` | Not yet |
+| `ui/` | Defect before/after (skip link) | `defect-skip-link.md`, `-before.txt`, `-after.txt`, `-fix.diff.txt` | **Done** (2026-12-17) |
+| `ui/` | Defect (flag resolve message) | `defect-flag-resolve-message.md` | After only; no earlier code exists to run (explained in the file) |
+| `quality/` | Defect before/after (stale filter) | `defect-stale-filter.md`, `-before.txt`, `-after.txt`, `-fix.diff.txt` | **Done** (real CI runs, 2026-12-18) |
+| `ui/` | Keyboard-only J2, J3 and the AI panel | specs `keyboard-j2-j3.spec.ts`, `keyboard.spec.ts`; passed in CI runs 50296114274 and later (`quality/ci-run-*.txt`) | Done (summary lines; per-test output is in the run log) |
+| `ui/` | Firefox and WebKit | `compat-firefox-webkit.txt` | **Done, with findings**: 58 passed, 4 failed (see OPEN_DEFECTS D-05) |
+| `ui/` | Real phone | `compat-real-phone.md` | **Not done** (needs a person with a phone) |
 | `security/` | Threat list | `THREATS.md` | **Done** |
 | `security/` | Secret scan | `secret-scan.txt` | **Done** (0 matches, 55 commits) |
-| `security/` | Security suites output | `security-suites.txt` | Not yet (needs database) |
-| `http/`, `validation/` | Request transcripts, 400/401/403/409/429, CORS | `capture.sh` and outputs | Not yet (needs database) |
+| `security/` | Security suites output | `security-suites.txt` | **Done** (10 suites, 497 tests passed, CI 2026-12-18) |
+| `http/`, `validation/` | Request transcripts: 200/201, 400, 401, 403, 404, 409, 429, CORS | `capture.sh` and its outputs | **Done** (CI 2026-12-18; cookie values masked) |
+| `quality/` | Lint, typecheck, shared and web tests, perf | `lint.txt`, `typecheck.txt`, `test-shared.txt`, `test-web.txt`, `perf.txt` | **Done** (CI 2026-12-18) |
+| `quality/` | API suites with coverage, Playwright | `ci-run-*.txt` (summaries; full logs at the run links) | **Done** (summaries) |
 | `quality/` | Open defects | `OPEN_DEFECTS.md` | **Done** |
-| `quality/` | Full test runs, coverage, Playwright, CI log | see commands below | Not yet |
-| `diagnosis/` | Insufficient-evidence case | `PLAN.md` then `case.md` | Plan only |
-| `setup/` | Clean checkout, restart persistence | `clean-checkout-*.txt`, `restart-persistence.txt` | Not yet |
-| `scope/` | Domain approval | `domain-approval.*` | Not yet (needs the instructor's approval) |
+| `diagnosis/` | Insufficient-evidence case | `case.md`, `first-evidence.txt`, `extra-evidence.txt`, `confirm-limit1000.txt`, `PLAN.md` | **Done** (real run, CI 2026-12-18) |
+| `setup/` | Clean checkout and restart persistence, Linux with Docker Compose | `restart-persistence-linux-docker.txt`; the first, failed attempt is kept as `clean-checkout-linux-run1-FAILED-db-deploy-env.txt` | **Done on Linux**; Windows not run |
+| `scope/` | Domain approval | `domain-approval.*` | **Not done** (needs the instructor's approval) |
+
+How the evidence was produced: `.github/workflows/ci.yml` has on-demand jobs (`evidence-tests`, `evidence-http`, `evidence-setup`) that run `evidence/run-logged.sh`, `evidence/capture.sh` and `evidence/restart-persistence.sh` on a GitHub Linux runner with PostgreSQL 16 or Docker Compose. The files were downloaded unchanged from the run artifacts. Every `.txt` starts with date, commit, node version and the exact command.
 
 ## Commands to fill the gaps (need PostgreSQL)
 ```

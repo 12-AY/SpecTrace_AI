@@ -1,0 +1,26 @@
+date: 2026-12-18T12:56:55Z
+commit: 6ebc9aa
+node: v22.23.5
+command: npm run test:shared
+-----
+
+> spectrace-ai@0.1.0 test:shared
+> npm run test -w @spectrace/shared
+
+
+> @spectrace/shared@0.1.0 test
+> jest
+
+PASS test/flags.test.ts
+PASS test/catalogue.test.ts
+PASS test/schemas.test.ts
+PASS test/shared.test.ts
+PASS test/ai-job.test.ts
+
+Test Suites: 5 passed, 5 total
+Tests:       84 passed, 84 total
+Snapshots:   0 total
+Time:        5.594 s
+Ran all test suites.
+-----
+exit code: 0

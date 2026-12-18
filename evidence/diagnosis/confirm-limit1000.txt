@@ -1,0 +1,52 @@
+date: 2026-12-18T13:01:15Z
+commit: 6ebc9aa
+node: v22.23.5
+command: npx playwright test --project=desktop --reporter=line
+-----
+[WebServer] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+
+Running 35 tests using 1 worker
+
+[1/35] [desktop] › e2e/ai.spec.ts:11:1 › qa@ runs an analysis and generates drafts, and the pages pass axe
+[2/35] [desktop] › e2e/ai.spec.ts:31:1 › the AI jobs list and the sign-in page pass axe
+[3/35] [desktop] › e2e/ai.spec.ts:64:1 › a generation request shows a running job, then drafts that appear in the review queue
+[4/35] [desktop] › e2e/ai.spec.ts:89:1 › polling stops at a terminal state: no ai-jobs request for 6 s after completion
+[5/35] [desktop] › e2e/ai.spec.ts:107:1 › an analysis renders its findings as text, including a hostile payload
+[6/35] [desktop] › e2e/ai.spec.ts:126:1 › a failed job shows its fixed message on the job page and in the dashboard failed list
+[7/35] [desktop] › e2e/ai.spec.ts:145:1 › AI controls are hidden for the Reviewer, and a direct request is refused
+[8/35] [desktop] › e2e/ai.spec.ts:159:1 › the requester cannot review their own AI draft; another reviewer approves it
+[9/35] [desktop] › e2e/ai.spec.ts:188:1 › the requirement panel and the job page pass axe at both widths
+[10/35] [desktop] › e2e/j1.spec.ts:8:3 › J1 browse requirements › list rows equal what the API returns for the same filter, and the filter is in the URL
+[11/35] [desktop] › e2e/j1.spec.ts:17:3 › J1 browse requirements › a search with no match shows the empty state
+[12/35] [desktop] › e2e/j1.spec.ts:23:3 › J1 browse requirements › desktop renders a table and mobile renders cards, never both
+[13/35] [desktop] › e2e/j1.spec.ts:30:3 › J1 browse requirements › a server error shows the error state with the message and a retry
+[14/35] [desktop] › e2e/j1.spec.ts:40:3 › J1 browse requirements › detail shows criteria, history and linked tests
+[15/35] [desktop] › e2e/j1.spec.ts:51:3 › J1 browse requirements › an unknown id shows Not found and a logged-out visit goes to login
+[16/35] [desktop] › e2e/j1.spec.ts:60:3 › J1 browse requirements › axe: the list
+[17/35] [desktop] › e2e/j1.spec.ts:68:1 › an outsider sees the no-access page
+[18/35] [desktop] › e2e/j2.spec.ts:6:3 › J2 create a requirement › re@ creates one, sees it in the list and keeps it after reload
+[19/35] [desktop] › e2e/j2.spec.ts:23:3 › J2 create a requirement › blank fields show errors in the browser, and the same body sent directly is 400 VALIDATION_FAILED
+[20/35] [desktop] › e2e/j2.spec.ts:35:3 › J2 create a requirement › a duplicate title is a 409 on the title field
+[21/35] [desktop] › e2e/j2.spec.ts:48:3 › J2 create a requirement › qa@ has no New requirement button and a direct POST is 403 FORBIDDEN_ROLE
+[22/35] [desktop] › e2e/j3.spec.ts:14:1 › reviewer sees the queue, and a review shows no result before the server answers
+[23/35] [desktop] › e2e/j3.spec.ts:33:1 › reject needs feedback in the browser, and the API refuses a reject without it
+[24/35] [desktop] › e2e/j3.spec.ts:48:1 › the queue and review screen render and pass axe on mobile too
+[25/35] [desktop] › e2e/j3.spec.ts:56:1 › the dashboard pending count drops by one after a review
+[26/35] [desktop] › e2e/keyboard-j2-j3.spec.ts:27:1 › J2 by keyboard: fill the form, add a criterion with Enter, submit with Enter
+[27/35] [desktop] › e2e/keyboard-j2-j3.spec.ts:51:1 › J3 by keyboard: pick Reject with the arrow keys, see the feedback error, then approve with Enter
+[28/35] [desktop] › e2e/keyboard.spec.ts:12:1 › skip link, filters, paging and the detail page by keyboard
+[29/35] [desktop] › e2e/keyboard.spec.ts:47:1 › a blank new requirement shows its field errors after Enter
+[30/35] [desktop] › e2e/keyboard.spec.ts:56:1 › the AI panel by keyboard: count, submit, then the link to the job
+[31/35] [desktop] › e2e/p1-screens.spec.ts:7:1 › dashboard shows figures and passes axe
+[32/35] [desktop] › e2e/p1-screens.spec.ts:15:1 › flags list and detail pass axe
+[33/35] [desktop] › e2e/p1-screens.spec.ts:28:1 › audit and members pass axe
+[34/35] [desktop] › e2e/p1-screens.spec.ts:38:1 › reviewer resolves a flag as still valid and it leaves the Open tab
+[35/35] [desktop] › e2e/p1-screens.spec.ts:51:1 › re@ archives and restores a requirement
+  35 passed (1.5m)
+-----
+exit code: 0

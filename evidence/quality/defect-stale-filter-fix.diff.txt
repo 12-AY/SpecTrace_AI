@@ -1,0 +1,15 @@
+diff --git a/apps/api/src/requirements/requirements.service.ts b/apps/api/src/requirements/requirements.service.ts
+index f32d230..d531338 100644
+--- a/apps/api/src/requirements/requirements.service.ts
++++ b/apps/api/src/requirements/requirements.service.ts
+@@ -49,8 +49,8 @@ export class RequirementsService {
+       ...(query.hasStaleTests === undefined
+         ? {}
+         : query.hasStaleTests
+-          ? { impactFlags: { some: STALE_FLAG } }
+-          : { impactFlags: { none: STALE_FLAG } }),
++          ? { impactFlags: { some: { status: 'open' } } }
++          : { impactFlags: { none: { status: 'open' } } }),
+     };
+     const [total, rows] = await this.prisma.$transaction([
+       this.prisma.requirement.count({ where }),

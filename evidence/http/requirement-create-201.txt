@@ -1,0 +1,19 @@
+date: 2026-12-18T12:58:20Z
+commit: 6ebc9aa
+node: v22.23.5
+command: curl -si -X POST http://localhost:3000/api/projects/00000000-0000-4000-8000-000000000100/requirements -H 'content-type: application/json' -H 'x-requested-with: evidence' -d '{"title":"Evidence requirement 1797598700","statement":"The system shall do the thing.","criteria":[{"text":"The thing is done"},{"text":"The thing is logged"}]}'
+-----
+HTTP/1.1 201 Created
+X-Powered-By: Express
+Access-Control-Allow-Origin: http://localhost:4173
+Vary: Origin
+Access-Control-Allow-Credentials: true
+x-request-id: 5a1e962c-9b78-4e0c-8c3a-86ca21965507
+Content-Type: application/json; charset=utf-8
+Content-Length: 1039
+ETag: W/"40f-oRl07x7ADxz8i00iAjo0yt8gqPI"
+Date: Fri, 18 Dec 2026 12:58:20 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"id":"4f468603-a6ac-4214-9a84-f9189ef3e7d6","projectId":"00000000-0000-4000-8000-000000000100","title":"Evidence requirement 1797598700","status":"draft","currentVersionNumber":1,"createdById":"00000000-0000-4000-8000-000000000002","createdAt":"2026-12-18T12:58:20.599Z","updatedAt":"2026-12-18T12:58:20.599Z","archivedAt":null,"currentVersion":{"id":"204ed486-b2a8-4ead-b9a1-38023737caa6","requirementId":"4f468603-a6ac-4214-9a84-f9189ef3e7d6","versionNumber":1,"title":"Evidence requirement 1797598700","statement":"The system shall do the thing.","changeNote":null,"createdById":"00000000-0000-4000-8000-000000000002","createdAt":"2026-12-18T12:58:20.600Z","criteria":[{"code":"AC-01","text":"The thing is done","position":1},{"code":"AC-02","text":"The thing is logged","position":2}]},"history":[{"id":"204ed486-b2a8-4ead-b9a1-38023737caa6","versionNumber":1,"title":"Evidence requirement 1797598700","changeNote":null,"createdById":"00000000-0000-4000-8000-000000000002","createdAt":"2026-12-18T12:58:20.600Z"}],"linkedTestCount":0}

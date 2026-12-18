@@ -1,0 +1,19 @@
+date: 2026-12-18T12:58:20Z
+commit: 6ebc9aa
+node: v22.23.5
+command: curl -si -X POST http://localhost:3000/api/projects/00000000-0000-4000-8000-000000000100/requirements -H 'content-type: application/json' -H 'x-requested-with: evidence' -d '{"title":"Evidence requirement 1797598700","statement":"The system shall do the thing.","criteria":[{"text":"The thing is done"},{"text":"The thing is logged"}]}'
+-----
+HTTP/1.1 403 Forbidden
+X-Powered-By: Express
+Access-Control-Allow-Origin: http://localhost:4173
+Vary: Origin
+Access-Control-Allow-Credentials: true
+x-request-id: 6bca8d69-8d42-4b93-8140-f56b1b643406
+Content-Type: application/json; charset=utf-8
+Content-Length: 91
+ETag: W/"5b-xtBo6UDfgrXq4bNhdlUk2LQwET0"
+Date: Fri, 18 Dec 2026 12:58:20 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"statusCode":403,"code":"FORBIDDEN_ROLE","message":"Your role does not allow this action"}

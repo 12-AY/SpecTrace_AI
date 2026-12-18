@@ -1,0 +1,33 @@
+date: 2026-12-18T12:58:20Z
+commit: 6ebc9aa
+node: v22.23.5
+command: 12 x curl -si -X POST http://localhost:3001/api/auth/login (wrong password), same client address
+-----
+attempt 1: 401
+attempt 2: 401
+attempt 3: 401
+attempt 4: 401
+attempt 5: 401
+attempt 6: 401
+attempt 7: 401
+attempt 8: 401
+attempt 9: 401
+attempt 10: 401
+attempt 11: 429
+attempt 12: 429
+----- the 13th response in full:
+HTTP/1.1 429 Too Many Requests
+X-Powered-By: Express
+Access-Control-Allow-Origin: http://localhost:4173
+Vary: Origin
+Access-Control-Allow-Credentials: true
+x-request-id: 0589a240-be2d-4282-a77c-07ca2ca38527
+Retry-After: 60
+Content-Type: application/json; charset=utf-8
+Content-Length: 87
+ETag: W/"57-+45WjkmzY1WtpY3NuNnoaaLporE"
+Date: Fri, 18 Dec 2026 12:58:21 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"statusCode":429,"code":"RATE_LIMITED","message":"Too many requests. Try again later"}

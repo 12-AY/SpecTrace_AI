@@ -24,7 +24,8 @@ test.describe('J1 browse requirements', () => {
     const pid = await firstProjectId(page);
     await page.goto(`/projects/${pid}/requirements`);
     await page.getByRole('main').getByRole('link').first().waitFor();
-    await expect(page.getByRole('table')).toHaveCount(info.project.name === 'desktop' ? 1 : 0);
+    // Wide viewports (desktop, firefox, webkit) show the table; the 375 px project shows cards.
+    await expect(page.getByRole('table')).toHaveCount((info.project.use.viewport?.width ?? 1280) >= 768 ? 1 : 0);
   });
 
   test('a server error shows the error state with the message and a retry', async ({ page }) => {

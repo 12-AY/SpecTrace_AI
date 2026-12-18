@@ -1,0 +1,226 @@
+
+### date / commit / node / docker
+2026-12-18T13:06:25Z
+b52dfd7
+v22.24.0
+Docker version 29.4.2, build 055a478
+Docker Compose version v5.1.3
+
+### README setup: cp .env.example .env, npm run db:up, build:shared, db:generate, db:deploy, db:seed
+
+> spectrace-ai@0.1.0 db:up
+> docker compose up -d postgres
+
+ Image postgres:16 Pulling 
+ 675277a66854 Pulling fs layer 0B
+ 327c2b405d52 Pulling fs layer 0B
+ a7263c26aee2 Pulling fs layer 0B
+ 1c50fdadfc41 Pulling fs layer 0B
+ 1a564f044627 Pulling fs layer 0B
+ 8cdb35e48808 Pulling fs layer 0B
+ f1455b3e5767 Pulling fs layer 0B
+ 40748add9f4f Pulling fs layer 0B
+ d4a7a0674683 Pulling fs layer 0B
+ f4be63d1704d Pulling fs layer 0B
+ 8b9edd50d105 Pulling fs layer 0B
+ 0db06145b6a5 Pulling fs layer 0B
+ 1873dc196d86 Pulling fs layer 0B
+ 675277a66854 Download complete 0B
+ 1c50fdadfc41 Downloading 2.097MB
+ f4be63d1704d Download complete 0B
+ 8b9edd50d105 Download complete 0B
+ 1873dc196d86 Download complete 0B
+ a7263c26aee2 Downloading 5.243MB
+ 1a564f044627 Downloading 2.097MB
+ 8cdb35e48808 Downloading 1.672MB
+ f1455b3e5767 Download complete 0B
+ 40748add9f4f Downloading 2.097MB
+ 327c2b405d52 Download complete 0B
+ d4a7a0674683 Download complete 0B
+ 0db06145b6a5 Downloading 1.049MB
+ 19dfb194e289 Downloading 52.16kB
+ a7263c26aee2 Downloading 6.443MB
+ 1a564f044627 Downloading 14.13MB
+ 8cdb35e48808 Download complete 0B
+ 40748add9f4f Downloading 24.12MB
+ 0db06145b6a5 Downloading 24.12MB
+ 1c50fdadfc41 Downloading 4.233MB
+ 1c50fdadfc41 Download complete 0B
+ 9cab9658c2be Downloading 6.101MB
+ 19dfb194e289 Download complete 0B
+ a7263c26aee2 Download complete 0B
+ 1a564f044627 Downloading 14.13MB
+ 40748add9f4f Downloading 29.84MB
+ 0db06145b6a5 Downloading 56.62MB
+ 9cab9658c2be Downloading 6.101MB
+ 1a564f044627 Downloading 14.13MB
+ 40748add9f4f Downloading 29.84MB
+ 0db06145b6a5 Downloading 83.89MB
+ 1a564f044627 Download complete 0B
+ 40748add9f4f Download complete 0B
+ 0db06145b6a5 Downloading 116.4MB
+ 9cab9658c2be Download complete 0B
+ 40748add9f4f Extracting 1B
+ 0db06145b6a5 Downloading 119.1MB
+ 40748add9f4f Extracting 1B
+ 0db06145b6a5 Downloading 119.1MB
+ 40748add9f4f Extracting 1B
+ 0db06145b6a5 Downloading 119.1MB
+ 40748add9f4f Extracting 1B
+ 0db06145b6a5 Downloading 119.1MB
+ 40748add9f4f Extracting 1B
+ 0db06145b6a5 Downloading 119.1MB
+ 40748add9f4f Extracting 1B
+ 0db06145b6a5 Downloading 119.1MB
+ 0db06145b6a5 Download complete 0B
+ 675277a66854 Pull complete 0B
+ a7263c26aee2 Extracting 1B
+ 40748add9f4f Pull complete 0B
+ 1c50fdadfc41 Pull complete 0B
+ a7263c26aee2 Pull complete 0B
+ 1a564f044627 Extracting 1B
+ 1a564f044627 Extracting 1B
+ 8cdb35e48808 Extracting 1B
+ 1a564f044627 Pull complete 0B
+ f1455b3e5767 Pull complete 0B
+ d4a7a0674683 Pull complete 0B
+ 8cdb35e48808 Pull complete 0B
+ 0db06145b6a5 Extracting 1B
+ 0db06145b6a5 Extracting 1B
+ 0db06145b6a5 Extracting 1B
+ 0db06145b6a5 Extracting 1B
+ 0db06145b6a5 Extracting 1B
+ 0db06145b6a5 Extracting 1B
+ 0db06145b6a5 Extracting 1B
+ 0db06145b6a5 Extracting 1B
+ 0db06145b6a5 Extracting 1B
+ 0db06145b6a5 Extracting 1B
+ 0db06145b6a5 Extracting 1B
+ 0db06145b6a5 Extracting 2B
+ 0db06145b6a5 Extracting 2B
+ 0db06145b6a5 Extracting 2B
+ 0db06145b6a5 Extracting 2B
+ 0db06145b6a5 Extracting 2B
+ f4be63d1704d Pull complete 0B
+ 8b9edd50d105 Pull complete 0B
+ 1873dc196d86 Pull complete 0B
+ 327c2b405d52 Pull complete 0B
+ 0db06145b6a5 Pull complete 0B
+ Image postgres:16 Pulled 
+ Network spectrace_ai_default Creating 
+ Network spectrace_ai_default Created 
+ Volume spectrace_ai_pgdata Creating 
+ Volume spectrace_ai_pgdata Created 
+ Container spectrace_ai-postgres-1 Creating 
+ Container spectrace_ai-postgres-1 Created 
+ Container spectrace_ai-postgres-1 Starting 
+ Container spectrace_ai-postgres-1 Started 
+NAME                      IMAGE         COMMAND                  SERVICE    CREATED          STATUS                   PORTS
+spectrace_ai-postgres-1   postgres:16   "docker-entrypoint.s…"   postgres   16 seconds ago   Up 7 seconds (healthy)   0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp
+
+> spectrace-ai@0.1.0 build:shared
+> npm run build -w @spectrace/shared
+
+
+> @spectrace/shared@0.1.0 build
+> tsc -p tsconfig.json
+
+
+> spectrace-ai@0.1.0 db:generate
+> npm run db:generate -w @spectrace/api
+
+
+> @spectrace/api@0.1.0 db:generate
+> prisma generate
+
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v6.19.3) to ./../../node_modules/@prisma/client in 146ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Want to turn off tips and other hints? https://pris.ly/tip-4-nohints
+
+
+> spectrace-ai@0.1.0 db:deploy
+> npm run db:deploy -w @spectrace/api
+
+
+> @spectrace/api@0.1.0 db:deploy
+> node scripts/prisma.js migrate deploy
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "spectrace", schema "public" at "localhost:5432"
+
+5 migrations found in prisma/migrations
+
+Applying migration `20261206000001_init`
+Applying migration `20261206000002_checks`
+Applying migration `20261206000003_integrity_triggers`
+Applying migration `20261207000004_impact_flag_guard`
+Applying migration `20261210000005_ai_job_guard`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261206000001_init/
+    └─ migration.sql
+  └─ 20261206000002_checks/
+    └─ migration.sql
+  └─ 20261206000003_integrity_triggers/
+    └─ migration.sql
+  └─ 20261207000004_impact_flag_guard/
+    └─ migration.sql
+  └─ 20261210000005_ai_job_guard/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+
+> spectrace-ai@0.1.0 db:seed
+> npm run db:seed -w @spectrace/api
+
+
+> @spectrace/api@0.1.0 db:seed
+> ts-node --transpile-only prisma/seed.ts
+
+Seeded: {
+  users: 6,
+  projects: 3,
+  requirements: 27,
+  testCases: 7,
+  aiJobs: 3,
+  auditEvents: 65
+}
+
+> @spectrace/api@0.1.0 build
+> tsc -p tsconfig.json
+
+
+### start the API and check health
+{"status":"ok"}
+
+### create a requirement as re@ and read it back
+login status 200
+created id: 2869251a-9dbf-48d1-a856-ac285bb166d5 title: Restart check 1797599217
+{
+  "id": "2869251a-9dbf-48d1-a856-ac285bb166d5",
+  "title": "Restart check 1797599217",
+  "status": "draft",
+  "currentVersionNumber": 1
+}
+
+### stop the API and restart the database container (docker compose restart postgres)
+ Container spectrace_ai-postgres-1 Restarting 
+ Container spectrace_ai-postgres-1 Started 
+NAME                      IMAGE         COMMAND                  SERVICE    CREATED          STATUS                   PORTS
+spectrace_ai-postgres-1   postgres:16   "docker-entrypoint.s…"   postgres   33 seconds ago   Up 6 seconds (healthy)   0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp
+
+### start the API again and read the same requirement
+login status 200
+{
+  "id": "2869251a-9dbf-48d1-a856-ac285bb166d5",
+  "title": "Restart check 1797599217",
+  "status": "draft",
+  "currentVersionNumber": 1
+}
+RESULT: the requirement survived the restart

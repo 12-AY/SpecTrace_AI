@@ -1,0 +1,19 @@
+date: 2026-12-18T12:58:20Z
+commit: 6ebc9aa
+node: v22.23.5
+command: curl -si -X POST http://localhost:3000/api/projects/00000000-0000-4000-8000-000000000100/requirements -H 'content-type: application/json' -H 'x-requested-with: evidence' -d '{"title":123,"statement":"s","criteria":"no"}'
+-----
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Access-Control-Allow-Origin: http://localhost:4173
+Vary: Origin
+Access-Control-Allow-Credentials: true
+x-request-id: 7fb66542-3e84-4af2-9fd5-4397fed7728a
+Content-Type: application/json; charset=utf-8
+Content-Length: 212
+ETag: W/"d4-wiEM/xUJwHykM8ChgrD2PNwuzGo"
+Date: Fri, 18 Dec 2026 12:58:20 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"statusCode":400,"code":"VALIDATION_FAILED","message":"Validation failed","errors":[{"path":"title","message":"Expected string, received number"},{"path":"criteria","message":"Expected array, received string"}]}

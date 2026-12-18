@@ -1,0 +1,19 @@
+date: 2026-12-18T12:58:20Z
+commit: 6ebc9aa
+node: v22.23.5
+command: curl -si -X POST http://localhost:3000/api/test-case-versions/00000000-0000-4000-8000-000000005007/reviews -H 'content-type: application/json' -H 'x-requested-with: evidence' -d '{"decision":"approved"}'
+-----
+HTTP/1.1 403 Forbidden
+X-Powered-By: Express
+Access-Control-Allow-Origin: http://localhost:4173
+Vary: Origin
+Access-Control-Allow-Credentials: true
+x-request-id: 718d35d8-d1c5-405a-8c44-728171358e1d
+Content-Type: application/json; charset=utf-8
+Content-Length: 83
+ETag: W/"53-JzZqJf+VGmoKE++/ODzoBpkjrc8"
+Date: Fri, 18 Dec 2026 12:58:20 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"statusCode":403,"code":"SELF_REVIEW","message":"You cannot review your own work"}

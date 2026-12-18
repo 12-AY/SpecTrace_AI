@@ -1,0 +1,55 @@
+date: 2026-12-18T12:57:01Z
+commit: 6ebc9aa
+node: v22.23.5
+command: npm run test -w @spectrace/web
+-----
+
+> @spectrace/web@0.1.0 test
+> vitest run
+
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90m/home/runner/work/SpecTrace_AI/SpecTrace_AI/apps/web[39m
+
+[90mstderr[2m | src/test/app.test.tsx[2m > [22m[2mauthentication[2m > [22m[2man anonymous visitor to a project page is sent to /login
+[22m[39m⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+[90mstderr[2m | src/test/requirements.test.tsx[2m > [22m[2mrequirements list (J1)[2m > [22m[2mshows rows with status, version and a link to the detail page
+[22m[39m⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+[90mstderr[2m | src/test/testcases.test.tsx[2m > [22m[2mtest-case list[2m > [22m[2mshows status, flags and version, and a New button to QA only
+[22m[39m⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+[90mstderr[2m | src/test/app.test.tsx[2m > [22m[2mauthentication[2m > [22m[2man anonymous visitor to a project page is sent to /login
+[22m[39mYou have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled
+
+ [32m✓[39m src/test/app.test.tsx [2m([22m[2m14 tests[22m[2m)[22m[33m 913[2mms[22m[39m
+ [32m✓[39m src/test/requirements.test.tsx [2m([22m[2m20 tests[22m[2m)[22m[33m 2324[2mms[22m[39m
+   [33m[2m✓[22m[39m requirements list (J1)[2m > [22msends the search after a pause, the status at once, and keeps both in the URL-driven query [33m467[2mms[22m[39m
+ [32m✓[39m src/test/testcases.test.tsx [2m([22m[2m29 tests[22m[2m)[22m[33m 2412[2mms[22m[39m
+   [33m[2m✓[22m[39m create and edit test case[2m > [22msends steps and a link to one criterion, with null for a whole-requirement link [33m430[2mms[22m[39m
+[90mstderr[2m | src/test/ai.test.tsx[2m > [22m[2mAI panel on a requirement[2m > [22m[2mshows analysis and generation to QA, analysis only to a Requirements Engineer
+[22m[39m⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+[90mstderr[2m | src/test/ai.test.tsx[2m > [22m[2mAI job page[2m > [22m[2mrenders model output containing HTML as literal text and creates no element (FR-AI-018)
+[22m[39mYou have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled
+
+ [32m✓[39m src/test/ai.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 818[2mms[22m[39m
+[90mstderr[2m | src/test/p1.test.tsx[2m > [22m[2mflags[2m > [22m[2mlists open flags with the changed criteria
+[22m[39m⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ [32m✓[39m src/test/ui.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[90m 180[2mms[22m[39m
+ [32m✓[39m src/test/p1.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 617[2mms[22m[39m
+ [32m✓[39m src/test/client.test.ts [2m([22m[2m5 tests[22m[2m)[22m[90m 8[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m7 passed[39m[22m[90m (7)[39m
+[2m      Tests [22m [1m[32m98 passed[39m[22m[90m (98)[39m
+[2m   Start at [22m 12:57:02
+[2m   Duration [22m 7.98s[2m (transform 597ms, setup 1.22s, collect 7.82s, tests 7.27s, environment 4.31s, prepare 601ms)[22m
+
+-----
+exit code: 0
