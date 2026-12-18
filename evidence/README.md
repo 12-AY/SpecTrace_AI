@@ -8,7 +8,7 @@ Each file starts with the date, commit, node version and the exact command, then
 | `ui/` | Defect (flag resolve message) | `defect-flag-resolve-message.md` | After only; no earlier code exists to run (explained in the file) |
 | `quality/` | Defect before/after (stale filter) | `defect-stale-filter.md`, `-before.txt`, `-after.txt`, `-fix.diff.txt` | **Done** (real CI runs, 2026-12-18) |
 | `ui/` | Keyboard-only J2, J3 and the AI panel | specs `keyboard-j2-j3.spec.ts`, `keyboard.spec.ts`; passed in CI runs 50296114274 and later (`quality/ci-run-*.txt`) | Done (summary lines; per-test output is in the run log) |
-| `ui/` | Firefox and WebKit | `compat-firefox-webkit.txt` | **Done, with findings**: 58 passed, 4 failed (see OPEN_DEFECTS D-05) |
+| `ui/` | Firefox and WebKit | `compat-firefox-webkit.txt` | **Done, with findings**: first run 58 passed and 4 failed; final run 61 passed and 1 failed (Firefox crash in axe, OPEN_DEFECTS D-05) |
 | `ui/` | Real phone | `compat-real-phone.md` | **Partial**: reported working on a real phone over Wi-Fi; per-step results and device not recorded |
 | `security/` | Threat list | `THREATS.md` | **Done** |
 | `security/` | Secret scan | `secret-scan.txt` | **Done** (0 matches, 55 commits) |

@@ -57,7 +57,7 @@ What is still open needs people or other machines: the journeys each member can 
 |---|---|---|
 | Accessibility checks | DONE | axe (WCAG 2.1 A/AA) on the main screens and the AI pages at 1280 and 375 px, no serious or critical findings |
 | Keyboard behaviour | DONE | `keyboard.spec.ts` (J1, empty submit, AI panel) and `keyboard-j2-j3.spec.ts`, passing in CI (Chromium desktop) |
-| Compatibility checks | PARTIAL | Firefox and WebKit run (`evidence/ui/compat-firefox-webkit*.txt`): 2 failures remain, Firefox page crash inside axe and WebKit arrow keys on radios. A real phone loaded the app (reported; steps not recorded in `evidence/ui/compat-real-phone.md`). |
+| Compatibility checks | PARTIAL | Firefox and WebKit run (`evidence/ui/compat-firefox-webkit*.txt`): 61 passed, 1 failure remains (Firefox page crash inside axe on the AI results page); the WebKit failure was fixed. A real phone loaded the app (reported; steps not recorded in `evidence/ui/compat-real-phone.md`). |
 | Regression checks | DONE | shared 84, web 98, API 43 suites / 1510 tests (99.78 % line coverage), Playwright (desktop and mobile). CI summaries in `evidence/quality/`. |
 | Positive and negative tests | DONE | permission matrix over every route, IDOR suite, validation cases |
 | Business-rule test | DONE | no self-review (also for AI drafts), reject needs feedback, approval does not carry to a new version, no review of a non-current version |
@@ -77,7 +77,7 @@ What is still open needs people or other machines: the journeys each member can 
 | Schema and seed data | DONE | Prisma migrations 0001-0005, `seed.ts`, `seed-demo.ts` |
 | Evidence in clearly named folders (UI, HTTP, validation, quality, security) | DONE | `evidence/` with an index; every folder is filled (phone and domain approval are listed as not done) |
 | No secrets committed | DONE | `.env` ignored, `.env.example` is dev-only; secret scan and masked cookies in transcripts |
-| Report | DONE | `docs/SpecTrace_AI_Project_Report_v1.8.0.docx`; contributions filled from git (section 15) |
+| Report | DONE | `docs/SpecTrace_AI_Project_Report_v1.9.0.docx`; contributions filled from git (section 15) |
 | Presentation slides | PARTIAL | `docs/SpecTrace_AI_Slides_v1.0.0.pptx` (10 slides), rendered and checked in PowerPoint on 2026-12-18 (no overflow; every figure and error code on the slides checked against the evidence files); not rehearsed or timed |
 | Concise demo script | PARTIAL | `docs/DEMO_SCRIPT.md` and the README script (J1-J3, J-AI-1..4); not rehearsed or timed |
 | Individual contributions and defense readiness | PARTIAL | Report v1.3.0 section 15 lists the work per member taken from the git history (12 commits under Hagar, 40 under 12-AY; 50 of 52 carry a Claude Code co-author trailer). The "journey they can defend" column holds the journeys the team assigned: Hagar J1 and J3 (with the AI drafts), Ahmed J2 and J3 (back end focus). Each must be able to explain theirs end to end. |
