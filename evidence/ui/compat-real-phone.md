@@ -1,6 +1,6 @@
 # Real-phone check (to be filled in by the person holding the phone)
 
-**Status: NOT DONE.** No result is recorded here on purpose. This file is a checklist; the results must come from a real phone. Automated Chromium runs at 375 px (Playwright, mobile project) exist, but they emulate a phone and are not this check.
+**Status: PARTIAL (2026-12-18).** The team reported in chat that the app loaded and worked on a real phone over Wi-Fi (served from the laptop at port 3000). The table below is still blank: the phone model, the browser and the result of each step were not given, and nothing is filled in that was not reported. Automated Chromium runs at 375 px (Playwright, mobile project) emulate a phone and are not this check.
 
 ## Setup
 1. Use a deployed copy of the app (the Render deployment from `render.yaml`) or the dev server on your computer reached from the phone on the same network.
