@@ -347,3 +347,63 @@ jobs:
         with:
           name: evidence-setup
           path: evidence-out
+
+  firefox-probe:
+    # On demand: finds out what makes Firefox crash inside axe on the AI results page (OPEN_DEFECTS D-05).
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: spectrace
+          POSTGRES_PASSWORD: spectrace_dev_only
+          POSTGRES_DB: spectrace_probe
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U spectrace"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://spectrace:spectrace_dev_only@localhost:5432/spectrace_probe?schema=public
+      SESSION_SECRET: probe-only-session-secret-0123456789-abcdef
+      WEB_ORIGIN: http://localhost:4173
+      AUTH_RATE_LIMIT: "1000"
+      LLM_PROVIDER: mock
+      PRISMA_HIDE_UPDATE_MESSAGE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build:shared
+      - run: npm run db:generate
+      - run: npm run build -w @spectrace/api
+      - run: npm run db:deploy -w @spectrace/api
+      - name: Start the API
+        run: |
+          NODE_ENV=test node apps/api/dist/main.js &
+          npx --yes wait-on http://localhost:3000/api/health
+      - run: npx playwright install --with-deps firefox
+        working-directory: apps/web
+      - name: Probe
+        env:
+          FF_PROBE: "1"
+          PW_ALL_BROWSERS: "1"
+          CI: ""
+        run: |
+          mkdir -p ../../evidence-out/ui
+          ../../evidence/run-logged.sh ../../evidence-out/ui/firefox-axe-probe.txt npx playwright test --project=firefox e2e/firefox-probe.spec.ts --reporter=line
+        working-directory: apps/web
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: firefox-probe
+          path: |
+            evidence-out
+            apps/web/test-results
