@@ -1,4 +1,6 @@
-import 'dotenv/config';
+import { resolve } from 'node:path';
+import { config as loadDotenv } from 'dotenv';
+loadDotenv({ path: resolve(__dirname, '..', '..', '..', '.env') });
 import { PrismaClient } from '@prisma/client';
 import { runSeed } from '../src/seed/seed';
 import { makeDemoVariant } from '../src/seed/demo-variant';

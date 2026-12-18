@@ -199,11 +199,11 @@ jobs:
         run: |
           evidence/run-logged.sh evidence-out/quality/defect-stale-filter-after.txt \
             npm run test -w @spectrace/api -- test/impact/stale.e2e.spec.ts
-      - name: Stale filter, before the fix (the fix from commit d0f9a43 reversed in the working tree)
+      - name: Stale filter, before the fix (the hasStaleTests filter put back to counting every open flag)
         run: |
-          git show d0f9a43 -- apps/api/src/requirements/requirements.service.ts > evidence-out/quality/defect-stale-filter-fix.diff.txt
-          git apply -R evidence-out/quality/defect-stale-filter-fix.diff.txt
-          git diff --stat
+          sed -i "s/some: STALE_FLAG/some: { status: 'open' }/; s/none: STALE_FLAG/none: { status: 'open' }/" apps/api/src/requirements/requirements.service.ts
+          git diff -- apps/api/src/requirements/requirements.service.ts > evidence-out/quality/defect-stale-filter-fix.diff.txt
+          cat evidence-out/quality/defect-stale-filter-fix.diff.txt
           evidence/run-logged.sh evidence-out/quality/defect-stale-filter-before.txt \
             npm run test -w @spectrace/api -- test/impact/stale.e2e.spec.ts
           git checkout -- apps/api/src/requirements/requirements.service.ts

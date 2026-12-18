@@ -572,7 +572,7 @@ The two developers can work in parallel: the API track is WP2 through WP9; the w
 | P2-1 | ai_job routes 38-41, MockProvider, in-process runner, worker save (the separate `worker.ts` process arrives with P2-4) | FR-AI-001..016 | P1 | L |
 | P2-2 | Web job UI and polling, text-only rendering | FR-AI-018/019 | P2-1 | M |
 | P2-3 | OpenAiCompatibleProvider (Groq), model selection | IR-LLM-001..005, TBD-2 | P2-1 | M |
-| P2-4 | Redis and BullMQ runner, compose service | NFR-REL-004 | P2-1 | M |
+| P2-4 | Redis and BullMQ runner, compose service (**cut**, see section 24) | NFR-REL-004 | P2-1 | M |
 | P2-5 | Demo script, wider Playwright | NFR-USA-003 | all | S |
 
 ### 8.3 Risks
@@ -752,3 +752,17 @@ Delivered per `docs/P1_PLAN.md`; the evidence and its gaps are in `docs/P1_EVIDE
 - **Web:** flags list and detail with the resolve form, dashboard, audit page, archive and restore buttons, and the creator "Add me as Reviewer" prompt, kept to the spec. The browser run found one real defect: the resolve result vanished when the flag refetched; it is fixed.
 - **Result on the development machine:** 36 API suites with 1168 tests, 84 web tests, 78 shared tests, 39 Playwright tests (7 skipped by design). Latency p95 is at most 28 ms at seed scale.
 - **Not verified:** GitHub CI (the Redocly lint passed locally with one warning), Docker, other browsers, large data volumes. Known test gaps are listed in the evidence file.
+
+## 24. P2 outcomes
+
+Delivered per `docs/P2_PLAN.md` and `docs/P2_REMAINING_PLAN.md`; the requirement-by-requirement evidence is in `docs/P2_EVIDENCE.md`. Results below come from GitHub Actions run 50296114274 (commit `7de289f`, 2026-12-18); nothing was run on the development machine, which has no database.
+
+- **Routes:** rows 38-41 are implemented, so all 43 contract routes exist. `docs/openapi.json` has 43 operations and passes the staleness test and the Redocly lint.
+- **Jobs:** an AI request returns 202 and stores a queued `ai_job`; an in-process runner takes it through `processing` to `completed` or `failed`, with at most three attempts, backoff of 2 s and 4 s, a 60 s provider timeout and a unique active-job marker per version and type. Restart recovery re-queues interrupted jobs. Migration 0005 adds the `ai_job_guard` trigger and the `ai_job_terminal_state` CHECK.
+- **Providers:** a mock provider (deterministic, with markers such as `[[mock:error-500]]`) and an OpenAI-compatible adapter. The adapter ran live against Groq (`openai/gpt-oss-20b`, strict `json_schema`) on 2026-12-15; CI uses a local stub and never calls Groq. The provider host and model are stored on every job.
+- **Safety:** requirement text goes to the model as delimited data; output is validated with Zod; unknown criterion codes are dropped; generated tests are saved only as drafts with `source = ai`, and the requester cannot review them (`SELF_REVIEW`). The web renders model output as text only.
+- **Web:** an AI panel on the requirement page, an AI jobs list and a job page with polling (2 s, then 5 s after 30 s, stopping at a terminal state), shown only to the roles that may use them.
+- **Tests:** API 43 suites and 1510 tests with 99.78 % line coverage; Playwright 53 passed and 17 skipped by design, including seven AI journeys, axe on the AI pages at 1280 and 375 px and an AI keyboard path.
+- **Performance:** "M7 request AI analysis (202)" p95 8.4 ms against a 500 ms target; the AI list scenarios p95 4.7 ms and 5.2 ms against 300 ms.
+- **Deviation, P2-4 cut:** the Redis and BullMQ runner, the separate `worker.ts` process, the Redis Compose service and the sweep were not built. Jobs run in the API process (`AI_RUNNER=in-process`), and PostgreSQL is the only store of job state. This departs from SCOPE section 4, which names Redis. NFR-REL-004 therefore holds by construction (nothing lives in Redis) but has no Redis-loss test. The env schema still accepts `AI_RUNNER=bullmq`, and the app then stops at start with "not built yet". Supported deployment: one job-running process.
+- **Open checks:** O-1 (Groq free-tier limits), O-2 (Groq data-retention terms) and O-3 (4-bit run on Kaggle) need the team; until O-2 is read, only invented demo data is sent to Groq.
