@@ -157,3 +157,193 @@ jobs:
           NODE_ENV=test node apps/api/dist/main.js &
           npx --yes wait-on http://localhost:3000/api/health
       - run: npm run perf -w @spectrace/api
+
+  evidence-tests:
+    # On demand: saves the output of the security suites and the before/after run of the stale-filter fix (evidence/).
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: spectrace
+          POSTGRES_PASSWORD: spectrace_dev_only
+          POSTGRES_DB: spectrace_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U spectrace"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://spectrace:spectrace_dev_only@localhost:5432/spectrace_test?schema=public
+      DATABASE_URL: postgresql://spectrace:spectrace_dev_only@localhost:5432/spectrace_test?schema=public
+      PRISMA_HIDE_UPDATE_MESSAGE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build:shared
+      - run: npm run db:generate
+      - name: Security suites
+        run: |
+          evidence/run-logged.sh evidence-out/security/security-suites.txt \
+            npm run test -w @spectrace/api -- test/permissions/matrix.e2e.spec.ts test/permissions/idor.e2e.spec.ts test/auth test/core/cors-cookie.e2e.spec.ts test/core/filter.e2e.spec.ts test/authz
+      - name: Stale filter, after the fix (as committed)
+        run: |
+          evidence/run-logged.sh evidence-out/quality/defect-stale-filter-after.txt \
+            npm run test -w @spectrace/api -- test/impact/stale.e2e.spec.ts
+      - name: Stale filter, before the fix (the fix from commit d0f9a43 reversed in the working tree)
+        run: |
+          git show d0f9a43 -- apps/api/src/requirements/requirements.service.ts > evidence-out/quality/defect-stale-filter-fix.diff.txt
+          git apply -R evidence-out/quality/defect-stale-filter-fix.diff.txt
+          git diff --stat
+          evidence/run-logged.sh evidence-out/quality/defect-stale-filter-before.txt \
+            npm run test -w @spectrace/api -- test/impact/stale.e2e.spec.ts
+          git checkout -- apps/api/src/requirements/requirements.service.ts
+          git status --short
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence-tests
+          path: evidence-out
+
+  evidence-http:
+    # On demand: HTTP transcripts, the 429, the diagnosis case, the cross-browser run and the quality outputs.
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: spectrace
+          POSTGRES_PASSWORD: spectrace_dev_only
+          POSTGRES_DB: spectrace_evidence
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U spectrace"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://spectrace:spectrace_dev_only@localhost:5432/spectrace_evidence?schema=public
+      SESSION_SECRET: evidence-only-session-secret-0123456789-abcdef
+      WEB_ORIGIN: http://localhost:4173
+      PRISMA_HIDE_UPDATE_MESSAGE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build:shared
+      - run: npm run db:generate
+      - run: npm run build -w @spectrace/api
+      - run: npm run db:deploy -w @spectrace/api
+      - run: npm run db:seed -w @spectrace/api
+      - name: Quality outputs
+        run: |
+          mkdir -p evidence-out/quality evidence-out/diagnosis evidence-out/ui evidence-out/security
+          evidence/run-logged.sh evidence-out/quality/lint.txt npm run lint
+          evidence/run-logged.sh evidence-out/quality/typecheck.txt npm run typecheck
+          evidence/run-logged.sh evidence-out/quality/test-shared.txt npm run test:shared
+          evidence/run-logged.sh evidence-out/quality/test-web.txt npm run test -w @spectrace/web
+      - name: Start the API (rate limit 1000) and run perf
+        env:
+          AUTH_RATE_LIMIT: "1000"
+          LLM_MOCK_DELAY_MS: "0"
+        run: |
+          NODE_ENV=test node apps/api/dist/main.js > api-a.log 2>&1 &
+          npx --yes wait-on http://localhost:3000/api/health
+          evidence/run-logged.sh evidence-out/quality/perf.txt npm run perf -w @spectrace/api
+      - name: Reseed, then capture the HTTP and validation transcripts
+        env:
+          AUTH_RATE_LIMIT: "10"
+          AUTH_RATE_LIMIT_TTL_MS: "60000"
+        run: |
+          NODE_ENV=test npm run db:reseed -w @spectrace/api
+          PORT=3001 NODE_ENV=test node apps/api/dist/main.js > api-rate.log 2>&1 &
+          npx --yes wait-on http://localhost:3001/api/health
+          RATE_API=http://localhost:3001 evidence/capture.sh evidence-out | tee evidence-out/capture-summary.txt
+          pkill -f "apps/api/dist/main.js" || true
+      - run: npx playwright install --with-deps chromium firefox webkit
+        working-directory: apps/web
+      - name: Diagnosis scenario A, first evidence (rate limit 10, Playwright desktop)
+        env:
+          AUTH_RATE_LIMIT: "10"
+          CI: ""
+        run: |
+          NODE_ENV=test node apps/api/dist/main.js > evidence-out/diagnosis/api-limit10.log 2>&1 &
+          npx --yes wait-on http://localhost:3000/api/health
+          cd apps/web
+          ../../evidence/run-logged.sh ../../evidence-out/diagnosis/first-evidence.txt npx playwright test --project=desktop --reporter=line
+        continue-on-error: true
+      - name: Diagnosis scenario A, extra evidence (what the API saw)
+        run: |
+          {
+            echo "date: $(date -u +%FT%TZ)"; echo "commit: $(git rev-parse --short HEAD)"
+            echo "command: grep the API request log for the login responses, then one more login attempt"
+            echo "----- login responses by status in the API log (POST /api/auth/login)"
+            grep '/api/auth/login' evidence-out/diagnosis/api-limit10.log | grep -o '"statusCode":[0-9]*' | sort | uniq -c || true
+            echo "----- log lines with status 429 (first 5)"
+            grep '429' evidence-out/diagnosis/api-limit10.log | head -5 || true
+            echo "----- one more login now, full response (shows 429 and Retry-After while the window is open)"
+            curl -si -X POST http://localhost:3000/api/auth/login -H 'content-type: application/json' -H 'x-requested-with: evidence' -d '{"email":"re@spectrace.test","password":"Demo!pass-dev-only-1"}' | sed -E 's/(^[Ss]et-[Cc]ookie: [^=]+=)[^;]+/\1<masked>/'
+          } > evidence-out/diagnosis/extra-evidence.txt 2>&1 || true
+          pkill -f "apps/api/dist/main.js" || true
+      - name: Diagnosis scenario A, confirm with rate limit 1000
+        env:
+          AUTH_RATE_LIMIT: "1000"
+          CI: ""
+        run: |
+          NODE_ENV=test node apps/api/dist/main.js > evidence-out/diagnosis/api-limit1000.log 2>&1 &
+          npx --yes wait-on http://localhost:3000/api/health
+          cd apps/web
+          ../../evidence/run-logged.sh ../../evidence-out/diagnosis/confirm-limit1000.txt npx playwright test --project=desktop --reporter=line
+        continue-on-error: true
+      - name: Firefox and WebKit
+        env:
+          PW_ALL_BROWSERS: "1"
+          CI: ""
+        run: |
+          cd apps/web
+          ../../evidence/run-logged.sh ../../evidence-out/ui/compat-firefox-webkit.txt npx playwright test --project=firefox --project=webkit --reporter=line
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence-http
+          path: |
+            evidence-out
+            api-a.log
+            api-rate.log
+
+  evidence-setup:
+    # On demand: README setup from a clean checkout and the restart persistence demo, with Docker Compose on a Linux runner.
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: npm install (as in the README)
+        run: npm install
+      - name: README setup and restart persistence
+        run: |
+          mkdir -p evidence-out/setup
+          evidence/restart-persistence.sh 2>&1 | tee evidence-out/setup/restart-persistence-linux-docker.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence-setup
+          path: evidence-out
