@@ -61,14 +61,14 @@ test('the AI panel by keyboard: count, submit, then the link to the job', async 
   await expect(count).toBeVisible();
   for (let i = 0; i < 40 && !(await count.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab');
   await expect(count).toBeFocused();
-  expect(await hasFocusRing(page)).toBe(true);
+  await expect.poll(() => hasFocusRing(page)).toBe(true); // the ring can still be transitioning in on the first read
   await page.keyboard.press('Control+a');
   await page.keyboard.type('1');
 
   await page.keyboard.press('Tab');
   const submit = page.getByRole('button', { name: 'Generate test drafts' });
   await expect(submit).toBeFocused();
-  expect(await hasFocusRing(page)).toBe(true);
+  await expect.poll(() => hasFocusRing(page)).toBe(true); // the ring can still be transitioning in on the first read
   await page.keyboard.press('Enter');
 
   // The job link appears once the server has accepted the request, and can be reached and followed with the keyboard.
@@ -76,7 +76,7 @@ test('the AI panel by keyboard: count, submit, then the link to the job', async 
   await expect(job).toBeVisible();
   for (let i = 0; i < 40 && !(await job.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab');
   await expect(job).toBeFocused();
-  expect(await hasFocusRing(page)).toBe(true);
+  await expect.poll(() => hasFocusRing(page)).toBe(true); // the ring can still be transitioning in on the first read
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Test generation' })).toBeVisible();
 });

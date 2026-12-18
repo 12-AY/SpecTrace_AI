@@ -1,0 +1,156 @@
+date: 2026-12-18T13:20:18Z
+commit: 18bd22f
+node: v22.24.0
+command: npx playwright test --project=firefox --project=webkit --reporter=line
+-----
+[WebServer] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+
+Running 70 tests using 1 worker
+
+[1/70] [firefox] › e2e/ai.spec.ts:11:1 › qa@ runs an analysis and generates drafts, and the pages pass axe
+  1) [firefox] › e2e/ai.spec.ts:11:1 › qa@ runs an analysis and generates drafts, and the pages pass axe 
+
+    Error: frame.evaluate: Page crashed
+
+       at axe.ts:6
+
+      4 | /** Fails on serious and critical WCAG 2.1 A/AA violations (NFR-USA-001); lesser ones are printed. */
+      5 | export async function checkA11y(page: Page, label = page.url()) {
+    > 6 |   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+        |                          ^
+      7 |   const summary = (v: (typeof violations)[number]) => `${v.id} (${v.impact}): ${v.help} - ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`;
+      8 |   const minor = violations.filter((v) => !['serious', 'critical'].includes(v.impact ?? ''));
+      9 |   if (minor.length) console.warn(`axe, minor findings on ${label}:\n  ${minor.map(summary).join('\n  ')}`);
+        at AxeBuilder.runPartialRecursive (/home/runner/work/SpecTrace_AI/SpecTrace_AI/node_modules/@axe-core/playwright/dist/index.mjs:303:34)
+        at AxeBuilder.analyze (/home/runner/work/SpecTrace_AI/SpecTrace_AI/node_modules/@axe-core/playwright/dist/index.mjs:228:28)
+        at checkA11y (/home/runner/work/SpecTrace_AI/SpecTrace_AI/apps/web/e2e/axe.ts:6:26)
+        at /home/runner/work/SpecTrace_AI/SpecTrace_AI/apps/web/e2e/ai.spec.ts:24:3
+
+    Error Context: test-results/ai-qa-runs-an-analysis-and-04fcc-afts-and-the-pages-pass-axe-firefox/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/ai-qa-runs-an-analysis-and-04fcc-afts-and-the-pages-pass-axe-firefox/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/ai-qa-runs-an-analysis-and-04fcc-afts-and-the-pages-pass-axe-firefox/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[2/70] [firefox] › e2e/ai.spec.ts:31:1 › the AI jobs list and the sign-in page pass axe
+[3/70] [firefox] › e2e/ai.spec.ts:64:1 › a generation request shows a running job, then drafts that appear in the review queue
+[4/70] [firefox] › e2e/ai.spec.ts:89:1 › polling stops at a terminal state: no ai-jobs request for 6 s after completion
+[5/70] [firefox] › e2e/ai.spec.ts:107:1 › an analysis renders its findings as text, including a hostile payload
+[6/70] [firefox] › e2e/ai.spec.ts:126:1 › a failed job shows its fixed message on the job page and in the dashboard failed list
+[7/70] [firefox] › e2e/ai.spec.ts:145:1 › AI controls are hidden for the Reviewer, and a direct request is refused
+[8/70] [firefox] › e2e/ai.spec.ts:159:1 › the requester cannot review their own AI draft; another reviewer approves it
+[9/70] [firefox] › e2e/ai.spec.ts:188:1 › the requirement panel and the job page pass axe at both widths
+[10/70] [firefox] › e2e/j1.spec.ts:8:3 › J1 browse requirements › list rows equal what the API returns for the same filter, and the filter is in the URL
+[11/70] [firefox] › e2e/j1.spec.ts:17:3 › J1 browse requirements › a search with no match shows the empty state
+[12/70] [firefox] › e2e/j1.spec.ts:23:3 › J1 browse requirements › desktop renders a table and mobile renders cards, never both
+[13/70] [firefox] › e2e/j1.spec.ts:31:3 › J1 browse requirements › a server error shows the error state with the message and a retry
+[14/70] [firefox] › e2e/j1.spec.ts:41:3 › J1 browse requirements › detail shows criteria, history and linked tests
+[15/70] [firefox] › e2e/j1.spec.ts:52:3 › J1 browse requirements › an unknown id shows Not found and a logged-out visit goes to login
+[16/70] [firefox] › e2e/j1.spec.ts:61:3 › J1 browse requirements › axe: the list
+[17/70] [firefox] › e2e/j1.spec.ts:69:1 › an outsider sees the no-access page
+[18/70] [firefox] › e2e/j2.spec.ts:6:3 › J2 create a requirement › re@ creates one, sees it in the list and keeps it after reload
+[19/70] [firefox] › e2e/j2.spec.ts:23:3 › J2 create a requirement › blank fields show errors in the browser, and the same body sent directly is 400 VALIDATION_FAILED
+[20/70] [firefox] › e2e/j2.spec.ts:35:3 › J2 create a requirement › a duplicate title is a 409 on the title field
+[21/70] [firefox] › e2e/j2.spec.ts:48:3 › J2 create a requirement › qa@ has no New requirement button and a direct POST is 403 FORBIDDEN_ROLE
+[22/70] [firefox] › e2e/j3.spec.ts:14:1 › reviewer sees the queue, and a review shows no result before the server answers
+[23/70] [firefox] › e2e/j3.spec.ts:33:1 › reject needs feedback in the browser, and the API refuses a reject without it
+[24/70] [firefox] › e2e/j3.spec.ts:48:1 › the queue and review screen render and pass axe on mobile too
+[25/70] [firefox] › e2e/j3.spec.ts:56:1 › the dashboard pending count drops by one after a review
+[26/70] [firefox] › e2e/keyboard-j2-j3.spec.ts:27:1 › J2 by keyboard: fill the form, add a criterion with Enter, submit with Enter
+[27/70] [firefox] › e2e/keyboard-j2-j3.spec.ts:51:1 › J3 by keyboard: pick Reject with the arrow keys, see the feedback error, then approve with Enter
+[28/70] [firefox] › e2e/keyboard.spec.ts:12:1 › skip link, filters, paging and the detail page by keyboard
+[29/70] [firefox] › e2e/keyboard.spec.ts:47:1 › a blank new requirement shows its field errors after Enter
+[30/70] [firefox] › e2e/keyboard.spec.ts:56:1 › the AI panel by keyboard: count, submit, then the link to the job
+[31/70] [firefox] › e2e/p1-screens.spec.ts:7:1 › dashboard shows figures and passes axe
+[32/70] [firefox] › e2e/p1-screens.spec.ts:15:1 › flags list and detail pass axe
+[33/70] [firefox] › e2e/p1-screens.spec.ts:28:1 › audit and members pass axe
+[34/70] [firefox] › e2e/p1-screens.spec.ts:38:1 › reviewer resolves a flag as still valid and it leaves the Open tab
+[35/70] [firefox] › e2e/p1-screens.spec.ts:51:1 › re@ archives and restores a requirement
+[36/70] [webkit] › e2e/ai.spec.ts:11:1 › qa@ runs an analysis and generates drafts, and the pages pass axe
+[37/70] [webkit] › e2e/ai.spec.ts:31:1 › the AI jobs list and the sign-in page pass axe
+[38/70] [webkit] › e2e/ai.spec.ts:64:1 › a generation request shows a running job, then drafts that appear in the review queue
+[39/70] [webkit] › e2e/ai.spec.ts:89:1 › polling stops at a terminal state: no ai-jobs request for 6 s after completion
+[40/70] [webkit] › e2e/ai.spec.ts:107:1 › an analysis renders its findings as text, including a hostile payload
+[41/70] [webkit] › e2e/ai.spec.ts:126:1 › a failed job shows its fixed message on the job page and in the dashboard failed list
+[42/70] [webkit] › e2e/ai.spec.ts:145:1 › AI controls are hidden for the Reviewer, and a direct request is refused
+[43/70] [webkit] › e2e/ai.spec.ts:159:1 › the requester cannot review their own AI draft; another reviewer approves it
+[44/70] [webkit] › e2e/ai.spec.ts:188:1 › the requirement panel and the job page pass axe at both widths
+[45/70] [webkit] › e2e/j1.spec.ts:8:3 › J1 browse requirements › list rows equal what the API returns for the same filter, and the filter is in the URL
+[46/70] [webkit] › e2e/j1.spec.ts:17:3 › J1 browse requirements › a search with no match shows the empty state
+[47/70] [webkit] › e2e/j1.spec.ts:23:3 › J1 browse requirements › desktop renders a table and mobile renders cards, never both
+[48/70] [webkit] › e2e/j1.spec.ts:31:3 › J1 browse requirements › a server error shows the error state with the message and a retry
+[49/70] [webkit] › e2e/j1.spec.ts:41:3 › J1 browse requirements › detail shows criteria, history and linked tests
+[50/70] [webkit] › e2e/j1.spec.ts:52:3 › J1 browse requirements › an unknown id shows Not found and a logged-out visit goes to login
+[51/70] [webkit] › e2e/j1.spec.ts:61:3 › J1 browse requirements › axe: the list
+[52/70] [webkit] › e2e/j1.spec.ts:69:1 › an outsider sees the no-access page
+[53/70] [webkit] › e2e/j2.spec.ts:6:3 › J2 create a requirement › re@ creates one, sees it in the list and keeps it after reload
+[54/70] [webkit] › e2e/j2.spec.ts:23:3 › J2 create a requirement › blank fields show errors in the browser, and the same body sent directly is 400 VALIDATION_FAILED
+[55/70] [webkit] › e2e/j2.spec.ts:35:3 › J2 create a requirement › a duplicate title is a 409 on the title field
+[56/70] [webkit] › e2e/j2.spec.ts:48:3 › J2 create a requirement › qa@ has no New requirement button and a direct POST is 403 FORBIDDEN_ROLE
+[57/70] [webkit] › e2e/j3.spec.ts:14:1 › reviewer sees the queue, and a review shows no result before the server answers
+[58/70] [webkit] › e2e/j3.spec.ts:33:1 › reject needs feedback in the browser, and the API refuses a reject without it
+[59/70] [webkit] › e2e/j3.spec.ts:48:1 › the queue and review screen render and pass axe on mobile too
+[60/70] [webkit] › e2e/j3.spec.ts:56:1 › the dashboard pending count drops by one after a review
+[61/70] [webkit] › e2e/keyboard-j2-j3.spec.ts:27:1 › J2 by keyboard: fill the form, add a criterion with Enter, submit with Enter
+[62/70] [webkit] › e2e/keyboard-j2-j3.spec.ts:51:1 › J3 by keyboard: pick Reject with the arrow keys, see the feedback error, then approve with Enter
+  2) [webkit] › e2e/keyboard-j2-j3.spec.ts:51:1 › J3 by keyboard: pick Reject with the arrow keys, see the feedback error, then approve with Enter 
+
+    Error: expect(locator).toBeChecked() failed
+
+    Locator:  getByRole('radio', { name: /approve/i })
+    Expected: checked
+    Received: unchecked
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeChecked" getByRole('radio', { name: /approve/i }) with timeout 5000ms
+      - waiting for getByRole('radio', { name: /approve/i })
+        14 × locator resolved to <input type="radio" name="decision" value="approved" id="decision-approved"/>
+           - unexpected value "unchecked"
+
+
+      73 |   await approve.focus();
+      74 |   for (let i = 0; i < 3 && !(await approve.isChecked()); i++) await page.keyboard.press('ArrowUp');
+    > 75 |   await expect(approve).toBeChecked();
+         |                         ^
+      76 |   await tabTo(page, page.getByRole('button', { name: /submit|save|review/i }).last());
+      77 |   await page.keyboard.press('Enter');
+      78 |   await expect(page).toHaveURL(/reviews/);
+        at /home/runner/work/SpecTrace_AI/SpecTrace_AI/apps/web/e2e/keyboard-j2-j3.spec.ts:75:25
+
+    Error Context: test-results/keyboard-j2-j3-J3-by-keybo-741d2-ror-then-approve-with-Enter-webkit/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/keyboard-j2-j3-J3-by-keybo-741d2-ror-then-approve-with-Enter-webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/keyboard-j2-j3-J3-by-keybo-741d2-ror-then-approve-with-Enter-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[63/70] [webkit] › e2e/keyboard.spec.ts:12:1 › skip link, filters, paging and the detail page by keyboard
+[64/70] [webkit] › e2e/keyboard.spec.ts:47:1 › a blank new requirement shows its field errors after Enter
+[65/70] [webkit] › e2e/keyboard.spec.ts:56:1 › the AI panel by keyboard: count, submit, then the link to the job
+[66/70] [webkit] › e2e/p1-screens.spec.ts:7:1 › dashboard shows figures and passes axe
+[67/70] [webkit] › e2e/p1-screens.spec.ts:15:1 › flags list and detail pass axe
+[68/70] [webkit] › e2e/p1-screens.spec.ts:28:1 › audit and members pass axe
+[69/70] [webkit] › e2e/p1-screens.spec.ts:38:1 › reviewer resolves a flag as still valid and it leaves the Open tab
+[70/70] [webkit] › e2e/p1-screens.spec.ts:51:1 › re@ archives and restores a requirement
+  2 failed
+    [firefox] › e2e/ai.spec.ts:11:1 › qa@ runs an analysis and generates drafts, and the pages pass axe 
+    [webkit] › e2e/keyboard-j2-j3.spec.ts:51:1 › J3 by keyboard: pick Reject with the arrow keys, see the feedback error, then approve with Enter 
+  8 did not run
+  60 passed (2.7m)
+-----
+exit code: 1
