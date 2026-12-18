@@ -19,7 +19,9 @@ export default defineConfig({
     // Needs: npx playwright install firefox webkit
     ...(process.env.PW_ALL_BROWSERS
       ? [
-          { name: 'firefox', use: { browserName: 'firefox' as const, viewport: { width: 1280, height: 800 } } },
+          // Headless Firefox in CI has no GPU: the sign-in logo's WebGL context fails ("Failed to create WebGL context") and the content
+          // process then crashed during the first axe scan. Switching WebGL off makes the logo fall back at once (OPEN_DEFECTS D-05).
+          { name: 'firefox', use: { browserName: 'firefox' as const, viewport: { width: 1280, height: 800 }, launchOptions: { firefoxUserPrefs: { 'webgl.disabled': true } } } },
           { name: 'webkit', use: { browserName: 'webkit' as const, viewport: { width: 1280, height: 800 } } },
         ]
       : []),
