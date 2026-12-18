@@ -70,8 +70,10 @@ test('J3 by keyboard: pick Reject with the arrow keys, see the feedback error, t
   await expect(page).toHaveURL(/review/);
 
   // Back to the radio group, choose Approve, submit with Enter.
+  // Focus Approve and select it with Space. Arrow keys move the selection relative to the focused radio and wrap round in a
+  // browser-specific way (WebKit ends on the other option), while Space selects the focused radio the same way everywhere.
   await approve.focus();
-  for (let i = 0; i < 3 && !(await approve.isChecked()); i++) await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('Space');
   await expect(approve).toBeChecked();
   await tabTo(page, page.getByRole('button', { name: /submit|save|review/i }).last());
   await page.keyboard.press('Enter');
