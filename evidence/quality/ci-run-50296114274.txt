@@ -1,0 +1,14 @@
+date: 2026-12-18T12:33Z
+commit run: 7de289f (branch p2-ai-features), triggered with: gh workflow run CI --ref p2-ai-features
+run: https://github.com/12-AY/SpecTrace_AI/actions/runs/50296114274
+result: test, perf and e2e all success
+-----
+key results from the log (gh run view 50296114274 --log):
+test | Unit tests (shared)   | Tests:       84 passed, 84 total
+test | Web component tests   | Tests  98 passed (98)
+test | API tests, coverage gate (postgres:16) | Test Suites: 43 passed; Tests: 1510 passed; Lines 99.78% (941/943); Statements 97.45% (1109/1138)
+e2e  | playwright | 53 passed, 17 skipped on purpose (mutating specs run on desktop only), 2.1 min
+e2e  | new in this run: 7 AI journeys in e2e/ai.spec.ts (generation, polling stop, hostile output as text, failed job and dashboard list, Reviewer has no AI controls, SELF_REVIEW then approval by a second reviewer, axe on panel and job page at both widths), and the AI panel keyboard path in e2e/keyboard.spec.ts; keyboard-j2-j3.spec.ts also passed
+perf | every scenario ok; highest p95 16.6 ms (targets 300/500 ms); GET ai jobs p95 4.7 ms, failed generation 5.2 ms
+not covered: the 202 request p95 scenario (target 500 ms) does not exist yet
+full log: not saved in the repo; open the run URL above.
