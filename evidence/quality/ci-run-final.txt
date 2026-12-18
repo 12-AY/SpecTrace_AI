@@ -1,0 +1,13 @@
+date: 2026-12-18T13:25Z
+commit run: abe38fa (branch p2-ai-features), triggered with: gh workflow run CI --ref p2-ai-features
+run: https://github.com/12-AY/SpecTrace_AI/actions/runs/50304632608
+result: all six jobs success (test, e2e, perf, evidence-tests, evidence-http, evidence-setup)
+-----
+key results from the log (gh run view 50304632608 --log):
+test | Unit tests (shared) | Tests: 84 passed, 84 total
+test | API tests, coverage gate | Test Suites: 43 passed; Tests: 1510 passed; Lines 99.78% (941/943)
+e2e  | playwright | 53 passed, 17 skipped on purpose, no flaky test (the AI keyboard test that was flaky in run 50302034328 passed first time)
+perf | M7 request AI analysis (202) p95 10.7 ms (target 500 ms); every scenario ok
+evidence-http | Firefox and WebKit: see ../ui/compat-firefox-webkit-after-j1-fix.txt
+code commit under test: abe38fa; later commits change documents, evidence files and slides only
+full log: not saved in the repo; open the run URL above.

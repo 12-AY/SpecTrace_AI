@@ -1,5 +1,5 @@
-date: 2026-12-18T13:20:18Z
-commit: 18bd22f
+date: 2026-12-18T13:31:37Z
+commit: abe38fa
 node: v22.24.0
 command: npx playwright test --project=firefox --project=webkit --reporter=line
 -----
@@ -151,6 +151,6 @@ Running 70 tests using 1 worker
     [firefox] › e2e/ai.spec.ts:11:1 › qa@ runs an analysis and generates drafts, and the pages pass axe 
     [webkit] › e2e/keyboard-j2-j3.spec.ts:51:1 › J3 by keyboard: pick Reject with the arrow keys, see the feedback error, then approve with Enter 
   8 did not run
-  60 passed (2.7m)
+  60 passed (2.6m)
 -----
 exit code: 1
