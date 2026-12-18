@@ -52,3 +52,31 @@ test('a blank new requirement shows its field errors after Enter', async ({ page
   await page.keyboard.press('Enter');
   await expect(page.locator('.field-error').first()).toBeVisible();
 });
+
+test('the AI panel by keyboard: count, submit, then the link to the job', async ({ page }) => {
+  await loginAs(page, 'qa');
+  const pid = await firstProjectId(page);
+  await page.goto(`/projects/${pid}/requirements/00000000-0000-4000-8000-000000001002`);
+  const count = page.getByLabel('Number of drafts');
+  await expect(count).toBeVisible();
+  for (let i = 0; i < 40 && !(await count.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab');
+  await expect(count).toBeFocused();
+  expect(await hasFocusRing(page)).toBe(true);
+  await page.keyboard.press('Control+a');
+  await page.keyboard.type('1');
+
+  await page.keyboard.press('Tab');
+  const submit = page.getByRole('button', { name: 'Generate test drafts' });
+  await expect(submit).toBeFocused();
+  expect(await hasFocusRing(page)).toBe(true);
+  await page.keyboard.press('Enter');
+
+  // The job link appears once the server has accepted the request, and can be reached and followed with the keyboard.
+  const job = page.getByRole('link', { name: /Test generation of version/ }).first();
+  await expect(job).toBeVisible();
+  for (let i = 0; i < 40 && !(await job.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab');
+  await expect(job).toBeFocused();
+  expect(await hasFocusRing(page)).toBe(true);
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Test generation' })).toBeVisible();
+});

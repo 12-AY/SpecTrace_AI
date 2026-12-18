@@ -97,6 +97,11 @@ jobs:
       - run: npm run build -w @spectrace/api
       - run: npm run db:deploy -w @spectrace/api
       - name: Start the API
+        env:
+          # The AI journeys need a mock model that takes a moment, so a job is seen queued or processing (P2-5b).
+          LLM_PROVIDER: mock
+          LLM_MOCK_DELAY_MS: "1500"
+          AI_RUNNER: in-process
         run: |
           NODE_ENV=test node apps/api/dist/main.js &
           npx --yes wait-on http://localhost:3000/api/health

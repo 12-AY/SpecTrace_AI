@@ -82,6 +82,15 @@ Open http://localhost:5173. The web app proxies `/api` to the API on port 3000, 
 3. **J3:** sign in as `qa@`, create a test case linked to that requirement. Sign out, sign in as `reviewer@`, open Reviews, review the draft: reject without feedback is refused; approve it and the status changes everywhere.
 4. Sign in as `qarev@` and open their own draft: the review form is replaced by a message, and the server refuses it too.
 
+### AI journeys (P2)
+
+The demo runs on the mock model, which answers from the requirement's own criteria and takes about 1.5 seconds, unless the Groq variables in `.env.example` are set. A marker in a requirement's statement changes what the mock does: `[[mock:error-500]]` makes every attempt fail, `[[mock:html]]` returns text that looks like markup, `[[mock:timeout]]` never answers.
+
+5. **J-AI-1 (generate drafts):** sign in as `qa@`, open "Password reset", set Number of drafts to 3 and choose Generate test drafts. The job shows as queued, then processing, then completed, and three draft links appear. Open one: it is a draft test case marked as AI-made.
+6. **J-AI-2 (human review):** as `qarev@`, open the seeded draft "AI draft 1: reset link behaviour" from the test cases list: it says you wrote this version, and a direct approve is refused with `SELF_REVIEW`. Sign out, sign in as `reviewer@`, open Reviews and approve one of the new drafts.
+7. **J-AI-3 (analysis):** as `re@`, open "Login lockout" (version 3) and choose Analyse version. Any criterion that states no number or limit gets a finding, shown as plain text.
+8. **J-AI-4 (a failed job):** as `re@`, create a requirement whose statement contains `[[mock:error-500]]` and analyse it. After three attempts (about 10 seconds) the job fails with `PROVIDER_ERROR` and a fixed message. It then appears in "Latest failed jobs" on the Dashboard and in the AI jobs list, which you can filter by status.
+
 ## Restart persistence demo (NFR-REL-003)
 
 Committed data lives in the named volume `pgdata`, so it survives restarting the database and the API.
